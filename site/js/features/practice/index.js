@@ -1,14 +1,14 @@
 // Feature: oefenen. Eén scherm (vPractice) met panelen voor Spelen/Note Rush, Benoemen en Gehoor,
 // in drie smaken: vrij oefenen (#noterush, #spelen, #benoemen, #gehoor), de dagtraining (#training)
 // en de oefening bij een les (#oefen-N, configuratie in core/practice.js).
-import { $ } from '../../ui/dom.js?v=27';
-import { PRACTICE } from '../../core/practice.js?v=27';
-import { titleOf } from '../../core/lessons.js?v=27';
-import { S, LABEL, ranges, activity, oefenHit } from './shared.js?v=27';
-import { P, setupPlay, setPlayMode, stopPlayback, stopMic, renderPlayInfo, setMicUi } from './play.js?v=27';
-import { N, setupName, buildKeys } from './name.js?v=27';
-import { E, setupEar, buildEarKeys, emptyStaff } from './ear.js?v=27';
-import { setupTraining, showBlock, setBlock, stop, st } from './training.js?v=27';
+import { $ } from '../../ui/dom.js?v=28';
+import { PRACTICE } from '../../core/practice.js?v=28';
+import { titleOf } from '../../core/lessons.js?v=28';
+import { S, LABEL, ranges, activity, oefenHit } from './shared.js?v=28';
+import { P, setupPlay, setPlayMode, stopPlayback, stopMic, renderPlayInfo, setMicUi } from './play.js?v=28';
+import { N, setupName, buildKeys } from './name.js?v=28';
+import { E, setupEar, buildEarKeys, emptyStaff } from './ear.js?v=28';
+import { setupTraining, showBlock, setBlock, stop, st } from './training.js?v=28';
 
 const FREE = { training: 'training', noterush: 'rush', spelen: 'play', benoemen: 'name', gehoor: 'ear' };
 const KEEP_MIC = ['noterush', 'spelen', 'training'];

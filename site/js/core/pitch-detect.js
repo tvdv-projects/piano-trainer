@@ -1,6 +1,6 @@
 // Toonhoogteherkenning en aanslagdetectie (puur: werkt op een buffer met samples, geen browser-API's).
 // Getest in tests/detector.test.mjs.
-import { freqToMidi } from './note.js?v=27';
+import { freqToMidi } from './note.js?v=28';
 
 // Genormaliseerde autocorrelatie. Geeft { f, rms, clarity }, f = 0 als er geen duidelijke toon is.
 export function detectPitch(buf, sr) {

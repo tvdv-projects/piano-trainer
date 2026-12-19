@@ -15,16 +15,16 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/tokens.css?v=27">
-<link rel="stylesheet" href="css/base.css?v=27">
-<link rel="stylesheet" href="css/components.css?v=27">
-<link rel="stylesheet" href="css/home.css?v=27">
-<link rel="stylesheet" href="css/practice.css?v=27">
-<link rel="stylesheet" href="css/lessons.css?v=27">
-<link rel="stylesheet" href="css/settings.css?v=27">
-<link rel="stylesheet" href="css/onboarding.css?v=27">
-<link rel="stylesheet" href="css/kid.css?v=27">
-<link rel="stylesheet" href="css/layout.css?v=27">
+<link rel="stylesheet" href="css/tokens.css?v=28">
+<link rel="stylesheet" href="css/base.css?v=28">
+<link rel="stylesheet" href="css/components.css?v=28">
+<link rel="stylesheet" href="css/home.css?v=28">
+<link rel="stylesheet" href="css/practice.css?v=28">
+<link rel="stylesheet" href="css/lessons.css?v=28">
+<link rel="stylesheet" href="css/settings.css?v=28">
+<link rel="stylesheet" href="css/onboarding.css?v=28">
+<link rel="stylesheet" href="css/kid.css?v=28">
+<link rel="stylesheet" href="css/layout.css?v=28">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -60,11 +60,27 @@
         <div class="stat"><b id="dToday">0</b><span>min vandaag</span></div>
         <div class="stat"><b id="dWeek">0</b><span>min deze week</span></div>
       </div>
+      <div class="chart">
+        <h3>Minuten per dag <span class="goal-lbl">· doel 15 min</span></h3>
+        <div class="bars" id="bars" role="img" aria-label="Minuten per dag, afgelopen 14 dagen"></div>
+        <div class="barlbl"><span>2 weken geleden</span><span>vandaag</span></div>
+      </div>
+      <div class="dash">
+        <div class="stat"><b id="dAcc">–</b><span>goed benoemd (week)</span></div>
+        <div class="stat"><b id="dSpeed">–</b><span>per noot (week)</span></div>
+        <div class="stat"><b id="dEar">–</b><span>gehoor goed (week)</span></div>
+      </div>
+      <a class="chart pathcard" href="#uitleg">
+        <h3>Leerpad</h3>
+        <div class="pbar"><div class="seen" id="dPathSeen"></div><div class="done" id="dPathDone"></div></div>
+        <div class="barlbl"><span id="dPathTxt"></span><span id="dPathNext"></span></div>
+      </a>
     </div>
   </header>
   <main class="wrap menu">
     <div id="today"></div>
-    <a class="tile" href="#training">
+    <div class="tiles">
+    <a class="tile wide" href="#training">
       <div class="ic"><svg><use href="#i-timer"/></svg></div>
       <div><b>Dagtraining</b><span>15 minuten: Note Rush, spelen en benoemen</span></div>
       <svg class="chev"><use href="#i-chev"/></svg>
@@ -72,6 +88,11 @@
     <a class="tile" href="#uitleg">
       <div class="ic"><svg><use href="#i-book"/></svg></div>
       <div><b>Uitleg</b><span>Korte filmpjes over noten lezen</span></div>
+      <svg class="chev"><use href="#i-chev"/></svg>
+    </a>
+    <a class="tile" href="#benoemen">
+      <div class="ic"><svg><use href="#i-note"/></svg></div>
+      <div><b>Benoemen</b><span>Zie een noot, tik de naam</span></div>
       <svg class="chev"><use href="#i-chev"/></svg>
     </a>
     <a class="tile" href="#noterush">
@@ -89,31 +110,11 @@
       <div><b>Gehoor</b><span>Hoor een noot en zeg welke het is</span></div>
       <svg class="chev"><use href="#i-chev"/></svg>
     </a>
-    <a class="tile" href="#benoemen">
-      <div class="ic"><svg><use href="#i-note"/></svg></div>
-      <div><b>Benoemen</b><span>Zie een noot, tik de naam</span></div>
-      <svg class="chev"><use href="#i-chev"/></svg>
-    </a>
     <a class="tile" href="#instellingen">
       <div class="ic"><svg><use href="#i-gear"/></svg></div>
       <div><b>Instellingen</b><span>Fase, klank, microfoon, back-up en updates</span></div>
       <svg class="chev"><use href="#i-chev"/></svg>
     </a>
-    <h2 class="gtitle">Voortgang <span>· afgelopen 7 dagen</span></h2>
-    <div class="dash card">
-      <div class="stat"><b id="dAcc">–</b><span>goed benoemd</span></div>
-      <div class="stat"><b id="dSpeed">–</b><span>per noot gespeeld</span></div>
-      <div class="stat"><b id="dEar">–</b><span>gehoor goed</span></div>
-    </div>
-    <a class="chart pathcard" href="#uitleg">
-      <h3>Leerpad</h3>
-      <div class="pbar"><div class="seen" id="dPathSeen"></div><div class="done" id="dPathDone"></div></div>
-      <div class="barlbl"><span id="dPathTxt"></span><span id="dPathNext"></span></div>
-    </a>
-    <div class="chart">
-      <h3>Minuten per dag <span class="goal-lbl">· doel 15 min</span></h3>
-      <div class="bars" id="bars" role="img" aria-label="Minuten per dag, afgelopen 14 dagen"></div>
-      <div class="barlbl"><span>2 weken geleden</span><span>vandaag</span></div>
     </div>
     <p class="foot">Je voortgang staat alleen op dit apparaat. · <span id="ver">Versie</span></p>
   </main>
@@ -444,6 +445,6 @@
   </div>
 </div>
 
-<script type="module" src="js/main.js?v=27"></script>
+<script type="module" src="js/main.js?v=28"></script>
 </body>
 </html>

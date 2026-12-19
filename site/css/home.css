@@ -61,3 +61,14 @@ header{box-shadow:light-dark(0 1px 0 #e8e8ec,none)}
 .gtitle span{font-weight:400}
 /* Doellijn (15 min) in de grafiek; hoogte komt uit --goal (gezet door home.js). */
 .bars::after{content:"";position:absolute;left:0;right:0;bottom:var(--goal,50%);border-top:1.5px dashed var(--mute);opacity:.6;pointer-events:none}
+/* Dashboard bovenaan: leerpad en grafiek als tegels in het kopvlak. */
+header .chart{background:var(--hero-tile);box-shadow:none;margin-top:8px}
+/* Oefeningen in twee kolommen; Dagtraining over de volle breedte. */
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tiles .tile{grid-template-columns:1fr;gap:10px;align-content:start;padding:14px}
+.tiles .tile .chev{display:none}
+.tiles .tile b{font-size:17px}
+.tiles .tile span{font-size:13px}
+.tiles .tile.wide{grid-column:1/-1;grid-template-columns:44px 1fr 16px;gap:14px}
+.tiles .tile.wide .chev{display:block}
+header .chart+.dash{margin-top:8px}

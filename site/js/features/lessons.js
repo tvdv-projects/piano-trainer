@@ -1,11 +1,11 @@
 // Feature: lessen. Lijst met het leerpad (#uitleg) en de uitleg-speler (#les-N) die een les afspeelt als filmpje
 // (scènes met tekst, notenbalk, klavier en geluid). De lesinhoud staat in core/lessons.js.
-import { $ } from '../ui/dom.js?v=27';
-import { drawStaff } from '../ui/staff.js?v=27';
-import { NAMES } from '../core/note.js?v=27';
-import { LESSONS, PARTS, titleOf } from '../core/lessons.js?v=27';
-import { PATH, status } from '../core/path.js?v=27';
-import { pathContext, markLesson } from '../core/progress.js?v=27';
+import { $ } from '../ui/dom.js?v=28';
+import { drawStaff } from '../ui/staff.js?v=28';
+import { NAMES } from '../core/note.js?v=28';
+import { LESSONS, PARTS, titleOf } from '../core/lessons.js?v=28';
+import { PATH, status } from '../core/path.js?v=28';
+import { pathContext, markLesson } from '../core/progress.js?v=28';
 
 let session, sound;
 const STEP = 560;      // ms tussen noten in een reeks

@@ -1,9 +1,9 @@
 // Dagtraining: drie blokken van 5 minuten (Note Rush, Spelen, Benoemen) met een timer die vanzelf doorgaat.
-import { $ } from '../../ui/dom.js?v=27';
-import { fmt } from '../../core/util.js?v=27';
-import { S, LABEL, settings } from './shared.js?v=27';
-import { P, setPlayMode, startScope, toggleMic } from './play.js?v=27';
-import { N, nextName } from './name.js?v=27';
+import { $ } from '../../ui/dom.js?v=28';
+import { fmt } from '../../core/util.js?v=28';
+import { S, LABEL, settings } from './shared.js?v=28';
+import { P, setPlayMode, startScope, toggleMic } from './play.js?v=28';
+import { N, nextName } from './name.js?v=28';
 
 export const DUR = 300; // seconden per blok
 const ORDER = ['rush', 'play', 'name'];

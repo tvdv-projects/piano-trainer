@@ -1,5 +1,8 @@
 # Changelog
 
+## Versie 28 — 2026-12-20
+- Dashboard weer bovenaan (ritme, grafiek, scores, leerpad); oefeningen in een raster van twee kolommen in een logische volgorde.
+
 ## Versie 27 — 2026-12-20
 - Ontwerp en toegankelijkheid: één knopstijl, beter contrast, licht/donker dashboard, beginscherm met acties bovenaan, grotere tikvlakken, breder klavier op de telefoon, lege toestand bij Gehoor, rustiger les-eindscherm.
 

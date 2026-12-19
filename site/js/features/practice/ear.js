@@ -1,9 +1,9 @@
 // Gehoor: de app speelt een noot (na de C als referentie), jij zegt welke het is.
-import { $, nameButtons, onButton } from '../../ui/dom.js?v=27';
-import { drawStaff, NOTE_COLORS } from '../../ui/staff.js?v=27';
-import { rand } from '../../core/util.js?v=27';
-import { NAMES } from '../../core/note.js?v=27';
-import { S, settings, soundOn, activity, pickRange } from './shared.js?v=27';
+import { $, nameButtons, onButton } from '../../ui/dom.js?v=28';
+import { drawStaff, NOTE_COLORS } from '../../ui/staff.js?v=28';
+import { rand } from '../../core/util.js?v=28';
+import { NAMES } from '../../core/note.js?v=28';
+import { S, settings, soundOn, activity, pickRange } from './shared.js?v=28';
 
 /** Huidige noot (null = nog niet gestart). */
 export const E = { note: null };

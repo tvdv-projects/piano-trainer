@@ -1,8 +1,8 @@
 // Feature: instellingen (#instellingen) en back-up maken/terugzetten.
 // Wijzigingen die de oefeningen raken melden we met het event 'settings'.
-import { $ } from '../ui/dom.js?v=27';
-import { setNoteColors } from '../ui/staff.js?v=27';
-import { exportText, importText } from '../core/backup.js?v=27';
+import { $ } from '../ui/dom.js?v=28';
+import { setNoteColors } from '../ui/staff.js?v=28';
+import { exportText, importText } from '../core/backup.js?v=28';
 
 let ctx;
 const S = () => ctx.session.settings;
