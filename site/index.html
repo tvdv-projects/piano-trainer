@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="style.css?v=20">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -25,6 +25,8 @@
   <symbol id="i-keys" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v10M12 4v16M16 4v10"/></symbol>
   <symbol id="i-first" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6v12M17 6l-6 6 6 6"/></symbol>
   <symbol id="i-ear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8.5a6 6 0 1 1 12 0c0 3.5-3 4.5-3 7.5a3.5 3.5 0 0 1-6.6 1.6"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 1.5-1.5 2-1.5 3.5"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></symbol>
 </svg>
@@ -254,12 +256,27 @@
     <p class="gtitle" id="installTitle">Op je beginscherm</p>
     <div class="group" id="installBox">
       <div class="item col">
-        <span class="lbl">Als app gebruiken<small>Tik in Safari op het deelicoon en kies ‘Zet op beginscherm’. Let op: de app op je beginscherm heeft op de iPhone een eigen opslag. Maak hier eerst een back-up en zet die in de app terug.</small></span>
+        <span class="lbl">Als app gebruiken<small>Met een eigen icoon, zonder Safari-balken en ook offline.</small></span>
+        <div class="row"><button class="btn primary" id="installBtn">Zet op beginscherm</button></div>
       </div>
     </div>
   </main>
 </section>
 
-<script type="module" src="js/app.js?v=19"></script>
+<div class="modal" id="installModal" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="instTitle">
+    <h2 id="instTitle">Op je beginscherm zetten</h2>
+    <ol class="isteps">
+      <li><span class="num">1</span><div><b>Kopieer eerst je back-up</b><small>De app op je beginscherm heeft een eigen opslag. Zo neem je je voortgang mee.</small><button class="btn" id="instCopy">Kopieer back-up</button></div></li>
+      <li><span class="num">2</span><div><b>Tik op het deelicoon</b><small>Onderin Safari (of bovenin op een iPad).</small><span class="glyph"><svg><use href="#i-share"/></svg></span></div></li>
+      <li><span class="num">3</span><div><b>Kies ‘Zet op beginscherm’</b><small>Scrol zo nodig iets omlaag in het menu, en tik daarna op ‘Voeg toe’.</small><span class="glyph"><svg><use href="#i-plus"/></svg></span></div></li>
+      <li><span class="num">4</span><div><b>Zet je back-up terug</b><small>Open de nieuwe app, ga naar Instellingen › Terugzetten en plak de back-up.</small></div></li>
+    </ol>
+    <p class="setmsg" id="instMsg" aria-live="polite"></p>
+    <div class="row end"><button class="btn primary" id="instClose">Klaar</button></div>
+  </div>
+</div>
+
+<script type="module" src="js/app.js?v=20"></script>
 </body>
 </html>

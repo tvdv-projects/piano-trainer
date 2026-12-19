@@ -1,11 +1,11 @@
-import { load, save, askPersist, dayKey, exportText, importText } from './store.js?v=19';
-import { NAMES, PHASES, KID_RANGE, SONGS, drawStaff, rand, randomLine } from './music.js?v=19';
-import { Listener, letterOf, NAMES12 } from './pitch.js?v=19';
-import { playRight, playWrong, playTone, VOICES, setVoice, unlockAudio } from './sound.js?v=19';
+import { load, save, askPersist, dayKey, exportText, importText } from './store.js?v=20';
+import { NAMES, PHASES, KID_RANGE, SONGS, drawStaff, rand, randomLine } from './music.js?v=20';
+import { Listener, letterOf, NAMES12 } from './pitch.js?v=20';
+import { playRight, playWrong, playTone, VOICES, setVoice, unlockAudio } from './sound.js?v=20';
 
 const $ = id => document.getElementById(id);
 // Bij elke release ophogen, samen met version.json en ?v= in index.html en de imports.
-const APP_VERSION = 19;
+const APP_VERSION = 20;
 const DUR = 300; // seconden per blok in de dagtraining
 const pad = n => String(n).padStart(2, '0');
 const fmt = s => Math.floor(s / 60) + ':' + pad(s % 60);
@@ -602,6 +602,21 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) chec
 const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 if (standalone) document.documentElement.classList.add('standalone');
 $('installBox').hidden = standalone; $('installTitle').hidden = standalone;
+// Chrome/Android: echte installatievraag. iPhone/iPad: stappenplan (Apple staat geen installknop toe).
+let installPrompt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; });
+window.addEventListener('appinstalled', () => { $('installBox').hidden = true; $('installTitle').hidden = true; });
+$('installBtn').onclick = async () => {
+  if (installPrompt) { installPrompt.prompt(); await installPrompt.userChoice.catch(() => {}); installPrompt = null; return; }
+  $('instMsg').textContent = '';
+  $('installModal').hidden = false;
+};
+$('instClose').onclick = () => { $('installModal').hidden = true; };
+$('installModal').onclick = e => { if (e.target.id === 'installModal') $('installModal').hidden = true; };
+$('instCopy').onclick = async () => {
+  try { await navigator.clipboard.writeText(exportText(data)); $('instMsg').classList.remove('err'); $('instMsg').textContent = 'Back-up gekopieerd. Ga verder met stap 2.'; }
+  catch (e) { $('instMsg').classList.add('err'); $('instMsg').textContent = 'Kopiëren lukte niet. Gebruik Instellingen › Back-up maken › Download bestand.'; }
+};
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   // Neemt een nieuwe service worker het over (na een update), dan één keer opnieuw laden met de nieuwste versie.
   const hadController = !!navigator.serviceWorker.controller;
