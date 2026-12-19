@@ -13,6 +13,8 @@ Korte stappenplannen voor veelvoorkomend werk. Achtergrond: [ARCHITECTURE.md](..
 | een instelling of opgeslagen veld toevoegen | [instelling-toevoegen.md](instelling-toevoegen.md) |
 | een nieuwe versie uitbrengen | [release.md](release.md) |
 
+Zie ook de [UX-audit](../ux-audit.md) (versie 26).
+
 ## Tests draaien
 
 ```sh
