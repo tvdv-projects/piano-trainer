@@ -1,7 +1,7 @@
-import { load, save, askPersist, dayKey } from './store.js?v=12';
-import { NAMES, PHASES, KID_RANGE, SONGS, drawStaff, rand, randomLine } from './music.js?v=12';
-import { Listener, letterOf, NAMES12 } from './pitch.js?v=12';
-import { playRight, playWrong, playTone } from './sound.js?v=12';
+import { load, save, askPersist, dayKey, exportText, importText } from './store.js?v=13';
+import { NAMES, PHASES, KID_RANGE, SONGS, drawStaff, rand, randomLine } from './music.js?v=13';
+import { Listener, letterOf, NAMES12 } from './pitch.js?v=13';
+import { playRight, playWrong, playTone } from './sound.js?v=13';
 
 const $ = id => document.getElementById(id);
 const DUR = 300; // seconden per blok in de dagtraining
@@ -517,6 +517,37 @@ $('kid').onchange = e => { data.settings.kid = e.target.checked; persist(); appl
 $('sound').onchange = e => { data.settings.sound = e.target.checked; persist(); };
 $('sens').oninput = e => { data.settings.sensitivity = +e.target.value; persist(); listener?.setSensitivity(+e.target.value); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
+
+/* ---------- Back-up ---------- */
+const setMsg = (t, err = false) => { $('setMsg').textContent = t; $('setMsg').classList.toggle('err', err); };
+$('expCopy').onclick = async () => {
+  try { await navigator.clipboard.writeText(exportText(data)); setMsg('Gekopieerd. Plak het ergens om te bewaren, of in de app op een ander apparaat.'); }
+  catch (e) { $('impText').value = exportText(data); $('impText').select(); setMsg('Kopiëren lukte niet. De back-up staat in het tekstvak: selecteer en kopieer hem zelf.', true); }
+};
+$('expFile').onclick = () => {
+  const blob = new Blob([exportText(data)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `pianotraining-${today}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  setMsg('Bestand gedownload.');
+};
+function doImport(text) {
+  try {
+    const n = importText(data, text);
+    persist(); renderDash(); $('impText').value = '';
+    setMsg(`Teruggezet: ${n} ${n === 1 ? 'dag' : 'dagen'} samengevoegd.`);
+  } catch (e) { setMsg(e.message, true); }
+}
+$('impGo').onclick = () => { if (!$('impText').value.trim()) return setMsg('Plak eerst een back-up in het tekstvak.', true); doImport($('impText').value); };
+$('impText').oninput = () => setMsg('');
+$('impFile').onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(doImport); e.target.value = ''; };
+
+/* ---------- Beginscherm en offline ---------- */
+const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+$('installBox').hidden = standalone; $('installTitle').hidden = standalone;
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
 window.addEventListener('hashchange', route);
 
 applySettings();

@@ -42,3 +42,36 @@ export function askPersist() {
 
 const pad = n => String(n).padStart(2, '0');
 export const dayKey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+
+// Back-up als tekst (JSON). Herkenbaar aan "app" en met versienummer voor latere versies.
+export function exportText(data) {
+  return JSON.stringify({ app: 'piano-trainer', version: 1, exported: new Date().toISOString(), settings: data.settings, days: data.days });
+}
+
+// Terugzetten: voegt samen in plaats van te overschrijven. Per dag en per veld telt de hoogste waarde,
+// zodat er nooit voortgang verloren gaat (ook niet als je dezelfde back-up twee keer terugzet).
+// Gemiddelde tijden horen bij een aantal en worden samen met dat aantal overgenomen.
+export function importText(data, text) {
+  let inc;
+  try { inc = JSON.parse(text.trim()); } catch (e) { throw new Error('Dit is geen geldige back-up.'); }
+  if (!inc || inc.app !== 'piano-trainer' || typeof inc.days !== 'object') throw new Error('Dit is geen back-up van Pianotraining.');
+  if (inc.version > 1) throw new Error('Deze back-up komt uit een nieuwere versie. Ververs de app en probeer opnieuw.');
+  const PAIRS = { avgMs: 'correct', playAvgMs: 'playNotes' };
+  let n = 0;
+  for (const [day, v] of Object.entries(inc.days)) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !v || typeof v !== 'object') continue;
+    const cur = data.days[day] || {};
+    const out = { ...cur };
+    for (const [k, x] of Object.entries(v)) {
+      if (typeof x !== 'number' || !isFinite(x) || x < 0) continue;
+      if (k in PAIRS) continue;
+      out[k] = Math.max(cur[k] || 0, x);
+    }
+    for (const [avg, cnt] of Object.entries(PAIRS)) {
+      if (typeof v[avg] === 'number' && (v[cnt] || 0) > (cur[cnt] || 0)) out[avg] = v[avg];
+    }
+    data.days[day] = out;
+    n++;
+  }
+  return n;
+}

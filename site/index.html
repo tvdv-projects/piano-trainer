@@ -9,7 +9,12 @@
 <title>Pianotraining</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -74,7 +79,7 @@
       <div><b>Benoemen</b><span>Zie een noot, tik de naam</span></div>
       <svg class="chev"><use href="#i-chev"/></svg>
     </a>
-    <p class="foot">Je voortgang staat alleen op dit apparaat. · Versie 12</p>
+    <p class="foot">Je voortgang staat alleen op dit apparaat. · Versie 13</p>
   </main>
 </section>
 
@@ -200,9 +205,34 @@
         <input type="range" id="sens" min="0" max="1" step="0.05">
       </div>
     </div>
+    <p class="gtitle">Voortgang</p>
+    <div class="group">
+      <div class="item col">
+        <span class="lbl">Back-up maken<small>Bewaar je voortgang als tekst of bestand, bijvoorbeeld om hem over te zetten naar een ander apparaat of naar de app op je beginscherm.</small></span>
+        <div class="row">
+          <button class="btn" id="expCopy">Kopieer</button>
+          <button class="btn" id="expFile">Download bestand</button>
+        </div>
+      </div>
+      <div class="item col">
+        <label class="lbl" for="impText">Terugzetten<small>Plak je back-up of kies het bestand. Je voortgang wordt samengevoegd: er gaat niets verloren.</small></label>
+        <textarea id="impText" rows="3" placeholder="Plak hier je back-up"></textarea>
+        <div class="row">
+          <button class="btn primary" id="impGo">Terugzetten</button>
+          <label class="btn file">Kies bestand<input type="file" id="impFile" accept=".json,application/json,text/plain"></label>
+        </div>
+      </div>
+      <p class="setmsg" id="setMsg" aria-live="polite"></p>
+    </div>
+    <p class="gtitle" id="installTitle">Op je beginscherm</p>
+    <div class="group" id="installBox">
+      <div class="item col">
+        <span class="lbl">Als app gebruiken<small>Tik in Safari op het deelicoon en kies ‘Zet op beginscherm’. Let op: de app op je beginscherm heeft op de iPhone een eigen opslag. Maak hier eerst een back-up en zet die in de app terug.</small></span>
+      </div>
+    </div>
   </main>
 </section>
 
-<script type="module" src="js/app.js?v=12"></script>
+<script type="module" src="js/app.js?v=13"></script>
 </body>
 </html>

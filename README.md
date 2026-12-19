@@ -14,6 +14,12 @@ Live: https://tvdv-projects.github.io/piano-trainer/
 - `site/js/clefs.js`: omtrekken van de viool- en bassleutel (uit GNU FreeSerif).
 - Bij een wijziging aan CSS of JS: verhoog `?v=` in `index.html` en in de imports, zodat browsers de nieuwe versie laden.
 
+## Offline en beginscherm
+
+- `site/manifest.webmanifest` en `site/icons/`: app-naam en iconen voor ‘Zet op beginscherm’.
+- `site/sw.js`: service worker. HTML komt eerst van het netwerk (updates direct zichtbaar), de rest uit de cache. Verhoog `CACHE` alleen als de lijst `SHELL` verandert.
+- Let op: op de iPhone heeft de app op het beginscherm een eigen opslag, los van Safari. Gebruik de back-up in Instellingen om voortgang over te zetten.
+
 ## Test van de nootherkenning
 
 ```sh
