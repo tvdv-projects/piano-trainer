@@ -1,16 +1,18 @@
-import { load, save, askPersist, dayKey, exportText, importText } from './store.js?v=16';
-import { NAMES, PHASES, KID_RANGE, SONGS, drawStaff, rand, randomLine } from './music.js?v=16';
-import { Listener, letterOf, NAMES12 } from './pitch.js?v=16';
-import { playRight, playWrong, playTone, VOICES, setVoice } from './sound.js?v=16';
+import { load, save, askPersist, dayKey, exportText, importText } from './store.js?v=17';
+import { NAMES, PHASES, KID_RANGE, SONGS, drawStaff, rand, randomLine } from './music.js?v=17';
+import { Listener, letterOf, NAMES12 } from './pitch.js?v=17';
+import { playRight, playWrong, playTone, VOICES, setVoice } from './sound.js?v=17';
 
 const $ = id => document.getElementById(id);
 // Bij elke release ophogen, samen met version.json en ?v= in index.html en de imports.
-const APP_VERSION = 16;
+const APP_VERSION = 17;
 const DUR = 300; // seconden per blok in de dagtraining
 const pad = n => String(n).padStart(2, '0');
 const fmt = s => Math.floor(s / 60) + ':' + pad(s % 60);
 const secs = ms => (ms / 1000).toFixed(1).replace('.', ',') + ' s';
 
+// Altijd bovenaan beginnen: iOS zet na een herlaadactie anders de oude scrollpositie terug.
+try { history.scrollRestoration = 'manual'; } catch (e) {}
 const data = load();
 const today = dayKey(new Date());
 const day = () => (data.days[today] ||= {});
@@ -610,3 +612,5 @@ window.addEventListener('hashchange', route);
 applySettings();
 setMicUi();
 route();
+window.addEventListener('pageshow', () => window.scrollTo(0, 0));
+setTimeout(() => window.scrollTo(0, 0), 50);
