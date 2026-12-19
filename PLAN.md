@@ -56,6 +56,9 @@ Doel: een Android-tablet (bijv. Lenovo Tab M11 of Samsung Galaxy Tab A9+) als va
 - [ ] Profielen — meerdere gebruikers op één apparaat, elk met eigen naam, kleur, instellingen (fase, kinderstand, klank) en voortgang; profielkeuze bij het openen; back-up per profiel of alles; bestaande voortgang wordt automatisch het eerste profiel (opslag `piano:v1` → `piano:v2`)
 - [ ] Tabletweergave — liggend op de muziekstandaard: grote notenbalk, klavier/knoppen ernaast, grote tikdoelen
 - [ ] MIDI-koppeling — Web MIDI in Chrome op Android (USB-C naar USB-B kabel naar de piano): exacte toetsen in Note Rush, Spelen en later akkoorden en twee handen; microfoon blijft als reserve. Werkt niet in Safari op iPhone/iPad.
+  - Koptelefoonmodus: met MIDI hoort de app wat je speelt, ook als je met een koptelefoon op de piano speelt (de microfoon hoort dan niets).
+  - MIDI terug naar de piano: afspelen, Gehoor en de geluiden bij goede antwoorden klinken via de piano zelf, dus ook in je koptelefoon.
+  - Ook te gebruiken op iPhone/iPad via de app ‘MIDIWeb Browser’ (Safari zelf ondersteunt geen MIDI).
 
 ## Vervolg (afgesproken 19 december)
 
