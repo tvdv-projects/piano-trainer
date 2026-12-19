@@ -1,7 +1,7 @@
-import { load, save, askPersist, dayKey } from './store.js?v=9';
-import { NAMES, PHASES, KID_RANGE, ODE, drawStaff, rand, randomLine } from './music.js?v=9';
-import { Listener, letterOf, NAMES12 } from './pitch.js?v=9';
-import { playRight, playWrong } from './sound.js?v=9';
+import { load, save, askPersist, dayKey } from './store.js?v=10';
+import { NAMES, PHASES, KID_RANGE, SONGS, drawStaff, rand, randomLine } from './music.js?v=10';
+import { Listener, letterOf, NAMES12 } from './pitch.js?v=10';
+import { playRight, playWrong } from './sound.js?v=10';
 
 const $ = id => document.getElementById(id);
 const DUR = 300; // seconden per blok in de dagtraining
@@ -27,14 +27,14 @@ const ranges = () => (data.settings.kid ? KID_RANGE : PHASES[data.settings.phase
 const pickRange = () => { const r = ranges(); return r[rand(0, r.length - 1)]; };
 
 /* ---------- Spelen ---------- */
-let playMode = 'single';           // 'single' (Note Rush: losse noten), 'line' (regel), 'ode'
+let playMode = 'single';           // 'single' (Note Rush: losse noten), 'line' (regel), 'song' (liedje)
 let songMode = 'line';             // laatste keuze binnen Spelen
 let line = [], lineClef = 't', pos = 0, odePos = 0, lines = 0, noteAt = 0;
 let listener = null;
 
 function newLine() {
   pos = 0;
-  if (playMode === 'ode') { line = ODE.slice(odePos, odePos + 8); lineClef = 't'; }
+  if (playMode === 'song') { line = song().notes.slice(odePos, odePos + 8); lineClef = 't'; }
   else {
     const [c, lo, hi] = pickRange();
     lineClef = c;
@@ -45,6 +45,7 @@ function newLine() {
   }
   drawPlay();
   noteAt = performance.now();
+  if (playMode === 'song') renderPlayInfo();
 }
 function drawPlay(labels = false) {
   const live = !!listener;
@@ -54,15 +55,20 @@ function setPlayMode(m) {
   playMode = m; odePos = 0; line = [];
   if (m !== 'single') songMode = m;
   $('mRand').classList.toggle('on', m === 'line');
-  $('mOde').classList.toggle('on', m === 'ode');
+  $('mOde').classList.toggle('on', m === 'song');
+  $('songSel').hidden = m !== 'song';
   $('seg').hidden = m === 'single';
   $('playTitle').textContent = m === 'single' ? 'Note Rush' : 'Spelen';
   $('stars').textContent = '';
   newLine();
 }
+const song = () => SONGS.find(x => x.id === data.settings.song) || SONGS[0];
 function lineDone() {
   lines++;
-  if (playMode === 'ode') { odePos += 8; if (odePos >= ODE.length) odePos = 0; }
+  if (playMode === 'song') {
+    odePos += 8;
+    if (odePos >= song().notes.length) { odePos = 0; $('stars').textContent = 'Liedje af!'; }
+  }
   renderPlayInfo();
   newLine();
 }
@@ -70,7 +76,8 @@ function renderPlayInfo() {
   const d = data.days[today] || {};
   const parts = [];
   if (d.playNotes) parts.push(`${d.playNotes} noten vandaag`, `gemiddeld ${secs(d.playAvgMs)} per noot`);
-  if (lines && playMode !== 'single') parts.push(`${lines} ${lines === 1 ? 'regel' : 'regels'}`);
+  if (playMode === 'song') { const n = song().notes.length; parts.unshift(`${song().title} · regel ${Math.floor(odePos / 8) + 1} van ${Math.ceil(n / 8)}`); }
+  else if (lines && playMode !== 'single') parts.push(`${lines} ${lines === 1 ? 'regel' : 'regels'}`);
   $('playInfo').textContent = parts.join(' · ');
 }
 
@@ -385,7 +392,10 @@ function route() {
 $('go').onclick = () => (timer ? stop() : start());
 ORDER.forEach(b => { $('st-' + b).onclick = () => { stop(); setBlock(b); }; });
 $('mRand').onclick = () => setPlayMode('line');
-$('mOde').onclick = () => setPlayMode('ode');
+$('mOde').onclick = () => setPlayMode('song');
+$('songSel').innerHTML = SONGS.map(x => `<option value="${x.id}">${x.title}</option>`).join('');
+$('songSel').value = song().id;
+$('songSel').onchange = e => { data.settings.song = e.target.value; persist(); odePos = 0; newLine(); renderPlayInfo(); };
 $('mic').onclick = toggleMic;
 $('reveal').onclick = () => { activity(); drawPlay(true); };
 $('again').onclick = () => { activity(); drawPlay(); };

@@ -9,7 +9,7 @@
 <title>Pianotraining</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -59,7 +59,7 @@
     </a>
     <a class="tile" href="#spelen">
       <div class="ic"><svg><use href="#i-keys"/></svg></div>
-      <div><b>Spelen</b><span>Regels en Ode an die Freude, de app luistert mee</span></div>
+      <div><b>Spelen</b><span>Regels en liedjes, de app luistert mee</span></div>
       <svg class="chev"><use href="#i-chev"/></svg>
     </a>
     <a class="tile" href="#benoemen">
@@ -67,7 +67,7 @@
       <div><b>Benoemen</b><span>Zie een noot, tik de naam</span></div>
       <svg class="chev"><use href="#i-chev"/></svg>
     </a>
-    <p class="foot">Je voortgang staat alleen op dit apparaat. · Versie 9</p>
+    <p class="foot">Je voortgang staat alleen op dit apparaat. · Versie 10</p>
   </main>
 </section>
 
@@ -101,8 +101,9 @@
       <p class="hint" id="playHint"></p>
       <div class="seg" id="seg">
         <button id="mRand" class="on">Regel</button>
-        <button id="mOde">Ode an die Freude</button>
+        <button id="mOde">Liedje</button>
       </div>
+      <select id="songSel" class="songsel" hidden aria-label="Kies een liedje"></select>
       <div class="hear"><span id="heard">Ik hoor: –</span><span id="stars" class="stars"></span></div>
       <div class="paper"><svg class="staff" id="playSvg" viewBox="0 24 300 128" role="img" aria-label="Notenbalk met noten om te spelen"></svg></div>
       <div class="scope below" id="scope" hidden>
@@ -174,6 +175,6 @@
   </main>
 </section>
 
-<script type="module" src="js/app.js?v=9"></script>
+<script type="module" src="js/app.js?v=10"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-import { CLEFS } from './clefs.js?v=9';
+import { CLEFS } from './clefs.js?v=10';
 
 // Noten als diatonische index: C4 (middelste C) = 28, D4 = 29, ... B4 = 34, C5 = 35.
 // index % 7 geeft de notennaam: 0 = C, 1 = D, ... 6 = B.
@@ -13,9 +13,25 @@ export const PHASES = {
 };
 export const KID_RANGE = [['t', 28, 32]];
 
-// Ode an die Freude, eerste acht maten.
-export const ODE = [30,30,31,32, 32,31,30,29, 28,28,29,30, 30,29,29,
-                    30,30,31,32, 32,31,30,29, 28,28,29,30, 29,28,28];
+// Liedjes (alleen de noten, zonder ritme). Allemaal traditioneel of vrij van rechten.
+// Diatonische index: C4 = 28, D4 = 29, E4 = 30, F4 = 31, G4 = 32, A4 = 33, B4 = 34, C5 = 35, D5 = 36, E5 = 37.
+export const SONGS = [
+  { id: 'ode', title: 'Ode an die Freude (Beethoven)', notes:
+    [30,30,31,32, 32,31,30,29, 28,28,29,30, 30,29,29, 30,30,31,32, 32,31,30,29, 28,28,29,30, 29,28,28] },
+  { id: 'kortjakje', title: 'Altijd is Kortjakje ziek', notes:
+    [28,28,32,32,33,33,32, 31,31,30,30,29,29,28, 32,32,31,31,30,30,29, 32,32,31,31,30,30,29, 28,28,32,32,33,33,32, 31,31,30,30,29,29,28] },
+  { id: 'eendjes', title: 'Alle eendjes zwemmen in het water', notes:
+    [28,29,30,31,32,32, 33,33,33,33,32, 33,33,33,33,32, 31,31,31,31,30,30, 29,29,29,29,28] },
+  { id: 'jacob', title: 'Vader Jacob', notes:
+    [32,33,34,32, 32,33,34,32, 34,35,36, 34,35,36, 36,37,36,35,34,32, 36,37,36,35,34,32, 32,29,32, 32,29,32] },
+  { id: 'mary', title: 'Mary had a little lamb', notes:
+    [30,29,28,29,30,30,30, 29,29,29, 30,32,32, 30,29,28,29,30,30,30,30, 29,29,30,29,28] },
+  { id: 'jingle', title: 'Jingle Bells (refrein)', notes:
+    [30,30,30, 30,30,30, 30,32,28,29,30, 31,31,31,31, 31,30,30,30,30, 30,29,29,30,29,32] },
+  { id: 'saints', title: 'When the Saints Go Marching In', notes:
+    [28,30,31,32, 28,30,31,32, 28,30,31,32,30,28,30,29, 30,30,29,28,28,30,32,32,31, 30,31,32,30,28,29,28] }
+];
+export const ODE = SONGS[0].notes;
 
 // Onderste lijn: E4 (30) in de vioolsleutel, G2 (18) in de bassleutel.
 const BOTTOM = { t: 30, b: 18 };

@@ -4,7 +4,7 @@ const KEY = 'piano:v1';
 
 const empty = () => ({
   version: 1,
-  settings: { phase: '1', kid: false, sensitivity: 0.5, useMic: true, nameInput: 'text', sound: true },
+  settings: { phase: '1', kid: false, sensitivity: 0.5, useMic: true, nameInput: 'text', sound: true, song: 'ode' },
   days: {}
 });
 
