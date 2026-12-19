@@ -1,6 +1,6 @@
-import { load, save, askPersist, dayKey } from './store.js?v=3';
-import { NAMES, PHASES, KID_RANGE, ODE, drawStaff, rand, randomLine } from './music.js?v=3';
-import { Listener, letterOf, NAMES12 } from './pitch.js?v=3';
+import { load, save, askPersist, dayKey } from './store.js?v=4';
+import { NAMES, PHASES, KID_RANGE, ODE, drawStaff, rand, randomLine } from './music.js?v=4';
+import { Listener, letterOf, NAMES12 } from './pitch.js?v=4';
 
 const $ = id => document.getElementById(id);
 const DUR = 300; // seconden per blok in de dagtraining
@@ -96,6 +96,7 @@ function onHear(midi) {
 async function toggleMic() {
   if (listener) {
     listener.stop(); listener = null;
+    data.settings.useMic = false; persist();
     setMicUi(); drawPlay(); return;
   }
   const l = new Listener({ onNote, onHear, sensitivity: data.settings.sensitivity });
@@ -103,6 +104,7 @@ async function toggleMic() {
     if (!navigator.mediaDevices?.getUserMedia) throw new Error('geen microfoon');
     await l.start();
     listener = l;
+    data.settings.useMic = true; persist();
     askPersist();
   } catch (e) {
     $('playHint').textContent = 'De microfoon kon niet starten. Geef de site toegang tot de microfoon (Safari: aA › Website-instellingen) of controleer het zelf met de knoppen.';
@@ -204,6 +206,8 @@ function start() {
   if (timer || !st.left[st.block]) return;
   timer = setInterval(tick, 1000);
   $('msg').textContent = ''; askPersist(); renderTimer();
+  // Dagtraining: in het speelblok gaat de microfoon vanzelf aan (tenzij je hem eerder uitzette).
+  if (st.block === 'play' && !listener && data.settings.useMic !== false) toggleMic();
 }
 function stop() {
   if (timer) { clearInterval(timer); timer = null; }
