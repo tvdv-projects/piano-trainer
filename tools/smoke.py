@@ -170,6 +170,25 @@ def run(chrome, shots):
         pg3.click('#wSkip'); pg3.goto(url + '#instellingen'); pg3.wait_for_timeout(200)
         check('beginscherm: installatieblok verborgen', pg3.is_hidden('#installBox'))
 
+        # 11. Bestaande gebruiker (opslag van versie 25 en ouder): migratie naar schema 2
+        pg4 = page(); pg4.goto(url + 'version.json')
+        today = pg4.evaluate("(()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())})()")
+        v1 = {'version': 1, 'lessons': [0, 1], 'practiced': [0], 'settings': {'phase': '2', 'onboarded': True, 'voice': 'rhodes'},
+              'days': {today: {'rush': 600, 'correct': 9, 'total': 10}}}
+        pg4.evaluate("v => { localStorage.setItem('piano:v1', JSON.stringify(v)); localStorage.setItem('piano:lessen', '[2]'); }", v1)
+        pg4.goto(url); pg4.wait_for_timeout(500)
+        check('migratie: geen welkomstgids', pg4.is_hidden('#welcome'))
+        check('migratie: minuten en score behouden', pg4.inner_text('#dToday') == '10' and pg4.inner_text('#dAcc') == '90%')
+        check('migratie: lessen behouden', 'Oefen:' in pg4.inner_text('#today') or 'lessen afgerond' in pg4.inner_text('#dPathTxt'))
+        pg4.goto(url + '#instellingen'); pg4.wait_for_timeout(200)
+        check('migratie: instellingen behouden', pg4.input_value('#phase') == '2' and pg4.input_value('#voice') == 'rhodes')
+        pg4.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+        pg4.goto(url); pg4.wait_for_timeout(300)
+        st = pg4.evaluate("({v2: JSON.parse(localStorage.getItem('piano:v2')||'null'), v1: localStorage.getItem('piano:v1')})")
+        p1 = (st['v2'] or {}).get('profiles', {}).get('p1', {})
+        check('migratie: piano:v2 geschreven', st['v2'] and st['v2'].get('schema') == 2 and sorted(p1.get('lessons', [])) == [0, 1, 2])
+        check('migratie: piano:v1 blijft als vangnet', json.loads(st['v1']) == v1)
+
         check('geen JavaScript-fouten', not errors, '; '.join(errors[:3]))
         b.close()
     srv.shutdown()

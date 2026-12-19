@@ -1,11 +1,6 @@
-// Toonhoogteherkenning via de microfoon (Web Audio API).
-// Werkt alleen via https of localhost, en de start moet vanuit een tik komen (iOS).
-
-export const NAMES12 = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-// Halve toon (0–11) naar notennaam-index 0–6 (C–B); kruizen geven null.
-const NATURAL = { 0: 0, 2: 1, 4: 2, 5: 3, 7: 4, 9: 5, 11: 6 };
-export const letterOf = midi => NATURAL[((midi % 12) + 12) % 12] ?? null;
-export const freqToMidi = f => Math.round(69 + 12 * Math.log2(f / 440));
+// Toonhoogteherkenning en aanslagdetectie (puur: werkt op een buffer met samples, geen browser-API's).
+// Getest in tests/detector.test.mjs.
+import { freqToMidi } from './note.js?v=25';
 
 // Genormaliseerde autocorrelatie. Geeft { f, rms, clarity }, f = 0 als er geen duidelijke toon is.
 export function detectPitch(buf, sr) {
@@ -101,69 +96,3 @@ export class NoteDetector {
   }
 }
 
-// Luistert naar de microfoon en meldt noten via de NoteDetector.
-export class Listener {
-  constructor({ onNote, onHear, sensitivity = 0.5 }) {
-    this.onNote = onNote;
-    this.onHear = onHear;
-    this.det = new NoteDetector();
-    this.setSensitivity(sensitivity);
-    this.running = false;
-  }
-  setSensitivity(s) {
-    // 0 = ongevoelig (alleen hard spelen), 1 = heel gevoelig. Midden: 0,01.
-    this.threshold = 0.02 - 0.019 * Math.max(0, Math.min(1, s));
-    this.det.threshold = this.threshold;
-  }
-  get level() { return this.det.level; }
-  get freq() { return this.det.freq; }
-  get midi() { return this.det.midi; }
-  async start() {
-    // iOS: het audiosysteem moet direct in de tik starten, vóór de eerste await.
-    try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    this.ctx = new Ctx();
-    const resumed = this.ctx.resume();
-    try {
-      this.stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
-      });
-    } catch (e) {
-      this.ctx.close();
-      throw e;
-    }
-    await resumed;
-    const src = this.ctx.createMediaStreamSource(this.stream);
-    this.an = this.ctx.createAnalyser();
-    this.an.fftSize = 2048;
-    this.an.smoothingTimeConstant = 0.6;
-    // Safari verwerkt alleen nodes die (via een stille versterker) aan de uitgang hangen.
-    const mute = this.ctx.createGain();
-    mute.gain.value = 0;
-    src.connect(this.an);
-    this.an.connect(mute).connect(this.ctx.destination);
-    this.buf = new Float32Array(this.an.fftSize);
-    this.freqBuf = new Uint8Array(this.an.frequencyBinCount);
-    this.running = true;
-    this.lastHear = undefined;
-    this.timer = setInterval(() => this.step(), 20);
-  }
-  step() {
-    if (!this.running) return;
-    if (this.ctx.state !== 'running') this.ctx.resume();
-    this.an.getFloatTimeDomainData(this.buf);
-    const note = this.det.push(this.buf, this.ctx.sampleRate, performance.now());
-    const m = this.det.midi;
-    if (m !== this.lastHear) { this.lastHear = m; this.onHear?.(m); }
-    if (note !== null) this.onNote?.(note);
-  }
-  // Spectrum voor het paneel (0–255 per frequentieband).
-  spectrum() { this.an.getByteFrequencyData(this.freqBuf); return this.freqBuf; }
-  stop() {
-    this.running = false;
-    clearInterval(this.timer);
-    this.stream?.getTracks().forEach(t => t.stop());
-    this.ctx?.close();
-    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
-  }
-}

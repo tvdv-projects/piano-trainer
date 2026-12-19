@@ -1,0 +1,45 @@
+// Feature: op het beginscherm zetten. Chrome/Android geeft een echte installatievraag; iPhone/iPad gaat via het
+// deelmenu (Apple staat geen knop toe). Het uitlegblok [data-install] komt in de welkomstgids en in een venster voor.
+import { $, isStandalone } from '../ui/dom.js?v=25';
+import { exportText } from '../core/backup.js?v=25';
+
+let ctx;
+let installPrompt = null;
+const isAndroid = /Android/i.test(navigator.userAgent);
+function setupInstall(root) {
+  const show = os => {
+    root.querySelectorAll('[data-tabs] button').forEach(b => b.classList.toggle('on', b.dataset.os === os));
+    root.querySelectorAll('[data-panel]').forEach(p => { p.hidden = p.dataset.panel !== os; });
+  };
+  root.querySelectorAll('[data-tabs] button').forEach(b => { b.onclick = () => show(b.dataset.os); });
+  root.querySelector('[data-installnow]').onclick = async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt(); await installPrompt.userChoice.catch(() => {}); installPrompt = null; refreshInstall();
+  };
+  show(isAndroid ? 'android' : 'ios');
+}
+function refreshInstall() {
+  const sa = isStandalone();
+  document.querySelectorAll('[data-install]').forEach(r => {
+    r.querySelector('[data-native]').hidden = !installPrompt;
+  });
+  $('installBox').hidden = sa; $('installTitle').hidden = sa; // al op beginscherm: niet nodig
+}
+/** @type {import('../app/feature.js').Feature} */
+export default {
+  id: 'install',
+  setup(c) {
+    ctx = c;
+    document.querySelectorAll('[data-install]').forEach(setupInstall);
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; refreshInstall(); });
+    window.addEventListener('appinstalled', () => { installPrompt = null; refreshInstall(); });
+    refreshInstall();
+    $('installBtn').onclick = () => { $('instMsg').textContent = ''; $('installModal').hidden = false; };
+    $('instClose').onclick = () => { $('installModal').hidden = true; };
+    $('installModal').onclick = e => { if (e.target.id === 'installModal') $('installModal').hidden = true; };
+    $('instCopy').onclick = async () => {
+      try { await navigator.clipboard.writeText(exportText(ctx.session.data)); $('instMsg').classList.remove('err'); $('instMsg').textContent = 'Back-up gekopieerd. Ga verder met stap 2.'; }
+      catch (e) { $('instMsg').classList.add('err'); $('instMsg').textContent = 'Kopiëren lukte niet. Gebruik Instellingen › Back-up maken › Download bestand.'; }
+    };
+  }
+};
