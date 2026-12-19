@@ -141,25 +141,22 @@ Migratie v1 → v2 zet de huidige voortgang om naar het eerste profiel. Migratie
 
 - **Unittests**: `node --test` (ingebouwd, geen afhankelijkheden) voor `core`, `state` en de nootherkenning.
 - **Rooktest**: één script dat alle schermen in een browser doorloopt (lokaal en in CI).
-- **Typecontrole**: JSDoc + `// @ts-check`, gecontroleerd met `tsc --noEmit` in een GitHub Action.
+- **Types**: JSDoc bij interfaces en publieke functies (hulp in de editor).
 - **Release**: `node tools/release.mjs` verhoogt de versie op één plek en werkt cache-busting en `CHANGELOG.md` bij.
 
 ## Uitvoeringsplan
 
-Elke stap is afgerond, getest en gedocumenteerd voordat de volgende begint. Alles gebeurt op `refactor/architecture`; `main` (de live app) blijft ongewijzigd tot de samenvoeging.
+Dit is een hobbyproject: de architectuur moet het werk makkelijker maken, niet zwaarder. Daarom vijf stappen in plaats van tien, zonder zware tooling. Alles op `refactor/architecture`; `main` blijft ongewijzigd tot de samenvoeging.
 
 | Stap | Inhoud | Klaar als |
 |---|---|---|
-| 0 | Plan en documentatie (dit document, ADR's, how-to's) | Akkoord van Thomas |
-| 1 | Vangnet: rooktest voor alle huidige stromen | Rooktest slaagt op versie 25 |
-| 2 | Structuur: mappen, `main.js`, releasescript, CI (tests + typecontrole) | App werkt identiek |
-| 3 | Core: pure logica uit `app.js` halen, met unittests | Tests groen |
-| 4 | State: store, repository, schema v2 + migratie | Migratie getest op echte v1-data |
-| 5 | Poorten en adapters: geluid, microfoon, aantikken, opslag; MIDI-adapter als stub | Oefeningen gebruiken alleen poorten |
-| 6 | UI-kit: notenbalk, klavier, componenten | Geen dubbele tekencode meer |
-| 7 | Features: `app.js` opsplitsen, router met register, sjablonen per feature | `app.js` bestaat niet meer |
-| 8 | CSS: tokens, basis, componenten, per feature | Visueel gelijk (screenshots) |
-| 9 | Opruimen, documentatie bijwerken, volledige vergelijkingstest, samenvoegen | Rooktest + unittests groen; Thomas test |
+| 1 ✅ | Vangnet: rooktest (`tools/smoke.py`) die alle huidige schermen en stromen doorloopt | Slaagt op versie 25 (34 van 34) |
+| 2 | Core + state: pure logica, store, repository, schema v2 + migratie, met unittests (`node --test`) | Tests groen, migratie getest op echte v1-data |
+| 3 | Poorten, adapters en UI-kit: geluid, microfoon, aantikken, opslag; notenbalk, klavier, componenten | Oefeningen gebruiken alleen poorten |
+| 4 | Features + router met register + CSS opgesplitst; `app.js` verdwijnt; releasescript | Rooktest groen, screenshots gelijk |
+| 5 | Documentatie bijwerken (how-to's), opruimen, samenvoegen | Thomas test op de iPhone |
+
+Bewust **niet**: TypeScript-compiler in CI, linting-regels, componentbibliotheek, bundler. Kan later als het nodig blijkt.
 
 ## Documentatie
 

@@ -1,0 +1,187 @@
+#!/usr/bin/env python3
+"""Rooktest: doorloopt alle schermen en de belangrijkste stromen van de app in een echte browser.
+
+Gebruik:  python3 tools/smoke.py [--chrome /pad/naar/chrome] [--shots map]
+Vereist:  pip install playwright  (en een Chromium/Chrome)
+Start zelf een lokale server op een vrije poort. Exitcode 0 = alles goed.
+"""
+import argparse, functools, http.server, json, os, socketserver, sys, threading
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+SITE = Path(__file__).resolve().parent.parent / 'site'
+
+# Nep-microfoon: een oscillator waarvan de toonhoogte de test kan instellen (window.__osc).
+FAKE_MIC = """
+navigator.mediaDevices.getUserMedia = async () => {
+  const c = new AudioContext(); const o = c.createOscillator(); o.type = 'triangle'; o.frequency.value = 261.63;
+  const g = c.createGain(); g.gain.value = 0.3; const d = c.createMediaStreamDestination();
+  o.connect(g).connect(d); o.start(); window.__osc = o; window.__oscGain = g; return d.stream;
+};
+"""
+
+results = []
+
+def check(name, cond, detail=''):
+    results.append((name, bool(cond), detail))
+    print(('OK   ' if cond else 'FOUT ') + name + (f'  ({detail})' if detail else ''))
+
+
+def serve():
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a): pass
+    handler = functools.partial(Quiet, directory=str(SITE))
+    srv = socketserver.TCPServer(('127.0.0.1', 0), handler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv, f'http://localhost:{srv.server_address[1]}/'
+
+
+def note_idx(page, svg):
+    """Leest de getekende noot en rekent terug naar de diatonische index (C4 = 28)."""
+    info = page.evaluate(f"""(() => {{
+      const e = document.querySelector('#{svg} ellipse'); if (!e) return null;
+      const paths = document.querySelectorAll('#{svg} path'); const clef = paths.length ? paths[0].getAttribute('transform') : '';
+      return {{ cy: +e.getAttribute('cy'), bass: clef.includes(' 59)') }};
+    }})()""")
+    if not info: return None
+    base = 18 if info['bass'] else 30
+    return round(base + (100 - info['cy']) / 5)
+
+
+def run(chrome, shots):
+    srv, url = serve()
+    with sync_playwright() as p:
+        b = p.chromium.launch(executable_path=chrome, args=['--autoplay-policy=no-user-gesture-required'])
+        errors = []
+
+        def page(**kw):
+            ctx = b.new_context(viewport={'width': 390, 'height': 844}, permissions=['clipboard-read', 'clipboard-write'], **kw)
+            pg = ctx.new_page()
+            pg.on('pageerror', lambda e: errors.append(str(e)))
+            pg.add_init_script(FAKE_MIC)
+            return pg
+
+        shot = lambda pg, n: shots and pg.screenshot(path=os.path.join(shots, n + '.png'), full_page=True)
+
+        # 1. Eerste keer: welkomstgids en startscherm
+        pg = page()
+        pg.goto(url); pg.wait_for_timeout(600)
+        check('welkomstgids bij eerste bezoek', pg.is_visible('#welcome'))
+        check('welkomstgids heeft 3 schermen (browser)', pg.locator('#wDots i').count() == 3)
+        pg.click('#wNext'); pg.wait_for_timeout(100)
+        check('installatiestap met tabbladen', pg.is_visible('#wInstall [data-tabs]'))
+        pg.click('#wSkip'); pg.wait_for_timeout(200)
+        check('gids sluit', pg.is_hidden('#welcome'))
+        check('startscherm: 7 tegels', pg.locator('.menu .tile').count() == 7)
+        check('volgende stap = eerste les', 'Handhouding' in pg.inner_text('#today'))
+        check('versienummer zichtbaar', pg.inner_text('#ver').startswith('Versie'))
+        shot(pg, '01-home')
+
+        # 2. Uitleg: lijst, les afspelen, einde, oefening
+        pg.goto(url + '#uitleg'); pg.wait_for_timeout(300)
+        check('uitleg: 7 lessen in leerpad', pg.locator('#lessonList a.lrow').count() == 7)
+        pg.goto(url + '#les-0'); pg.wait_for_timeout(300)
+        check('les toont tekst', len(pg.inner_text('#lsText')) > 20)
+        for _ in range(7): pg.click('#lsNext'); pg.wait_for_timeout(50)
+        check('les eindscherm', pg.is_visible('#lsEnd'))
+        check('knop oefen dit nu', pg.get_attribute('#lsPractice', 'href') == '#oefen-0')
+        pg.goto(url); pg.wait_for_timeout(300)
+        check('volgende stap = oefenen', 'Oefen' in pg.inner_text('#today'))
+        check('dashboard leerpad', 'nog oefenen' in pg.inner_text('#dPathTxt'))
+
+        # 3. Oefening bij les 2 (benoemen) tot het doel
+        pg.goto(url + '#oefen-2'); pg.wait_for_timeout(300)
+        check('oefening: titel', pg.inner_text('#pTitle').startswith('Oefenen'))
+        for _ in range(22):
+            i = note_idx(pg, 'nameSvg')
+            if i is None: break
+            pg.click(f'#keys button >> nth={i % 7}'); pg.wait_for_timeout(650)
+        check('oefening haalt doel', pg.is_visible('#oefenDone'), pg.inner_text('#oefenTxt'))
+
+        # 4. Benoemen met schermklavier
+        pg.goto(url + '#benoemen'); pg.wait_for_timeout(300)
+        pg.click('#nPiano'); pg.wait_for_timeout(200)
+        check('schermklavier: 15 toetsen', pg.locator('#piano button').count() == 15)
+        i = note_idx(pg, 'nameSvg')
+        pg.click(f'#piano [data-k="{i}"]'); pg.wait_for_timeout(200)
+        check('klavier: goed antwoord', 'Goed' in pg.inner_text('#fb'))
+        pg.click('#nText'); pg.wait_for_timeout(100)
+        shot(pg, '02-benoemen')
+
+        # 5. Note Rush met nep-microfoon
+        pg.goto(url + '#noterush'); pg.wait_for_timeout(300)
+        pg.click('#mic'); pg.wait_for_timeout(1200)
+        check('microfoon luistert', pg.inner_text('#micLbl') == 'Luistert')
+        check('spectrumpaneel zichtbaar', pg.is_visible('#scope'))
+        i = note_idx(pg, 'playSvg')
+        freq = 440 * 2 ** ((12 * (i // 7 + 1) + [0, 2, 4, 5, 7, 9, 11][i % 7] - 69) / 12)
+        pg.evaluate(f"window.__oscGain.gain.value = 0"); pg.wait_for_timeout(200)
+        pg.evaluate(f"window.__osc.frequency.value = {freq}; window.__oscGain.gain.value = 0.3"); pg.wait_for_timeout(900)
+        check('noot herkend (sterren)', '★' in pg.inner_text('#stars'), pg.inner_text('#hz'))
+        shot(pg, '03-noterush')
+
+        # 6. Spelen: liedjes, afspelen, terugspoelen
+        pg.goto(url + '#spelen'); pg.wait_for_timeout(300)
+        pg.click('#mOde'); pg.select_option('#songSel', 'kortjakje'); pg.wait_for_timeout(100)
+        check('liedjeslijst', pg.locator('#songSel option').count() >= 13)
+        pg.click('#songNext'); pg.wait_for_timeout(100)
+        check('terugspoelen: regel 2', 'regel 2' in pg.inner_text('#playInfo'))
+        pg.click('#playBtn'); pg.wait_for_timeout(600)
+        check('afspelen loopt', pg.inner_text('#playBtn') == 'Stop')
+        pg.click('#playBtn'); pg.wait_for_timeout(100)
+
+        # 7. Gehoor
+        pg.goto(url + '#gehoor'); pg.wait_for_timeout(300)
+        pg.click('#earPlay'); pg.wait_for_timeout(1200)
+        pg.click('#earKeys button >> nth=0'); pg.wait_for_timeout(300)
+        check('gehoor: antwoord en noot zichtbaar', 'Vandaag' in pg.inner_text('#earInfo') and pg.locator('#earSvg ellipse').count() == 1)
+
+        # 8. Dagtraining: start, gaat vanzelf door
+        pg.clock.install()
+        pg.goto(url + '#training'); pg.wait_for_timeout(300)
+        pg.click('#go'); pg.wait_for_timeout(300)
+        pg.clock.run_for(301000); pg.wait_for_timeout(200)
+        check('dagtraining: door naar blok 2', 'door naar' in pg.inner_text('#msg') and pg.inner_text('#go') == 'Pauze')
+
+        # 9. Instellingen, back-up, updates
+        pg2 = page(); pg2.goto(url); pg2.wait_for_timeout(400)
+        if pg2.is_visible('#welcome'): pg2.click('#wSkip')
+        pg2.goto(url + '#instellingen'); pg2.wait_for_timeout(300)
+        pg2.select_option('#theme', 'dark'); pg2.check('#colorNotes'); pg2.select_option('#keyLabels', 'all')
+        pg2.select_option('#voice', 'rhodes'); pg2.click('#voiceTry'); pg2.wait_for_timeout(300)
+        check('thema donker', pg2.evaluate("document.documentElement.dataset.theme") == 'dark')
+        pg2.click('#expCopy'); pg2.wait_for_timeout(200)
+        txt = pg2.evaluate('navigator.clipboard.readText()')
+        check('back-up kopiëren', json.loads(txt).get('app') == 'piano-trainer')
+        pg2.fill('#impText', txt); pg2.click('#impGo'); pg2.wait_for_timeout(200)
+        check('back-up terugzetten', 'Teruggezet' in pg2.inner_text('#setMsg'))
+        pg2.fill('#impText', '{"x":1}'); pg2.click('#impGo'); pg2.wait_for_timeout(100)
+        check('ongeldige back-up geweigerd', 'geen back-up' in pg2.inner_text('#setMsg'))
+        pg2.click('#updCheck'); pg2.wait_for_timeout(400)
+        check('updatecheck', 'nieuwste' in pg2.inner_text('#updState'))
+        pg2.click('#installBtn'); pg2.wait_for_timeout(100)
+        check('installatie-uitleg', pg2.is_visible('#installModal'))
+        shot(pg2, '04-instellingen')
+
+        # 10. App op beginscherm: geen installatiestap
+        pg3 = page(); pg3.add_init_script("Object.defineProperty(navigator,'standalone',{get:()=>true})")
+        pg3.goto(url); pg3.wait_for_timeout(400)
+        check('beginscherm: gids zonder installatiestap', pg3.locator('#wDots i').count() == 2)
+        pg3.click('#wSkip'); pg3.goto(url + '#instellingen'); pg3.wait_for_timeout(200)
+        check('beginscherm: installatieblok verborgen', pg3.is_hidden('#installBox'))
+
+        check('geen JavaScript-fouten', not errors, '; '.join(errors[:3]))
+        b.close()
+    srv.shutdown()
+    bad = [r for r in results if not r[1]]
+    print(f'\n{len(results) - len(bad)} van {len(results)} geslaagd')
+    return 1 if bad else 0
+
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--chrome', default=os.environ.get('CHROME', '/usr/bin/google-chrome'))
+    ap.add_argument('--shots', default='')
+    a = ap.parse_args()
+    if a.shots: os.makedirs(a.shots, exist_ok=True)
+    sys.exit(run(a.chrome, a.shots))

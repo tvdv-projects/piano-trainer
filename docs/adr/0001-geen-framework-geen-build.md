@@ -1,6 +1,6 @@
 # ADR 0001 — Gewone JavaScript-modules, geen framework en geen build-stap
 
-- Status: **Voorstel** (wacht op akkoord van Thomas)
+- Status: **Aangenomen** (akkoord Thomas, 19-12-2026)
 - Datum: 2026-12-19
 
 ## Context
@@ -19,13 +19,13 @@ De app is een statische web-app op GitHub Pages die offline moet werken (service
 | Typecontrole | Via JSDoc + `tsc --noEmit` (alleen bij ontwikkelen) | Idem | TypeScript |
 | Geschikt voor deze omvang (± 2.500 regels) | Ja | Ja | Overkill |
 
-## Besluit (voorstel)
+## Besluit
 
 **Optie A: gewone ES-modules**, met:
 
 - een duidelijke laagindeling (core, ports, adapters, state, ui, features) en vaste conventies voor componenten (zie `ARCHITECTURE.md`);
 - een kleine eigen store met meldingen bij wijzigingen (± 40 regels) in plaats van een framework;
-- **typecontrole zonder build**: JSDoc-types in de code en `// @ts-check`, gecontroleerd met `tsc --noEmit` in een GitHub Action. Dat geeft de veiligheid van TypeScript, maar de browser draait gewoon de bestanden;
+- JSDoc-types bij de interfaces en publieke functies (editorhulp); typecontrole in CI is optioneel en wordt pas toegevoegd als het echt helpt;
 - ontwikkeltools (tests, typecontrole, releasescript) alleen als dev-afhankelijkheid, nooit in de app zelf.
 
 **Uitwijkroute:** wordt de interface veel complexer (bijv. bladmuziek-editor), dan kan per feature worden overgestapt op optie B (Lit of Preact meegeleverd in de repo), zonder de rest om te bouwen. De laagindeling maakt dat mogelijk.
