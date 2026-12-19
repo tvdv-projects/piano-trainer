@@ -1,14 +1,13 @@
-// Uitleg-speler: speelt een les af als een filmpje (scènes met tekst, notenbalk, klavier en geluid).
-import { drawStaff, NAMES } from './music.js?v=25';
-import { playTone } from './sound.js?v=25';
-import { LESSONS, PARTS } from './lessons.js?v=25';
-import { PATH, status } from './path.js?v=25';
+// Feature: lessen. Lijst met het leerpad (#uitleg) en de uitleg-speler (#les-N) die een les afspeelt als filmpje
+// (scènes met tekst, notenbalk, klavier en geluid). De lesinhoud staat in core/lessons.js.
+import { $ } from '../ui/dom.js?v=26';
+import { drawStaff } from '../ui/staff.js?v=26';
+import { NAMES } from '../core/note.js?v=26';
+import { LESSONS, PARTS, titleOf } from '../core/lessons.js?v=26';
+import { PATH, status } from '../core/path.js?v=26';
+import { pathContext, markLesson } from '../core/progress.js?v=26';
 
-const $ = id => document.getElementById(id);
-// Koppeling met de app: welke lessen klaar zijn, en de context voor het leerpad.
-let hooks = { isDone: () => false, markDone: () => {}, ctx: () => ({ done: new Set(), phase: 1, days: 0 }) };
-export function setLessonHooks(h) { hooks = h; }
-export const titleOf = id => (LESSONS.find(l => l.id === id) || {}).title || '';
+let session, sound;
 const STEP = 560;      // ms tussen noten in een reeks
 let lesson = null, idx = 0, playing = false, timers = [];
 
@@ -66,14 +65,14 @@ function showScene(i, autoplay) {
         if (sc.staff2 && n2 >= 0 && (p.p2 < sc.staff2.notes.length)) { p.cur2 = n2; p.p2 = n2 + 1; p.cur1 = -1; if (nt === 28 && n1 === 0) { p.cur1 = 0; p.p1 = 1; } }
         else if (n1 >= 0) { p.cur1 = n1; p.p1 = n1 + 1; p.cur2 = -1; }
         render(sc, nt, p);
-        playTone(nt, 0.45);
+        sound.play(nt, 0.45);
       }, t);
       t += STEP;
     });
     later(() => render(sc), t + 200);
     t += 500;
   }
-  if (sc.play) later(() => sc.play.forEach(nt => playTone(nt, 0.9)), 500);
+  if (sc.play) later(() => sc.play.forEach(nt => sound.play(nt, 0.9)), 500);
   const dur = Math.max(t + 1200, 1600 + sc.t.length * 48);
   if (autoplay && playing) later(() => {
     if (idx < lesson.scenes.length - 1) showScene(idx + 1, true);
@@ -94,20 +93,20 @@ function finish() {
   $('lsPractice').href = '#oefen-' + lesson.id;
   $('lsNextLesson').hidden = !next;
   if (next) { $('lsNextLesson').href = '#les-' + next.id; $('lsNextLesson').textContent = 'Volgende: ' + next.title; }
-  hooks.markDone(lesson.id);
+  if (markLesson(session.data, lesson.id)) session.persist();
 }
 
-export function openLesson(id) {
+function openLesson(id) {
   lesson = LESSONS.find(l => l.id === id) || LESSONS[0];
   $('lsTitle').textContent = lesson.title;
   $('lsEnd').hidden = true;
   setPlaying(true);
   showScene(0, true);
 }
-export function stopLesson() { clearTimers(); setPlaying(false); }
+function stopLesson() { clearTimers(); setPlaying(false); }
 
-export function renderLessonList(el) {
-  const ctx = hooks.ctx();
+function renderLessonList(el) {
+  const ctx = pathContext(session.data);
   const row = id => {
     const l = LESSONS.find(x => x.id === id), st = status(PATH.find(p => p.id === id), ctx, titleOf);
     const n = PATH.findIndex(p => p.id === id) + 1;
@@ -124,11 +123,28 @@ export function renderLessonList(el) {
     }).join('');
 }
 
-// Bediening
-$('lsPlay').onclick = () => { if (playing) { setPlaying(false); clearTimers(); } else { setPlaying(true); showScene(idx, true); } };
-$('lsPrev').onclick = () => { setPlaying(false); showScene(idx - 1, false); };
-$('lsNext').onclick = () => {
-  if (idx === lesson.scenes.length - 1) { setPlaying(false); clearTimers(); finish(); return; }
-  setPlaying(false); showScene(idx + 1, false);
+
+/** @type {import('../app/feature.js').Feature} */
+export default {
+  id: 'lessons',
+  views: ['vUitleg', 'vLesson'],
+  match: h => h === 'uitleg' || /^les-\d+$/.test(h),
+  setup(ctx) {
+    session = ctx.session; sound = ctx.sound;
+  // Bediening
+  $('lsPlay').onclick = () => { if (playing) { setPlaying(false); clearTimers(); } else { setPlaying(true); showScene(idx, true); } };
+  $('lsPrev').onclick = () => { setPlaying(false); showScene(idx - 1, false); };
+  $('lsNext').onclick = () => {
+    if (idx === lesson.scenes.length - 1) { setPlaying(false); clearTimers(); finish(); return; }
+    setPlaying(false); showScene(idx + 1, false);
+  };
+  $('lsReplay').onclick = () => { $('lsEnd').hidden = true; setPlaying(true); showScene(0, true); };
+  },
+  enter(h) {
+    stopLesson();
+    $('vUitleg').hidden = h !== 'uitleg';
+    $('vLesson').hidden = h === 'uitleg';
+    if (h === 'uitleg') renderLessonList($('lessonList')); else openLesson(+h.slice(4));
+  },
+  leave() { stopLesson(); }
 };
-$('lsReplay').onclick = () => { $('lsEnd').hidden = true; setPlaying(true); showScene(0, true); };

@@ -74,3 +74,6 @@ export const LESSONS = [
     { t: 'Combineer dit met je ankernoten (de G, de middelste C en de F in de bas) en je kunt elke noot vinden. Oefen het nu bij Benoemen of Note Rush.', staff: { clef: 't', notes: [28, 32], names: ['C', 'G'] }, keys: { ...KBT, hl: [28, 32] }, play: [28, 32] }
   ] }
 ];
+
+/** Titel van een les. */
+export const titleOf = id => (LESSONS.find(l => l.id === id) || {}).title || '';

@@ -1,4 +1,5 @@
-import {NoteDetector,NAMES12} from '../site/js/pitch.js';
+import {NoteDetector} from '../site/js/core/pitch-detect.js';
+import {NAMES12} from '../site/js/core/note.js';
 const sr=48000;
 const tone=(f,t)=>[1,.5,.3,.2].reduce((v,a,k)=>v+a*Math.sin(2*Math.PI*f*(k+1)*t),0)/2;
 function render(events,dur){ // events: [start,end,freq,{trem,decay}]

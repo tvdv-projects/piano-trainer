@@ -1,0 +1,6 @@
+/* Kinderstand: grotere knoppen, minder toetsen. */
+/* ---------- Kinderstand ---------- */
+body.kid .keys{grid-template-columns:repeat(5,minmax(0,1fr))}
+body.kid .keys button{min-height:84px;font-size:28px}
+body.kid .fb{font-size:22px}
+body.kid .piano{height:180px}

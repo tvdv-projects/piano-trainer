@@ -1,0 +1,91 @@
+// Feature: oefenen. Eén scherm (vPractice) met panelen voor Spelen/Note Rush, Benoemen en Gehoor,
+// in drie smaken: vrij oefenen (#noterush, #spelen, #benoemen, #gehoor), de dagtraining (#training)
+// en de oefening bij een les (#oefen-N, configuratie in core/practice.js).
+import { $ } from '../../ui/dom.js?v=26';
+import { PRACTICE } from '../../core/practice.js?v=26';
+import { titleOf } from '../../core/lessons.js?v=26';
+import { S, LABEL, ranges, activity, oefenHit } from './shared.js?v=26';
+import { P, setupPlay, setPlayMode, stopPlayback, stopMic, renderPlayInfo, setMicUi } from './play.js?v=26';
+import { N, setupName, buildKeys } from './name.js?v=26';
+import { E, setupEar, buildEarKeys } from './ear.js?v=26';
+import { setupTraining, showBlock, setBlock, stop, st } from './training.js?v=26';
+
+const FREE = { training: 'training', noterush: 'rush', spelen: 'play', benoemen: 'name', gehoor: 'ear' };
+const KEEP_MIC = ['noterush', 'spelen', 'training'];
+const lessonId = h => (/^oefen-\d+$/.test(h) && PRACTICE[+h.slice(6)] ? +h.slice(6) : null);
+
+// Nieuw onderwerp in een oefening: eerst de uitleg aanbieden.
+const CONCEPTS = [{ lesson: 4, text: 'Nieuw: de bassleutel', test: () => ranges().some(r => r[0] === 'b') }];
+const dismissed = new Set();
+function checkConcept() {
+  const lessons = S.ctx.session.data.lessons;
+  const c = CONCEPTS.find(c => !dismissed.has(c.lesson) && !lessons.includes(c.lesson) && c.test());
+  $('concept').hidden = !c;
+  if (c) { $('conceptText').textContent = c.text + ': bekijk eerst de uitleg (1 min)'; $('conceptGo').href = '#les-' + c.lesson; $('conceptX').onclick = () => { dismissed.add(c.lesson); $('concept').hidden = true; }; }
+}
+
+/** Alles stilzetten bij wisselen van scherm. */
+function halt(next) {
+  stop();
+  stopPlayback(false);
+  if (!KEEP_MIC.includes(next)) stopMic();
+  if (S.override && lessonId(next) === null) { S.override = null; N.note = null; P.line = []; buildKeys(); }
+  $('oefenBox').hidden = true;
+}
+
+/** Na een gewijzigde instelling: knoppen opnieuw opbouwen en met een nieuwe noot beginnen. */
+function applySettings() {
+  P.listener?.setSensitivity(S.ctx.session.settings.sensitivity);
+  buildKeys(); buildEarKeys();
+  N.note = null; P.line = []; P.odePos = 0; E.note = null;
+  $('earPlay').textContent = 'Speel noot';
+}
+
+/** @type {import('../../app/feature.js').Feature} */
+export default {
+  id: 'practice',
+  views: ['vPractice'],
+  match: h => h in FREE || lessonId(h) !== null,
+  setup(ctx) {
+    S.ctx = ctx;
+    setupPlay(); setupName(); setupEar(); setupTraining();
+    ctx.events.on('settings', applySettings);
+    ctx.events.on('sensitivity', v => P.listener?.setSensitivity(v));
+    applySettings();
+    setMicUi();
+    // Vrij oefenen: we tellen seconden zolang je de afgelopen 20 s actief was. (De dagtraining telt via de timer.)
+    setInterval(() => {
+      if (!S.active || S.mode === 'training' || document.hidden) return;
+      if (Date.now() - S.lastActive > 20000) return;
+      ctx.session.inc(S.mode);
+      if (Date.now() % 10000 < 1000) ctx.session.persist();
+    }, 1000);
+  },
+  enter(h) {
+    halt(h);
+    S.active = true;
+    const id = lessonId(h);
+    if (id !== null) {
+      const p = PRACTICE[id];
+      S.override = { ...p, id, done: false }; S.count = 0;
+      S.mode = p.mode;
+      $('pTitle').textContent = 'Oefenen: ' + titleOf(id);
+      $('timerBox').hidden = true;
+      $('oefenBox').hidden = false; $('oefenDone').hidden = true; $('oefenHint').textContent = p.hint;
+      $('oefenLes').href = '#les-' + id;
+      N.note = null; P.line = []; buildKeys();
+      showBlock(p.mode);
+      if (p.mode === 'play') setPlayMode('line');
+      oefenHit(0); activity();
+      return;
+    }
+    S.mode = FREE[h];
+    $('pTitle').textContent = S.mode === 'training' ? 'Dagtraining' : LABEL[S.mode];
+    $('timerBox').hidden = S.mode !== 'training';
+    if (S.mode === 'training') setBlock(st.block); else showBlock(S.mode);
+    checkConcept();
+    renderPlayInfo();
+    activity();
+  },
+  leave(next) { halt(next); S.active = false; }
+};

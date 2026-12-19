@@ -1,0 +1,9 @@
+/* Instellingen en back-up. */
+/* ---------- Instellingen ---------- */
+.btn.file{display:inline-flex;align-items:center;cursor:pointer;min-height:44px;border-radius:12px;position:relative}
+.btn.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.setmsg{margin:0;padding:0 16px 12px;font-size:14px;color:var(--ok);min-height:1em}
+.setmsg.err{color:var(--bad)}
+.phasetip{margin:0;padding:0 16px 12px;font-size:14px;color:var(--acc)}
+.phasetip[hidden]{display:none}
+.phasetip a{color:inherit;font-weight:700}

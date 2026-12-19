@@ -1,8 +1,11 @@
+// Synthesizer-adapter voor de SoundOut-poort: klanken met Web Audio, zonder geluidsbestanden.
+import { freqOf } from '../core/note.js?v=26';
+
 // Korte geluiden met de Web Audio API. Moet de eerste keer vanuit een tik starten (iOS).
 // Let op: op een iPhone met de stilteschakelaar aan kan het geluid wegvallen.
 let ctx = null;
 // iOS 17+: geef aan dat dit muziek is, zodat het geluid ook klinkt als de stilteschakelaar aan staat.
-// Als de microfoon luistert, is 'play-and-record' nodig (zet pitch.js).
+// Als de microfoon luistert, is 'play-and-record' nodig (zet input-mic.js).
 export function setAudioSession(type) {
   try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) { /* niet ondersteund */ }
 }
@@ -19,12 +22,6 @@ function ac() {
   return ctx;
 }
 
-// Diatonische index (C4 = 28) naar frequentie.
-const SEMI = [0, 2, 4, 5, 7, 9, 11];
-export function freqOf(idx) {
-  const midi = 12 * (Math.floor(idx / 7) + 1) + SEMI[idx % 7];
-  return 440 * 2 ** ((midi - 69) / 12);
-}
 
 // ---------- Klanken (synthese, geen geluidsbestanden) ----------
 // Elke klank krijgt een toonhoogte f (Hz), starttijd t en lengte len (s) en speelt via 'out'.
@@ -183,3 +180,18 @@ export function playWrong() {
   });
 }
 
+
+/**
+ * SoundOut-implementatie op basis van de synthesizer.
+ * @returns {import('../ports/index.js').SoundOut}
+ */
+export function createSynth() {
+  return {
+    play: (idx, seconds) => playTone(idx, seconds),
+    right: idx => playRight(idx),
+    wrong: () => playWrong(),
+    unlock: () => unlockAudio(),
+    setVoice: name => setVoice(name),
+    voices: VOICES
+  };
+}

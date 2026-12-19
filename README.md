@@ -7,12 +7,11 @@ Live: https://tvdv-projects.github.io/piano-trainer/
 ## Hoe het werkt
 
 - Statische site in `site/`, zonder build-stap. Elke push naar `main` publiceert via GitHub Actions (`.github/workflows/pages.yml`).
-- Voortgang staat in `localStorage` onder de sleutel `piano:v1` (zie `site/js/store.js`). Er is geen server of inlog.
-- `site/js/music.js`: noten, fases en het tekenen van de notenbalk.
-- `site/js/app.js`: navigatie (#training, #spelen, #benoemen, #instellingen), timer, spelen, benoemen, dashboard.
-- `site/js/pitch.js`: toonhoogteherkenning via de microfoon (autocorrelatie) en aanslagdetectie: een noot telt alleen bij een nieuwe aanslag (snelle volumestijging), of bij legato als de toon duidelijk verandert.
-- `site/js/clefs.js`: omtrekken van de viool- en bassleutel (uit GNU FreeSerif).
-- Nieuwe versie uitbrengen: verhoog op dezelfde waarde `APP_VERSION` (`site/js/app.js`), `site/version.json` en `?v=` in `index.html` en de imports. De app vergelijkt `version.json` met `APP_VERSION` en toont dan ‘Bijwerken’.
+- Voortgang staat op het apparaat in `localStorage` onder `piano:v2` (profielen; zie `docs/data-model.md`). Er is geen server of inlog.
+- Code: gewone ES-modules in lagen: `core/` (pure logica, getest), `state/` (opslag en migraties), `adapters/` (geluid, microfoon, opslag), `ui/` (notenbalk, klavier), `features/` (de schermen) en `main.js` als startpunt. Uitleg in [ARCHITECTURE.md](ARCHITECTURE.md).
+- Stappenplannen (liedje, les, oefening, klank, MIDI, instelling, release): [docs/how-to](docs/how-to/README.md).
+- Tests: `npm test` (unittests) en `python3 tools/smoke.py` (rooktest in Chrome).
+- Nieuwe versie: `node tools/release.mjs "omschrijving"` werkt alle versienummers en de changelog bij. De app vergelijkt `version.json` met `APP_VERSION` en toont dan ‘Bijwerken’.
 
 ## Offline en beginscherm
 
@@ -36,4 +35,4 @@ cd site && python3 -m http.server 8000
 
 Open daarna http://localhost:8000. De microfoon (fase 2) werkt alleen via https of localhost.
 
-Zie `PLAN.md` voor de keuzes en het executieplan.
+Zie `PLAN.md` voor de functionele planning, `ARCHITECTURE.md` voor de opbouw van de code en `docs/` voor besluiten, datamodel en stappenplannen.
