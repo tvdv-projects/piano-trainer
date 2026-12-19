@@ -247,3 +247,11 @@ html.standalone{--top:max(env(safe-area-inset-top,0px),54px)}
 .wbtns .btn{flex:1}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
+.instwrap .seg{margin:6px 0 14px}
+.okline{background:light-dark(#e6f6ed,#11301f);color:var(--ok);border-radius:10px;padding:10px 12px;font-weight:600;font-size:14px;margin:0 0 10px}
+.okline[hidden],[data-panel][hidden],[data-native][hidden]{display:none}
+.glyph.dots3{font-size:24px;font-weight:700;line-height:1}
+.backupstep{background:light-dark(#f4f4f6,#101114);border-radius:12px;padding:12px;margin-bottom:12px}
+.backupstep b{display:block}
+.backupstep small{display:block;color:var(--mute);font-size:14px;margin:2px 0 8px}
+[data-native]{margin:0 0 12px}

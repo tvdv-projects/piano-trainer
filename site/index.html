@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="style.css?v=21">
+<link rel="stylesheet" href="style.css?v=22">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -332,8 +332,8 @@
     <p class="gtitle" id="installTitle">Op je beginscherm</p>
     <div class="group" id="installBox">
       <div class="item col">
-        <span class="lbl">Als app gebruiken<small>Met een eigen icoon, zonder Safari-balken en ook offline.</small></span>
-        <div class="row"><button class="btn primary" id="installBtn">Zet op beginscherm</button></div>
+        <span class="lbl">Als app gebruiken<small id="instState">Met een eigen icoon, zonder browserbalken en ook offline.</small></span>
+        <div class="row"><button class="btn primary" id="installBtn">Hoe zet ik hem op mijn beginscherm?</button></div>
       </div>
     </div>
   </main>
@@ -355,13 +355,25 @@
       <section class="wslide" id="wInstall">
         <h2>Zet de app op je beginscherm</h2>
         <p>Dan opent hij als een echte app, met een eigen icoon, en werkt hij ook zonder internet.</p>
-        <ol class="isteps" id="wIos">
-          <li><span class="num">1</span><div><b>Tik op het deelicoon</b><small>Onderin Safari (op de iPad bovenin).</small><span class="glyph"><svg><use href="#i-share"/></svg></span></div></li>
-          <li><span class="num">2</span><div><b>Kies ‘Zet op beginscherm’</b><small>Scrol zo nodig iets omlaag in het menu.</small><span class="glyph"><svg><use href="#i-plus"/></svg></span></div></li>
-          <li><span class="num">3</span><div><b>Tik op ‘Voeg toe’</b><small>Open daarna de app vanaf je beginscherm.</small></div></li>
-        </ol>
-        <div class="row" id="wAndroid" hidden><button class="btn primary" id="wInstallBtn">Installeer de app</button></div>
-        <p class="hint">Gebruik je een iPhone? Open deze pagina dan in Safari.</p>
+        <div class="instwrap" data-install>
+          <p class="okline" data-standalone hidden>Je gebruikt de app al vanaf je beginscherm.</p>
+          <div class="seg" data-tabs><button data-os="ios">iPhone / iPad</button><button data-os="android">Android</button></div>
+          <div data-panel="ios">
+            <ol class="isteps">
+              <li><span class="num">1</span><div><b>Open de pagina in Safari</b><small>In een andere browser of in een app (zoals WhatsApp) werkt het niet: kies daar ‘Open in Safari’.</small></div></li>
+              <li><span class="num">2</span><div><b>Tik op het deelicoon</b><small>Onderin Safari (op de iPad bovenin).</small><span class="glyph"><svg><use href="#i-share"/></svg></span></div></li>
+              <li><span class="num">3</span><div><b>Kies ‘Zet op beginscherm’</b><small>Scrol zo nodig iets omlaag in het menu en tik op ‘Voeg toe’.</small><span class="glyph"><svg><use href="#i-plus"/></svg></span></div></li>
+            </ol>
+          </div>
+          <div data-panel="android" hidden>
+            <div class="row" data-native hidden><button class="btn primary" data-installnow>Installeer de app</button></div>
+            <ol class="isteps">
+              <li><span class="num">1</span><div><b>Open de pagina in Chrome</b><small>Of in de browser van Samsung.</small></div></li>
+              <li><span class="num">2</span><div><b>Tik op het menu</b><small>De drie puntjes rechtsboven (Samsung: de drie streepjes onderin).</small><span class="glyph dots3">⋮</span></div></li>
+              <li><span class="num">3</span><div><b>Kies ‘App installeren’</b><small>Of ‘Toevoegen aan startscherm’, en bevestig.</small><span class="glyph"><svg><use href="#i-plus"/></svg></span></div></li>
+            </ol>
+          </div>
+        </div>
       </section>
       <section class="wslide">
         <h2>Microfoon en geluid</h2>
@@ -380,17 +392,31 @@
 <div class="modal" id="installModal" hidden>
   <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="instTitle">
     <h2 id="instTitle">Op je beginscherm zetten</h2>
-    <ol class="isteps">
-      <li><span class="num">1</span><div><b>Kopieer eerst je back-up</b><small>De app op je beginscherm heeft een eigen opslag. Zo neem je je voortgang mee.</small><button class="btn" id="instCopy">Kopieer back-up</button></div></li>
-      <li><span class="num">2</span><div><b>Tik op het deelicoon</b><small>Onderin Safari (of bovenin op een iPad).</small><span class="glyph"><svg><use href="#i-share"/></svg></span></div></li>
-      <li><span class="num">3</span><div><b>Kies ‘Zet op beginscherm’</b><small>Scrol zo nodig iets omlaag in het menu, en tik daarna op ‘Voeg toe’.</small><span class="glyph"><svg><use href="#i-plus"/></svg></span></div></li>
-      <li><span class="num">4</span><div><b>Zet je back-up terug</b><small>Open de nieuwe app, ga naar Instellingen › Terugzetten en plak de back-up.</small></div></li>
-    </ol>
+    <div class="backupstep"><b>Heb je al voortgang?</b><small>De app op je beginscherm heeft een eigen opslag. Kopieer eerst je back-up en zet die daarna in de app terug (Instellingen › Terugzetten).</small><button class="btn" id="instCopy">Kopieer back-up</button></div>
+    <div class="instwrap" data-install>
+          <p class="okline" data-standalone hidden>Je gebruikt de app al vanaf je beginscherm.</p>
+          <div class="seg" data-tabs><button data-os="ios">iPhone / iPad</button><button data-os="android">Android</button></div>
+          <div data-panel="ios">
+            <ol class="isteps">
+              <li><span class="num">1</span><div><b>Open de pagina in Safari</b><small>In een andere browser of in een app (zoals WhatsApp) werkt het niet: kies daar ‘Open in Safari’.</small></div></li>
+              <li><span class="num">2</span><div><b>Tik op het deelicoon</b><small>Onderin Safari (op de iPad bovenin).</small><span class="glyph"><svg><use href="#i-share"/></svg></span></div></li>
+              <li><span class="num">3</span><div><b>Kies ‘Zet op beginscherm’</b><small>Scrol zo nodig iets omlaag in het menu en tik op ‘Voeg toe’.</small><span class="glyph"><svg><use href="#i-plus"/></svg></span></div></li>
+            </ol>
+          </div>
+          <div data-panel="android" hidden>
+            <div class="row" data-native hidden><button class="btn primary" data-installnow>Installeer de app</button></div>
+            <ol class="isteps">
+              <li><span class="num">1</span><div><b>Open de pagina in Chrome</b><small>Of in de browser van Samsung.</small></div></li>
+              <li><span class="num">2</span><div><b>Tik op het menu</b><small>De drie puntjes rechtsboven (Samsung: de drie streepjes onderin).</small><span class="glyph dots3">⋮</span></div></li>
+              <li><span class="num">3</span><div><b>Kies ‘App installeren’</b><small>Of ‘Toevoegen aan startscherm’, en bevestig.</small><span class="glyph"><svg><use href="#i-plus"/></svg></span></div></li>
+            </ol>
+          </div>
+        </div>
     <p class="setmsg" id="instMsg" aria-live="polite"></p>
     <div class="row end"><button class="btn primary" id="instClose">Klaar</button></div>
   </div>
 </div>
 
-<script type="module" src="js/app.js?v=21"></script>
+<script type="module" src="js/app.js?v=22"></script>
 </body>
 </html>

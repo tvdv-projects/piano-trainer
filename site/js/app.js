@@ -1,12 +1,12 @@
-import { load, save, askPersist, dayKey, exportText, importText } from './store.js?v=21';
-import { NAMES, PHASES, KID_RANGE, SONGS, drawStaff, rand, randomLine, setNoteColors, NOTE_COLORS } from './music.js?v=21';
-import { openLesson, stopLesson, renderLessonList } from './uitleg.js?v=21';
-import { Listener, letterOf, NAMES12 } from './pitch.js?v=21';
-import { playRight, playWrong, playTone, VOICES, setVoice, unlockAudio } from './sound.js?v=21';
+import { load, save, askPersist, dayKey, exportText, importText } from './store.js?v=22';
+import { NAMES, PHASES, KID_RANGE, SONGS, drawStaff, rand, randomLine, setNoteColors, NOTE_COLORS } from './music.js?v=22';
+import { openLesson, stopLesson, renderLessonList } from './uitleg.js?v=22';
+import { Listener, letterOf, NAMES12 } from './pitch.js?v=22';
+import { playRight, playWrong, playTone, VOICES, setVoice, unlockAudio } from './sound.js?v=22';
 
 const $ = id => document.getElementById(id);
 // Bij elke release ophogen, samen met version.json en ?v= in index.html en de imports.
-const APP_VERSION = 21;
+const APP_VERSION = 22;
 const DUR = 300; // seconden per blok in de dagtraining
 const pad = n => String(n).padStart(2, '0');
 const fmt = s => Math.floor(s / 60) + ':' + pad(s % 60);
@@ -527,7 +527,7 @@ $('theme').onchange = e => { data.settings.theme = e.target.value; persist(); do
 
 /* ---------- Welkomstgids (eerste keer) ---------- */
 let wIdx = 0;
-const wSlides = () => [...$('wSlides').children].filter(x => !(standaloneNow() && x.id === 'wInstall'));
+const wSlides = () => [...$('wSlides').children];
 function standaloneNow() { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; }
 function wShow(i) {
   const sl = wSlides(); wIdx = Math.max(0, Math.min(sl.length - 1, i));
@@ -541,9 +541,6 @@ function wClose() { $('welcome').hidden = true; data.settings.onboarded = true; 
 $('wNext').onclick = () => { if (wIdx === wSlides().length - 1) wClose(); else wShow(wIdx + 1); };
 $('wSkip').onclick = wClose;
 $('wAgain').onclick = () => { location.hash = ''; wOpen(); };
-$('wInstallBtn').onclick = async () => { if (installPromptRef.p) { installPromptRef.p.prompt(); installPromptRef.p = null; } };
-const installPromptRef = { p: null };
-window.addEventListener('beforeinstallprompt', e => { installPromptRef.p = e; $('wAndroid').hidden = false; $('wIos').hidden = true; });
 // Bestaande gebruikers (met voortgang) slaan de gids over.
 if (!data.settings.onboarded && Object.keys(data.days).length) { data.settings.onboarded = true; persist(); }
 if (!data.settings.onboarded) wOpen();
@@ -645,16 +642,35 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) chec
 /* ---------- Beginscherm en offline ---------- */
 const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 if (standalone) document.documentElement.classList.add('standalone');
-$('installBox').hidden = standalone; $('installTitle').hidden = standalone;
-// Chrome/Android: echte installatievraag. iPhone/iPad: stappenplan (Apple staat geen installknop toe).
+
+// Installeren: Chrome/Android geeft een echte installatievraag; iPhone/iPad via het deelmenu (Apple staat geen knop toe).
 let installPrompt = null;
-window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; });
-window.addEventListener('appinstalled', () => { $('installBox').hidden = true; $('installTitle').hidden = true; });
-$('installBtn').onclick = async () => {
-  if (installPrompt) { installPrompt.prompt(); await installPrompt.userChoice.catch(() => {}); installPrompt = null; return; }
-  $('instMsg').textContent = '';
-  $('installModal').hidden = false;
-};
+const isAndroid = /Android/i.test(navigator.userAgent);
+function setupInstall(root) {
+  const show = os => {
+    root.querySelectorAll('[data-tabs] button').forEach(b => b.classList.toggle('on', b.dataset.os === os));
+    root.querySelectorAll('[data-panel]').forEach(p => { p.hidden = p.dataset.panel !== os; });
+  };
+  root.querySelectorAll('[data-tabs] button').forEach(b => { b.onclick = () => show(b.dataset.os); });
+  root.querySelector('[data-installnow]').onclick = async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt(); await installPrompt.userChoice.catch(() => {}); installPrompt = null; refreshInstall();
+  };
+  show(isAndroid ? 'android' : 'ios');
+}
+function refreshInstall() {
+  const sa = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  document.querySelectorAll('[data-install]').forEach(r => {
+    r.querySelector('[data-standalone]').hidden = !sa;
+    r.querySelector('[data-native]').hidden = !installPrompt;
+  });
+  $('instState').textContent = sa ? 'Je gebruikt de app al vanaf je beginscherm.' : 'Met een eigen icoon, zonder browserbalken en ook offline.';
+}
+document.querySelectorAll('[data-install]').forEach(setupInstall);
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; refreshInstall(); });
+window.addEventListener('appinstalled', () => { installPrompt = null; refreshInstall(); });
+refreshInstall();
+$('installBtn').onclick = () => { $('instMsg').textContent = ''; $('installModal').hidden = false; };
 $('instClose').onclick = () => { $('installModal').hidden = true; };
 $('installModal').onclick = e => { if (e.target.id === 'installModal') $('installModal').hidden = true; };
 $('instCopy').onclick = async () => {

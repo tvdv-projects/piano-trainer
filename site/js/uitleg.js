@@ -1,7 +1,7 @@
 // Uitleg-speler: speelt een les af als een filmpje (scènes met tekst, notenbalk, klavier en geluid).
-import { drawStaff, NAMES } from './music.js?v=21';
-import { playTone } from './sound.js?v=21';
-import { LESSONS, PARTS } from './lessons.js?v=21';
+import { drawStaff, NAMES } from './music.js?v=22';
+import { playTone } from './sound.js?v=22';
+import { LESSONS, PARTS } from './lessons.js?v=22';
 
 const $ = id => document.getElementById(id);
 const STEP = 560;      // ms tussen noten in een reeks
