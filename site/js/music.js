@@ -1,3 +1,5 @@
+import { CLEFS } from './clefs.js?v=3';
+
 // Noten als diatonische index: C4 (middelste C) = 28, D4 = 29, ... B4 = 34, C5 = 35.
 // index % 7 geeft de notennaam: 0 = C, 1 = D, ... 6 = B.
 export const NAMES = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
@@ -18,28 +20,38 @@ export const ODE = [30,30,31,32, 32,31,30,29, 28,28,29,30, 30,29,29,
 // Onderste lijn: E4 (30) in de vioolsleutel, G2 (18) in de bassleutel.
 const BOTTOM = { t: 30, b: 18 };
 
-// Tekent een notenbalk met noten. current = index van de noot die nu aan de beurt is.
+// Tekent een notenbalk met sleutel en noten (kwartnoten met stok).
+// current = index van de noot die nu aan de beurt is, done = laatste goed gespeelde noot.
 export function drawStaff(svg, notes, clef, { labels = false, current = -1, done = -1 } = {}) {
   const base = BOTTOM[clef], by = 100;
+  const ink = 'var(--staff-ink)';
   let s = '';
   for (let i = 0; i < 5; i++) {
     const y = by - i * 10;
-    s += `<line x1="10" x2="330" y1="${y}" y2="${y}" stroke="currentColor" stroke-opacity=".55" stroke-width="1"/>`;
+    s += `<line x1="8" x2="292" y1="${y}" y2="${y}" stroke="${ink}" stroke-width="1"/>`;
   }
-  s += `<text x="12" y="36" font-size="13" fill="currentColor" opacity=".7">${clef === 't' ? 'Vioolsleutel' : 'Bassleutel'}</text>`;
+  s += `<line x1="8" x2="8" y1="60" y2="100" stroke="${ink}" stroke-width="1.2"/><line x1="292" x2="292" y1="60" y2="100" stroke="${ink}" stroke-width="1.2"/>`;
+  const c = CLEFS[clef];
+  const ch = clef === 't' ? 74 : 34, ct = clef === 't' ? 38 : 59;
+  s += `<path d="${c.d}" fill="${ink}" transform="translate(14 ${ct}) scale(${ch / 1000})"/>`;
   const n = notes.length;
-  const sp = n > 1 ? Math.min(38, 280 / n) : 0;
-  const x0 = n > 1 ? 170 - sp * (n - 1) / 2 : 170;
+  const left = 66, right = 280;
+  const sp = n > 1 ? Math.min(40, (right - left) / (n - 1)) : 0;
+  const x0 = n > 1 ? (left + right) / 2 - sp * (n - 1) / 2 : (left + right) / 2;
+  const middle = clef === 't' ? 34 : 22; // B4 of D3: middelste lijn
   notes.forEach((idx, i) => {
     const x = x0 + i * sp, y = by - 5 * (idx - base);
-    // Hulplijn voor de middelste C (onder de vioolsleutel, boven de bassleutel).
     if ((clef === 't' && idx <= 28) || (clef === 'b' && idx >= 28)) {
       const ly = by - 5 * (28 - base);
-      s += `<line x1="${x - 11}" x2="${x + 11}" y1="${ly}" y2="${ly}" stroke="currentColor" stroke-width="1.2"/>`;
+      s += `<line x1="${x - 12}" x2="${x + 12}" y1="${ly}" y2="${ly}" stroke="${ink}" stroke-width="1.2"/>`;
     }
-    const fill = i === current ? 'var(--acc)' : (i <= done ? 'var(--ok)' : 'currentColor');
-    s += `<ellipse cx="${x}" cy="${y}" rx="7" ry="5.2" fill="${fill}" transform="rotate(-18 ${x} ${y})"/>`;
-    if (labels) s += `<text x="${x}" y="140" text-anchor="middle" font-size="15" font-weight="700" fill="var(--acc)">${NAMES[idx % 7]}</text>`;
+    const col = i === current ? 'var(--acc)' : (i <= done ? 'var(--ok)' : ink);
+    const up = idx < middle;
+    const sx = up ? x + 6.4 : x - 6.4;
+    s += `<line x1="${sx}" x2="${sx}" y1="${y + (up ? -1 : 1)}" y2="${y + (up ? -34 : 34)}" stroke="${col}" stroke-width="1.4"/>`;
+    s += `<ellipse cx="${x}" cy="${y}" rx="7.2" ry="5.2" fill="${col}" transform="rotate(-20 ${x} ${y})"/>`;
+    if (i === current) s += `<circle cx="${x}" cy="${y}" r="13" fill="none" stroke="var(--acc)" stroke-opacity=".35" stroke-width="2"/>`;
+    if (labels) s += `<text x="${x}" y="146" text-anchor="middle" font-size="15" font-weight="700" fill="var(--acc)">${NAMES[idx % 7]}</text>`;
   });
   svg.innerHTML = s;
 }

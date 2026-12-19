@@ -39,7 +39,8 @@ Een eenvoudige oefenapp voor noten lezen op de piano: elke dag 5 minuten spelen 
 - [x] Fase 0 — Repo aanmaken, Claude toegang geven, Pages op GitHub Actions (Thomas)
 - [ ] Fase 1 — Basis: timer, benoemen, spelen met zelfcontrole, fases, kinderstand, dagen op rij
   - Test (Thomas): een volledige sessie op de iPhone
-- [ ] Fase 2 — Luisteren via de microfoon: toonhoogteherkenning, toestemming, gevoeligheid
+- [ ] Fase 1b — Startmenu (Dagtraining, Spelen, Benoemen), instellingenpagina, dashboard, echte sleutels, nieuwe vormgeving
+- [ ] Fase 2 — Luisteren via de microfoon: toonhoogteherkenning, toestemming, gevoeligheid, Note Rush-stand (losse noten met tijd)
   - Test (Thomas): spelen op het kinderkeyboard, gevoeligheid samen bijstellen
 - [ ] Fase 3 — Export/import en afronden
   - Test (Thomas): voortgang overzetten naar een ander apparaat

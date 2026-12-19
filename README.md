@@ -9,7 +9,10 @@ Live: https://tvdv-projects.github.io/piano-trainer/
 - Statische site in `site/`, zonder build-stap. Elke push naar `main` publiceert via GitHub Actions (`.github/workflows/pages.yml`).
 - Voortgang staat in `localStorage` onder de sleutel `piano:v1` (zie `site/js/store.js`). Er is geen server of inlog.
 - `site/js/music.js`: noten, fases en het tekenen van de notenbalk.
-- `site/js/app.js`: timer, spelen, benoemen, instellingen en statistieken.
+- `site/js/app.js`: navigatie (#training, #spelen, #benoemen, #instellingen), timer, spelen, benoemen, dashboard.
+- `site/js/pitch.js`: toonhoogteherkenning via de microfoon (autocorrelatie).
+- `site/js/clefs.js`: omtrekken van de viool- en bassleutel (uit GNU FreeSerif).
+- Bij een wijziging aan CSS of JS: verhoog `?v=` in `index.html` en in de imports, zodat browsers de nieuwe versie laden.
 
 ## Lokaal draaien
 
