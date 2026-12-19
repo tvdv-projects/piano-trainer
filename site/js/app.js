@@ -1,7 +1,7 @@
-import { load, save, askPersist, dayKey } from './store.js?v=8';
-import { NAMES, PHASES, KID_RANGE, ODE, drawStaff, rand, randomLine } from './music.js?v=8';
-import { Listener, letterOf, NAMES12 } from './pitch.js?v=8';
-import { playRight, playWrong } from './sound.js?v=8';
+import { load, save, askPersist, dayKey } from './store.js?v=9';
+import { NAMES, PHASES, KID_RANGE, ODE, drawStaff, rand, randomLine } from './music.js?v=9';
+import { Listener, letterOf, NAMES12 } from './pitch.js?v=9';
+import { playRight, playWrong } from './sound.js?v=9';
 
 const $ = id => document.getElementById(id);
 const DUR = 300; // seconden per blok in de dagtraining
