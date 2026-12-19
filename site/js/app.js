@@ -1,7 +1,7 @@
-import { load, save, askPersist, dayKey } from './store.js?v=5';
-import { NAMES, PHASES, KID_RANGE, ODE, drawStaff, rand, randomLine } from './music.js?v=5';
-import { Listener, letterOf, NAMES12 } from './pitch.js?v=5';
-import { playRight, playWrong } from './sound.js?v=5';
+import { load, save, askPersist, dayKey } from './store.js?v=6';
+import { NAMES, PHASES, KID_RANGE, ODE, drawStaff, rand, randomLine } from './music.js?v=6';
+import { Listener, letterOf, NAMES12 } from './pitch.js?v=6';
+import { playRight, playWrong } from './sound.js?v=6';
 
 const $ = id => document.getElementById(id);
 const DUR = 300; // seconden per blok in de dagtraining
@@ -141,6 +141,14 @@ function buildKeys() {
   $('nText').classList.toggle('on', !pianoMode());
   $('nPiano').classList.toggle('on', pianoMode());
 }
+// Bereik van het klavier: vanaf de C onder het notenbereik, minstens twee octaven (kinderstand: één),
+// zodat je echt het juiste octaaf moet zoeken. Per sleutel vast, zodat het klavier niet verspringt.
+function pianoSpan(lo, hi) {
+  const start = Math.floor(lo / 7) * 7;
+  let end = start + (data.settings.kid ? 7 : 14);
+  while (end < hi) end += 7;
+  return [start, end];
+}
 // Schermklavier met de witte toetsen van lo tot en met hi; zwarte toetsen ter oriëntatie.
 function buildPiano(lo, hi) {
   const n = hi - lo + 1;
@@ -160,7 +168,7 @@ function nextName() {
   nNote = v; lock = false; nRange = [lo, hi];
   $('fb').textContent = '';
   [...$('keys').children].forEach(b => b.classList.remove('right', 'wrong'));
-  if (pianoMode()) buildPiano(lo, hi);
+  if (pianoMode()) buildPiano(...pianoSpan(lo, hi));
   drawStaff($('nameSvg'), [v], c);
   nShownAt = performance.now();
 }
@@ -342,7 +350,7 @@ $('again').onclick = () => { activity(); drawPlay(); };
 $('good').onclick = () => { activity(); if (playMode === 'single') newLine(); else lineDone(); };
 $('keys').onclick = e => { const b = e.target.closest('button'); if (b) answer(+b.dataset.i); };
 $('piano').onclick = e => { const b = e.target.closest('button'); if (b) answer(null, +b.dataset.k); };
-const setInput = m => { data.settings.nameInput = m; persist(); buildKeys(); if (m === 'piano' && nNote !== null) buildPiano(...nRange); };
+const setInput = m => { data.settings.nameInput = m; persist(); buildKeys(); if (m === 'piano' && nNote !== null) buildPiano(...pianoSpan(...nRange)); };
 $('nText').onclick = () => setInput('text');
 $('nPiano').onclick = () => setInput('piano');
 $('phase').onchange = e => { data.settings.phase = e.target.value; persist(); applySettings(); };

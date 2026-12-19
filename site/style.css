@@ -134,7 +134,7 @@ body.kid .fb{font-size:22px}
 .keys[hidden],.piano[hidden]{display:none}
 .seg.small{margin:14px 0 0}
 .piano{position:relative;height:150px;user-select:none;-webkit-user-select:none}
-.piano .white{display:flex;height:100%;gap:2px}
+.piano .white{display:flex;height:100%;gap:1px}
 .piano .white button{flex:1;min-width:0;border:1px solid light-dark(#d6d7dc,#3a3c42);background:light-dark(#fff,#f3f3f5);border-radius:0 0 8px 8px;padding:0;display:flex;align-items:flex-end;justify-content:center;box-shadow:inset 0 -5px 0 light-dark(#e6e7eb,#d8d9de);color:#5d6068;font-size:11px;font-weight:700}
 .piano .white button span{padding-bottom:8px}
 .piano .white button:active{transform:none;box-shadow:inset 0 -1px 0 #e6e7eb;background:#f1f1f4}
