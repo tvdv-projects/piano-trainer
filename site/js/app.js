@@ -1,11 +1,12 @@
-import { load, save, askPersist, dayKey, exportText, importText } from './store.js?v=20';
-import { NAMES, PHASES, KID_RANGE, SONGS, drawStaff, rand, randomLine } from './music.js?v=20';
-import { Listener, letterOf, NAMES12 } from './pitch.js?v=20';
-import { playRight, playWrong, playTone, VOICES, setVoice, unlockAudio } from './sound.js?v=20';
+import { load, save, askPersist, dayKey, exportText, importText } from './store.js?v=21';
+import { NAMES, PHASES, KID_RANGE, SONGS, drawStaff, rand, randomLine, setNoteColors, NOTE_COLORS } from './music.js?v=21';
+import { openLesson, stopLesson, renderLessonList } from './uitleg.js?v=21';
+import { Listener, letterOf, NAMES12 } from './pitch.js?v=21';
+import { playRight, playWrong, playTone, VOICES, setVoice, unlockAudio } from './sound.js?v=21';
 
 const $ = id => document.getElementById(id);
 // Bij elke release ophogen, samen met version.json en ?v= in index.html en de imports.
-const APP_VERSION = 20;
+const APP_VERSION = 21;
 const DUR = 300; // seconden per blok in de dagtraining
 const pad = n => String(n).padStart(2, '0');
 const fmt = s => Math.floor(s / 60) + ':' + pad(s % 60);
@@ -233,7 +234,7 @@ const CHEERS = ['Super!', 'Goed zo!', 'Top!', 'Knap!', 'Yes!'];
 const pianoMode = () => data.settings.nameInput === 'piano';
 function buildKeys() {
   const n = data.settings.kid ? 5 : 7; // kinderstand: alleen C tot G
-  $('keys').innerHTML = NAMES.slice(0, n).map((x, i) => `<button data-i="${i}">${x}</button>`).join('');
+  $('keys').innerHTML = NAMES.slice(0, n).map((x, i) => `<button data-i="${i}"${data.settings.colorNotes ? ` style="border-bottom:5px solid ${NOTE_COLORS[i]}"` : ''}>${x}</button>`).join('');
   $('keys').hidden = pianoMode();
   $('piano').hidden = !pianoMode();
   $('nText').classList.toggle('on', !pianoMode());
@@ -253,7 +254,8 @@ function buildPiano(lo, hi) {
   let w = '', b = '';
   for (let k = lo; k <= hi; k++) {
     const l = k % 7, i = k - lo;
-    const lbl = l === 0 ? `<span>${k === 28 ? 'C·' : 'C'}</span>` : '';
+    const mode = data.settings.keyLabels || 'c';
+    const lbl = mode === 'all' ? `<span>${k === 28 ? 'C·' : NAMES[l]}</span>` : (mode === 'c' && l === 0 ? `<span>${k === 28 ? 'C·' : 'C'}</span>` : '');
     w += `<button data-k="${k}" aria-label="${NAMES[l]}${Math.floor(k / 7)}">${lbl}</button>`;
     // Zwarte toets rechts van C, D, F, G en A (niet na de laatste toets).
     if ([0, 1, 3, 4, 5].includes(l) && k < hi) b += `<i style="left:calc(${(i + 1) / n * 100}% - ${0.3 / n * 100}%);width:${0.6 / n * 100}%"></i>`;
@@ -303,7 +305,7 @@ function answer(i, key = null) {
 let eNote = null, eClef = 't', eLock = true, eLo = 28;
 function buildEarKeys() {
   const n = data.settings.kid ? 5 : 7;
-  $('earKeys').innerHTML = NAMES.slice(0, n).map((x, i) => `<button data-i="${i}">${x}</button>`).join('');
+  $('earKeys').innerHTML = NAMES.slice(0, n).map((x, i) => `<button data-i="${i}"${data.settings.colorNotes ? ` style="border-bottom:5px solid ${NOTE_COLORS[i]}"` : ''}>${x}</button>`).join('');
 }
 function playEar() {
   if (eNote === null) return;
@@ -449,6 +451,11 @@ function applySettings() {
   $('sound').checked = data.settings.sound !== false;
   $('sub').textContent = data.settings.kid ? 'Kinderstand · noten C tot G' : 'Noten lezen, elke dag een beetje';
   listener?.setSensitivity(data.settings.sensitivity);
+  setNoteColors(data.settings.colorNotes);
+  $('colorNotes').checked = !!data.settings.colorNotes;
+  $('keyLabels').value = data.settings.keyLabels || 'c';
+  $('theme').value = data.settings.theme || 'system';
+  document.documentElement.dataset.theme = data.settings.theme || 'system';
   setVoice(data.settings.voice || 'piano');
   $('voice').value = data.settings.voice || 'piano';
   buildKeys(); buildEarKeys();
@@ -465,6 +472,16 @@ function route() {
   stopPlayback(false);
   if (!['noterush', 'spelen', 'training'].includes(h) && listener) { listener.stop(); listener = null; setMicUi(); if (line.length) drawPlay(); }
   $('vHome').hidden = $('vPractice').hidden = $('vSettings').hidden = true;
+  stopLesson();
+  if (h === 'uitleg' || h.startsWith('les-')) {
+    $('vHome').hidden = $('vPractice').hidden = $('vSettings').hidden = true;
+    view = 'uitleg';
+    $('vUitleg').hidden = h !== 'uitleg';
+    $('vLesson').hidden = h === 'uitleg';
+    if (h === 'uitleg') renderLessonList($('lessonList')); else openLesson(+h.slice(4));
+    prevHash = location.hash; window.scrollTo(0, 0); return;
+  }
+  $('vUitleg').hidden = $('vLesson').hidden = true;
   if (h === 'instellingen') {
     view = 'settings';
     $('setBack').href = prevHash && prevHash !== '#instellingen' ? prevHash : '#';
@@ -504,6 +521,33 @@ const demo = () => {
 };
 $('voice').onchange = e => { data.settings.voice = e.target.value; setVoice(e.target.value); persist(); demo(); };
 $('voiceTry').onclick = demo;
+$('keyLabels').onchange = e => { data.settings.keyLabels = e.target.value; persist(); };
+$('colorNotes').onchange = e => { data.settings.colorNotes = e.target.checked; persist(); applySettings(); };
+$('theme').onchange = e => { data.settings.theme = e.target.value; persist(); document.documentElement.dataset.theme = e.target.value; };
+
+/* ---------- Welkomstgids (eerste keer) ---------- */
+let wIdx = 0;
+const wSlides = () => [...$('wSlides').children].filter(x => !(standaloneNow() && x.id === 'wInstall'));
+function standaloneNow() { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; }
+function wShow(i) {
+  const sl = wSlides(); wIdx = Math.max(0, Math.min(sl.length - 1, i));
+  [...$('wSlides').children].forEach(x => { x.hidden = x !== sl[wIdx]; });
+  $('wDots').innerHTML = sl.map((_, k) => `<i class="${k === wIdx ? 'on' : ''}"></i>`).join('');
+  $('wNext').textContent = wIdx === sl.length - 1 ? 'Beginnen' : 'Volgende';
+  $('wSkip').hidden = wIdx === sl.length - 1;
+}
+function wOpen() { $('welcome').hidden = false; wShow(0); }
+function wClose() { $('welcome').hidden = true; data.settings.onboarded = true; persist(); }
+$('wNext').onclick = () => { if (wIdx === wSlides().length - 1) wClose(); else wShow(wIdx + 1); };
+$('wSkip').onclick = wClose;
+$('wAgain').onclick = () => { location.hash = ''; wOpen(); };
+$('wInstallBtn').onclick = async () => { if (installPromptRef.p) { installPromptRef.p.prompt(); installPromptRef.p = null; } };
+const installPromptRef = { p: null };
+window.addEventListener('beforeinstallprompt', e => { installPromptRef.p = e; $('wAndroid').hidden = false; $('wIos').hidden = true; });
+// Bestaande gebruikers (met voortgang) slaan de gids over.
+if (!data.settings.onboarded && Object.keys(data.days).length) { data.settings.onboarded = true; persist(); }
+if (!data.settings.onboarded) wOpen();
+
 $('earRef').onchange = e => { data.settings.earRef = e.target.checked; persist(); };
 // Terugspoelen in de liedjesmodus.
 const goPage = p => {

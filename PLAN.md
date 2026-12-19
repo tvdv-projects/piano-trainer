@@ -25,6 +25,8 @@ Een eenvoudige oefenapp voor noten lezen op de piano: elke dag 5 minuten spelen 
   4. Week 7–8: beide sleutels door elkaar
 - Kinderstand: grote knoppen, alleen C tot G, vrolijke feedback.
 - Dagen op rij en een overzicht van de laatste 14 dagen.
+- Welkomstgids bij het eerste gebruik (wat de app doet, op beginscherm zetten, microfoon); opnieuw te starten in Instellingen.
+- Weergave: thema (systeem/licht/donker), gekleurde noten, letters op het schermklavier (geen/C/alle).
 
 ## Data (`piano:v1`)
 
@@ -51,13 +53,27 @@ Een eenvoudige oefenapp voor noten lezen op de piano: elke dag 5 minuten spelen 
 
 Volgorde gekozen op wat het snelst richting Bach en Chopin helpt. Na elke fase test Thomas voordat we verdergaan.
 
-- [ ] Fase 3 — Praktisch: export/import van voortgang, app op beginscherm (icoon, manifest, offline via service worker)
+- [x] Fase 3 — Praktisch: export/import van voortgang, app op beginscherm (icoon, manifest, offline via service worker)
 - [ ] Fase 4 — Slimme herhaling: statistiek per noot, lastige noten vaker, overzicht per noot op het dashboard
 - [ ] Fase 5 — Kruizen en mollen: zwarte toetsen in alle oefeningen (lezen, spelen, schermklavier, gehoor), Menuet in G (Petzold) als liedje
 - [ ] Fase 6 — Ritme: notenwaardes op de notenbalk (hele, halve, kwart, achtste, rusten), metronoom, ritme meetikken
 - [ ] Fase 7 — Verder lezen: intervallen (lezen + gehoor), akkoorden (C, F, G, Am), twee notenbalken tegelijk met meer hulplijnen
 - [ ] Fase 8 — Motivatie: weekdoel met voortgangsring, mijlpalen; automatisch naar de volgende fase bij beheersing
 - [ ] Herinnering — dagelijkse herinnering op de telefoon (via Claude, los van de app)
+
+## Uitleg (filmpjes in de app)
+
+Korte geanimeerde lessen met notenbalk, meebewegend klavier en geluid (`site/js/lessons.js`, speler in `site/js/uitleg.js`). Delen groeien mee met de fases.
+
+- [x] Deel 1 · De basis: het klavier, de notenbalk, de vioolsleutel, de bassleutel, hulplijnen, slim lezen
+- [ ] Deel 2 · Ritme (bij fase 6): maat en maatsoort, notenwaardes, rusten, puntjes en overbindingen, tellen en de metronoom
+- [ ] Deel 3 · Zwarte toetsen en toonsoorten (bij fase 5): kruizen/mollen/herstellingstekens, voortekening en toonsoort, toonladders
+- [ ] Deel 4 · Harmonie (bij fase 7): intervallen, akkoorden
+- [ ] Deel 5 · Echt spelen: vingerzetting, twee handen, dynamiek, articulatie, herhalingstekens en tempo, het pedaal, versieringen
+
+## Werkwijze
+
+Elke dag een paar onderdelen uit het plan toevoegen; na elke stap testen op de iPhone.
 
 ## Later (optioneel)
 

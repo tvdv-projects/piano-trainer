@@ -1,0 +1,119 @@
+// Uitleg-speler: speelt een les af als een filmpje (scènes met tekst, notenbalk, klavier en geluid).
+import { drawStaff, NAMES } from './music.js?v=21';
+import { playTone } from './sound.js?v=21';
+import { LESSONS, PARTS } from './lessons.js?v=21';
+
+const $ = id => document.getElementById(id);
+const STEP = 560;      // ms tussen noten in een reeks
+let lesson = null, idx = 0, playing = false, timers = [];
+
+const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+
+// Klavier tekenen: witte toetsen lo..hi, zwarte toetsen ter oriëntatie.
+function drawKeys(el, { lo, hi, hl = [], hlBlack = [], labels = false, cur = null }) {
+  const n = hi - lo + 1;
+  let w = '', b = '';
+  for (let k = lo; k <= hi; k++) {
+    const l = k % 7, i = k - lo;
+    const cls = [hl.includes(k) ? 'hl' : '', cur === k ? 'cur' : ''].join(' ');
+    const lbl = labels || l === 0 ? `<span>${l === 0 && k === 28 ? 'C·' : NAMES[l]}</span>` : '';
+    w += `<i class="w ${cls}">${labels || l === 0 ? lbl : ''}</i>`;
+    if ([0, 1, 3, 4, 5].includes(l) && k < hi) {
+      b += `<i class="b ${hlBlack.includes(k) ? 'hl' : ''}" style="left:calc(${(i + 1) / n * 100}% - ${0.3 / n * 100}%);width:${0.6 / n * 100}%"></i>`;
+    }
+  }
+  el.innerHTML = `<div class="ws">${w}</div>${b}`;
+}
+
+function render(scene, curNote = null, ptr = null) {
+  const hasStaff = !!scene.staff;
+  $('lsPaper').hidden = !hasStaff;
+  if (hasStaff) {
+    const s = scene.staff;
+    drawStaff($('lsStaff'), s.notes, s.clef, { ...s, current: ptr ? ptr.cur1 : -1 });
+    $('lsStaff2').hidden = !scene.staff2;
+    if (scene.staff2) { const s2 = scene.staff2; drawStaff($('lsStaff2'), s2.notes, s2.clef, { ...s2, current: ptr ? ptr.cur2 : -1 }); }
+  }
+  $('lsKeys').hidden = !scene.keys;
+  if (scene.keys) drawKeys($('lsKeys'), { ...scene.keys, cur: curNote });
+}
+
+function showScene(i, autoplay) {
+  clearTimers();
+  idx = Math.max(0, Math.min(lesson.scenes.length - 1, i));
+  const sc = lesson.scenes[idx];
+  $('lsText').textContent = sc.t;
+  $('lsDots').innerHTML = lesson.scenes.map((_, k) => `<i class="${k === idx ? 'on' : k < idx ? 'done' : ''}"></i>`).join('');
+  $('lsPrev').disabled = idx === 0;
+  $('lsNext').textContent = idx === lesson.scenes.length - 1 ? 'Klaar' : 'Volgende';
+  render(sc);
+  // Reeks: noten lichten na elkaar op en klinken. Per balk loopt een wijzer mee (ook bij herhaalde noten).
+  let t = 700;
+  if (sc.seq) {
+    const p = { p1: 0, p2: 0, cur1: -1, cur2: -1 };
+    sc.seq.forEach(nt => {
+      later(() => {
+        const n1 = sc.staff ? sc.staff.notes.indexOf(nt, p.p1) : -1;
+        const n2 = sc.staff2 ? sc.staff2.notes.indexOf(nt, p.p2) : -1;
+        // Bij twee balken: eerst de bas afwerken, dan de vioolsleutel.
+        if (sc.staff2 && n2 >= 0 && (p.p2 < sc.staff2.notes.length)) { p.cur2 = n2; p.p2 = n2 + 1; p.cur1 = -1; if (nt === 28 && n1 === 0) { p.cur1 = 0; p.p1 = 1; } }
+        else if (n1 >= 0) { p.cur1 = n1; p.p1 = n1 + 1; p.cur2 = -1; }
+        render(sc, nt, p);
+        playTone(nt, 0.45);
+      }, t);
+      t += STEP;
+    });
+    later(() => render(sc), t + 200);
+    t += 500;
+  }
+  if (sc.play) later(() => sc.play.forEach(nt => playTone(nt, 0.9)), 500);
+  const dur = Math.max(t + 1200, 1600 + sc.t.length * 48);
+  if (autoplay && playing) later(() => {
+    if (idx < lesson.scenes.length - 1) showScene(idx + 1, true);
+    else { setPlaying(false); finish(); }
+  }, dur);
+}
+
+function setPlaying(on) {
+  playing = on;
+  $('lsPlay').textContent = on ? 'Pauze' : 'Afspelen';
+  $('lsPlay').classList.toggle('on', on);
+}
+
+function finish() {
+  const next = LESSONS.find(l => l.id === lesson.id + 1);
+  $('lsEnd').hidden = false;
+  $('lsNextLesson').hidden = !next;
+  if (next) { $('lsNextLesson').href = '#les-' + next.id; $('lsNextLesson').textContent = 'Volgende: ' + next.title; }
+  try { const done = JSON.parse(localStorage.getItem('piano:lessen') || '[]'); if (!done.includes(lesson.id)) { done.push(lesson.id); localStorage.setItem('piano:lessen', JSON.stringify(done)); } } catch (e) {}
+}
+
+export function openLesson(id) {
+  lesson = LESSONS.find(l => l.id === id) || LESSONS[0];
+  $('lsTitle').textContent = lesson.title;
+  $('lsEnd').hidden = true;
+  setPlaying(true);
+  showScene(0, true);
+}
+export function stopLesson() { clearTimers(); setPlaying(false); }
+
+export function renderLessonList(el) {
+  let done = [];
+  try { done = JSON.parse(localStorage.getItem('piano:lessen') || '[]'); } catch (e) {}
+  el.innerHTML = PARTS.map(p => {
+    const items = p.ready
+      ? LESSONS.map(l => `<a class="lrow" href="#les-${l.id}"><span class="lnum ${done.includes(l.id) ? 'done' : ''}">${done.includes(l.id) ? '✓' : l.id}</span><span><b>${l.title}</b><small>${l.sub}</small></span><svg class="chev"><use href="#i-chev"/></svg></a>`).join('')
+      : p.items.map(x => `<div class="lrow soon"><span class="lnum">·</span><span><b>${x}</b><small>Binnenkort</small></span></div>`).join('');
+    return `<p class="gtitle">${p.title}</p><div class="group">${items}</div>`;
+  }).join('');
+}
+
+// Bediening
+$('lsPlay').onclick = () => { if (playing) { setPlaying(false); clearTimers(); } else { setPlaying(true); showScene(idx, true); } };
+$('lsPrev').onclick = () => { setPlaying(false); showScene(idx - 1, false); };
+$('lsNext').onclick = () => {
+  if (idx === lesson.scenes.length - 1) { setPlaying(false); clearTimers(); finish(); return; }
+  setPlaying(false); showScene(idx + 1, false);
+};
+$('lsReplay').onclick = () => { $('lsEnd').hidden = true; setPlaying(true); showScene(0, true); };
