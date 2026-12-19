@@ -1,11 +1,11 @@
-import { load, save, askPersist, dayKey, exportText, importText } from './store.js?v=15';
-import { NAMES, PHASES, KID_RANGE, SONGS, drawStaff, rand, randomLine } from './music.js?v=15';
-import { Listener, letterOf, NAMES12 } from './pitch.js?v=15';
-import { playRight, playWrong, playTone, VOICES, setVoice } from './sound.js?v=15';
+import { load, save, askPersist, dayKey, exportText, importText } from './store.js?v=16';
+import { NAMES, PHASES, KID_RANGE, SONGS, drawStaff, rand, randomLine } from './music.js?v=16';
+import { Listener, letterOf, NAMES12 } from './pitch.js?v=16';
+import { playRight, playWrong, playTone, VOICES, setVoice } from './sound.js?v=16';
 
 const $ = id => document.getElementById(id);
 // Bij elke release ophogen, samen met version.json en ?v= in index.html en de imports.
-const APP_VERSION = 15;
+const APP_VERSION = 16;
 const DUR = 300; // seconden per blok in de dagtraining
 const pad = n => String(n).padStart(2, '0');
 const fmt = s => Math.floor(s / 60) + ':' + pad(s % 60);
@@ -595,7 +595,16 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) chec
 /* ---------- Beginscherm en offline ---------- */
 const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 $('installBox').hidden = standalone; $('installTitle').hidden = standalone;
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  // Neemt een nieuwe service worker het over (na een update), dan één keer opnieuw laden met de nieuwste versie.
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || reloaded) return;
+    reloaded = true; persist(); location.reload();
+  });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
+}
 window.addEventListener('hashchange', route);
 
 applySettings();

@@ -1,7 +1,7 @@
 // Service worker: de app werkt ook offline.
 // - Pagina (HTML): eerst het netwerk, zodat updates meteen zichtbaar zijn; offline uit de cache.
 // - Overige bestanden (JS, CSS, iconen, lettertypes): uit de cache, op de achtergrond ververst.
-const CACHE = 'piano-v2';
+const CACHE = 'piano-v3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -22,7 +22,8 @@ self.addEventListener('fetch', e => {
 
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req).then(res => { caches.open(CACHE).then(c => c.put('./', res.clone())); return res; })
+      // no-store: niet de 10 minuten oude kopie uit de browsercache, maar echt de nieuwste versie.
+      fetch(req.url, { cache: 'no-store', credentials: 'same-origin' }).then(res => { caches.open(CACHE).then(c => c.put('./', res.clone())); return res; })
         .catch(() => caches.match('./').then(r => r || caches.match('./index.html')))
     );
     return;
