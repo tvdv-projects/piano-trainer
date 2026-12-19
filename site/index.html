@@ -9,7 +9,7 @@
 <title>Pianotraining</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -19,6 +19,7 @@
   <symbol id="i-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol>
   <symbol id="i-keys" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v10M12 4v16M16 4v10"/></symbol>
   <symbol id="i-first" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6v12M17 6l-6 6 6 6"/></symbol>
+  <symbol id="i-ear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8.5a6 6 0 1 1 12 0c0 3.5-3 4.5-3 7.5a3.5 3.5 0 0 1-6.6 1.6"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 1.5-1.5 2-1.5 3.5"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></symbol>
 </svg>
@@ -38,7 +39,7 @@
         <div class="stat"><b id="dWeek">0</b><span>min deze week</span></div>
         <div class="stat"><b id="dAcc">–</b><span>goed benoemd · 7 d</span></div>
         <div class="stat"><b id="dSpeed">–</b><span>per noot · 7 d</span></div>
-        <div class="stat"><b id="dNotes">0</b><span>noten gespeeld · 7 d</span></div>
+        <div class="stat"><b id="dEar">–</b><span>gehoor goed · 7 d</span></div>
       </div>
       <div class="chart">
         <h3>Minuten per dag</h3>
@@ -63,12 +64,17 @@
       <div><b>Spelen</b><span>Regels en liedjes, de app luistert mee</span></div>
       <svg class="chev"><use href="#i-chev"/></svg>
     </a>
+    <a class="tile" href="#gehoor">
+      <div class="ic"><svg><use href="#i-ear"/></svg></div>
+      <div><b>Gehoor</b><span>Hoor een noot en zeg welke het is</span></div>
+      <svg class="chev"><use href="#i-chev"/></svg>
+    </a>
     <a class="tile" href="#benoemen">
       <div class="ic"><svg><use href="#i-note"/></svg></div>
       <div><b>Benoemen</b><span>Zie een noot, tik de naam</span></div>
       <svg class="chev"><use href="#i-chev"/></svg>
     </a>
-    <p class="foot">Je voortgang staat alleen op dit apparaat. · Versie 11</p>
+    <p class="foot">Je voortgang staat alleen op dit apparaat. · Versie 12</p>
   </main>
 </section>
 
@@ -139,6 +145,18 @@
       <p class="hint" id="nameInfo"></p>
     </section>
 
+    <section class="panel" id="pEar" hidden>
+      <div class="phead">
+        <h2>Gehoor</h2>
+        <button class="btn play" id="earPlay">Speel noot</button>
+      </div>
+      <p class="hint" id="earHint">Tik op ‘Speel noot’. Je hoort eerst een C als referentie, daarna de noot. Welke is het?</p>
+      <div class="paper"><svg class="staff" id="earSvg" viewBox="0 24 300 128" role="img" aria-label="Notenbalk; de noot verschijnt na je antwoord"></svg></div>
+      <div class="fb" id="earFb" aria-live="polite"></div>
+      <div class="keys" id="earKeys"></div>
+      <p class="hint" id="earInfo"></p>
+    </section>
+
     <p class="foot">Ankernoten: middelste C op het hulplijntje, G op de tweede lijn van de vioolsleutel, F op de vierde lijn van de bassleutel.</p>
   </main>
 </section>
@@ -167,6 +185,10 @@
         <input type="checkbox" class="switch" id="kid">
       </div>
       <div class="item">
+        <label class="lbl" for="earRef">Referentie bij Gehoor<small>Eerst een C laten horen, daarna de noot</small></label>
+        <input type="checkbox" class="switch" id="earRef">
+      </div>
+      <div class="item">
         <label class="lbl" for="sound">Geluid bij benoemen<small>Goed: je hoort de noot. Fout: een zoemer. Werkt niet als de stilteschakelaar aan staat.</small></label>
         <input type="checkbox" class="switch" id="sound">
       </div>
@@ -181,6 +203,6 @@
   </main>
 </section>
 
-<script type="module" src="js/app.js?v=11"></script>
+<script type="module" src="js/app.js?v=12"></script>
 </body>
 </html>

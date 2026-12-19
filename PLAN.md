@@ -17,6 +17,7 @@ Een eenvoudige oefenapp voor noten lezen op de piano: elke dag 5 minuten spelen 
 - Spelen: willekeurige regels of liedjes (klassiek, feest, kinderliedjes; alleen vrij van rechten); luisteren via de microfoon of zelf controleren.
 - Afspelen: liedje of regel laten horen, met de huidige noot gemarkeerd; terugspoelen (begin, vorige, volgende regel).
 - Benoemen: één noot, antwoorden met notennamen of op een schermklavier (exacte toets); geluid bij goed (de noot) en fout (zoemer).
+- Gehoor: de app speelt een noot (eerst een C als referentie, instelbaar) en je kiest de naam; daarna verschijnt de noot op de notenbalk.
 - Fases:
   1. Week 1–2: vioolsleutel, middelste C tot G
   2. Week 3–4: vioolsleutel, middelste C tot C erboven

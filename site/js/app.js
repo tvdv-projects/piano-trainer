@@ -1,7 +1,7 @@
-import { load, save, askPersist, dayKey } from './store.js?v=11';
-import { NAMES, PHASES, KID_RANGE, SONGS, drawStaff, rand, randomLine } from './music.js?v=11';
-import { Listener, letterOf, NAMES12 } from './pitch.js?v=11';
-import { playRight, playWrong, playTone } from './sound.js?v=11';
+import { load, save, askPersist, dayKey } from './store.js?v=12';
+import { NAMES, PHASES, KID_RANGE, SONGS, drawStaff, rand, randomLine } from './music.js?v=12';
+import { Listener, letterOf, NAMES12 } from './pitch.js?v=12';
+import { playRight, playWrong, playTone } from './sound.js?v=12';
 
 const $ = id => document.getElementById(id);
 const DUR = 300; // seconden per blok in de dagtraining
@@ -19,7 +19,7 @@ const persist = () => save(data);
 let view = 'home';
 let mode = 'training';
 const ORDER = ['rush', 'play', 'name'];
-const LABEL = { rush: 'Note Rush', play: 'Spelen', name: 'Benoemen' };
+const LABEL = { rush: 'Note Rush', play: 'Spelen', name: 'Benoemen', ear: 'Gehoor' };
 const st = { block: 'rush', left: { rush: DUR, play: DUR, name: DUR } };
 let timer = null;
 
@@ -295,6 +295,48 @@ function answer(i, key = null) {
   setTimeout(nextName, ok ? 600 : 1500);
 }
 
+/* ---------- Gehoor ---------- */
+let eNote = null, eClef = 't', eLock = true, eLo = 28;
+function buildEarKeys() {
+  const n = data.settings.kid ? 5 : 7;
+  $('earKeys').innerHTML = NAMES.slice(0, n).map((x, i) => `<button data-i="${i}">${x}</button>`).join('');
+}
+function playEar() {
+  if (eNote === null) return;
+  activity();
+  const ref = data.settings.earRef !== false;
+  const refNote = Math.floor(eLo / 7) * 7; // de C onder het bereik
+  if (ref) { playTone(refNote, 0.6); setTimeout(() => playTone(eNote, 0.9), 850); }
+  else playTone(eNote, 0.9);
+}
+function nextEar(autoplay = true) {
+  const [c, lo, hi] = pickRange();
+  let v; do { v = rand(lo, hi); } while (v === eNote && hi > lo);
+  eNote = v; eClef = c; eLo = lo; eLock = false;
+  $('earFb').textContent = '';
+  [...$('earKeys').children].forEach(b => b.classList.remove('right', 'wrong'));
+  drawStaff($('earSvg'), [], c);
+  $('earPlay').textContent = 'Nog eens horen';
+  if (autoplay) playEar();
+}
+function answerEar(i) {
+  if (eLock || eNote === null) return;
+  eLock = true; activity();
+  const d = day(), ok = eNote % 7 === i, name = NAMES[eNote % 7];
+  d.earTotal = (d.earTotal || 0) + 1;
+  if (ok) d.earCorrect = (d.earCorrect || 0) + 1;
+  const btns = $('earKeys').children;
+  btns[i]?.classList.add(ok ? 'right' : 'wrong');
+  if (!ok) btns[eNote % 7]?.classList.add('right');
+  $('earFb').style.color = ok ? 'var(--ok)' : 'var(--bad)';
+  $('earFb').textContent = ok ? 'Goed, het was een ' + name : 'Het was een ' + name;
+  drawStaff($('earSvg'), [eNote], eClef, { labels: true, done: ok ? 0 : -1 });
+  $('earInfo').textContent = `Vandaag ${d.earCorrect || 0} van ${d.earTotal} goed`;
+  persist();
+  if (ok) setTimeout(() => nextEar(), 1400);
+  else { if (data.settings.sound !== false) playWrong(); setTimeout(() => playTone(eNote, 0.9), 500); setTimeout(() => nextEar(), 2600); }
+}
+
 /* ---------- Tijd bijhouden ---------- */
 // Dagtraining: de timer telt. Vrij oefenen: we tellen seconden zolang je de afgelopen 20 s actief was.
 let lastActive = 0;
@@ -311,6 +353,7 @@ function showBlock(b) {
   const isPlay = b === 'rush' || b === 'play';
   $('pPlay').hidden = !isPlay;
   $('pName').hidden = b !== 'name';
+  $('pEar').hidden = b !== 'ear';
   if (b === 'name' && nNote === null) nextName();
   if (isPlay) {
     startScope();
@@ -360,7 +403,7 @@ function stop() {
 }
 
 /* ---------- Dashboard ---------- */
-const mins = d => (d ? Math.round(((d.rush || 0) + (d.play || 0) + (d.name || 0)) / 60) : 0);
+const mins = d => (d ? Math.round(((d.rush || 0) + (d.play || 0) + (d.name || 0) + (d.ear || 0)) / 60) : 0);
 function lastDays(n) {
   const out = [];
   for (let i = n - 1; i >= 0; i--) { const x = new Date(); x.setDate(x.getDate() - i); out.push(dayKey(x)); }
@@ -378,16 +421,17 @@ function renderDash() {
   while (mins(data.days[dayKey(d)]) > 0 && streak < 3650) { streak++; d.setDate(d.getDate() - 1); }
   $('dStreak').textContent = streak;
   $('dToday').textContent = mins(data.days[today]);
-  let week = 0, cor = 0, tot = 0, notes = 0, msSum = 0;
+  let week = 0, cor = 0, tot = 0, notes = 0, msSum = 0, ec = 0, et = 0;
   k7.forEach(k => {
     const x = data.days[k]; if (!x) return;
-    week += (x.rush || 0) + (x.play || 0) + (x.name || 0);
+    week += (x.rush || 0) + (x.play || 0) + (x.name || 0) + (x.ear || 0);
+    ec += x.earCorrect || 0; et += x.earTotal || 0;
     cor += x.correct || 0; tot += x.total || 0;
     notes += x.playNotes || 0; msSum += (x.playAvgMs || 0) * (x.playNotes || 0);
   });
   $('dWeek').textContent = Math.round(week / 60);
   $('dAcc').textContent = tot ? Math.round(100 * cor / tot) + '%' : '–';
-  $('dNotes').textContent = notes;
+  $('dEar').textContent = et ? Math.round(100 * ec / et) + '%' : '–';
   $('dSpeed').textContent = notes ? secs(msSum / notes) : '–';
 }
 
@@ -401,8 +445,10 @@ function applySettings() {
   $('sound').checked = data.settings.sound !== false;
   $('sub').textContent = data.settings.kid ? 'Kinderstand · noten C tot G' : 'Noten lezen, elke dag een beetje';
   listener?.setSensitivity(data.settings.sensitivity);
-  buildKeys();
-  nNote = null; line = []; odePos = 0;
+  buildKeys(); buildEarKeys();
+  $('earRef').checked = data.settings.earRef !== false;
+  nNote = null; line = []; odePos = 0; eNote = null;
+  $('earPlay').textContent = 'Speel noot';
 }
 
 /* ---------- Navigatie (via #hash, zodat terug-vegen werkt) ---------- */
@@ -417,9 +463,9 @@ function route() {
     view = 'settings';
     $('setBack').href = prevHash && prevHash !== '#instellingen' ? prevHash : '#';
     $('vSettings').hidden = false;
-  } else if (['training', 'noterush', 'spelen', 'benoemen'].includes(h)) {
+  } else if (['training', 'noterush', 'spelen', 'benoemen', 'gehoor'].includes(h)) {
     view = 'practice';
-    mode = { training: 'training', noterush: 'rush', spelen: 'play', benoemen: 'name' }[h];
+    mode = { training: 'training', noterush: 'rush', spelen: 'play', benoemen: 'name', gehoor: 'ear' }[h];
     $('pTitle').textContent = mode === 'training' ? 'Dagtraining' : LABEL[mode];
     $('timerBox').hidden = mode !== 'training';
     $('vPractice').hidden = false;
@@ -442,6 +488,9 @@ $('mRand').onclick = () => setPlayMode('line');
 $('mOde').onclick = () => setPlayMode('song');
 $('songSel').innerHTML = [...new Set(SONGS.map(x => x.group))].map(g => `<optgroup label="${g}">` + SONGS.filter(x => x.group === g).map(x => `<option value="${x.id}">${x.title}</option>`).join('') + '</optgroup>').join('');
 $('playBtn').onclick = startPlayback;
+$('earPlay').onclick = () => (eNote === null ? nextEar() : playEar());
+$('earKeys').onclick = e => { const b = e.target.closest('button'); if (b) answerEar(+b.dataset.i); };
+$('earRef').onchange = e => { data.settings.earRef = e.target.checked; persist(); };
 // Terugspoelen in de liedjesmodus.
 const goPage = p => {
   stopPlayback(false);
