@@ -1,8 +1,8 @@
 // Uitleg-speler: speelt een les af als een filmpje (scènes met tekst, notenbalk, klavier en geluid).
-import { drawStaff, NAMES } from './music.js?v=24';
-import { playTone } from './sound.js?v=24';
-import { LESSONS, PARTS } from './lessons.js?v=24';
-import { PATH, status } from './path.js?v=24';
+import { drawStaff, NAMES } from './music.js?v=25';
+import { playTone } from './sound.js?v=25';
+import { LESSONS, PARTS } from './lessons.js?v=25';
+import { PATH, status } from './path.js?v=25';
 
 const $ = id => document.getElementById(id);
 // Koppeling met de app: welke lessen klaar zijn, en de context voor het leerpad.

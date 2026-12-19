@@ -1,14 +1,14 @@
-import { load, save, askPersist, dayKey, exportText, importText } from './store.js?v=24';
-import { NAMES, PHASES, KID_RANGE, SONGS, drawStaff, rand, randomLine, setNoteColors, NOTE_COLORS } from './music.js?v=24';
-import { openLesson, stopLesson, renderLessonList, setLessonHooks, titleOf } from './uitleg.js?v=24';
-import { nextStep, PATH } from './path.js?v=24';
+import { load, save, askPersist, dayKey, exportText, importText } from './store.js?v=25';
+import { NAMES, PHASES, KID_RANGE, SONGS, drawStaff, rand, randomLine, setNoteColors, NOTE_COLORS } from './music.js?v=25';
+import { openLesson, stopLesson, renderLessonList, setLessonHooks, titleOf } from './uitleg.js?v=25';
+import { nextStep, PATH } from './path.js?v=25';
 const PATH_IDS = () => PATH.map(p => p.id);
-import { Listener, letterOf, NAMES12 } from './pitch.js?v=24';
-import { playRight, playWrong, playTone, VOICES, setVoice, unlockAudio } from './sound.js?v=24';
+import { Listener, letterOf, NAMES12 } from './pitch.js?v=25';
+import { playRight, playWrong, playTone, VOICES, setVoice, unlockAudio } from './sound.js?v=25';
 
 const $ = id => document.getElementById(id);
 // Bij elke release ophogen, samen met version.json en ?v= in index.html en de imports.
-const APP_VERSION = 24;
+const APP_VERSION = 25;
 const DUR = 300; // seconden per blok in de dagtraining
 const pad = n => String(n).padStart(2, '0');
 const fmt = s => Math.floor(s / 60) + ':' + pad(s % 60);
@@ -454,7 +454,8 @@ function renderToday() {
   let html;
   const toPractice = PATH_IDS().find(id => (data.lessons || []).includes(id) && !(data.practiced || []).includes(id) && PRACTICE[id]);
   if (toPractice !== undefined) {
-    html = `<a class="today lesson" href="#oefen-${toPractice}"><span class="tl">Volgende stap</span><b>Oefen: ${titleOf(toPractice)}</b><span>Korte oefening bij de les van net (${PRACTICE[toPractice].goal} noten)</span></a>`;
+    html = `<div class="today lesson"><span class="tl">Volgende stap</span><b>Oefen: ${titleOf(toPractice)}</b><span>Korte oefening bij de les van net (${PRACTICE[toPractice].goal} noten)</span>
+      <div class="tbtns"><a class="btn primary" href="#oefen-${toPractice}">Oefenen</a><a class="btn" href="#les-${toPractice}">Les opnieuw</a></div></div>`;
   } else if (step) {
     html = `<a class="today lesson" href="#les-${step.id}"><span class="tl">Volgende stap</span><b>Les: ${titleOf(step.id)}</b><span>Korte uitleg van 1 à 2 minuten</span></a>`;
   } else if (todayMin < 15) {
@@ -482,6 +483,15 @@ function lastDays(n) {
 }
 function renderDash() {
   renderToday();
+  {
+    const ids = PATH_IDS(), seen = ids.filter(id => (data.lessons || []).includes(id)).length;
+    const done = ids.filter(id => (data.practiced || []).includes(id)).length;
+    $('dPathSeen').style.width = (seen / ids.length * 100) + '%';
+    $('dPathDone').style.width = (done / ids.length * 100) + '%';
+    $('dPathTxt').textContent = `${done} van ${ids.length} lessen afgerond` + (seen > done ? ` · ${seen - done} nog oefenen` : '');
+    const nx = nextStep(pathCtx(), titleOf);
+    $('dPathNext').textContent = nx ? 'Volgende les: ' + titleOf(nx.id) : (done === ids.length ? 'Deel 1 helemaal klaar!' : '');
+  }
   const k14 = lastDays(14), k7 = k14.slice(7);
   const max = Math.max(10, ...k14.map(k => mins(data.days[k])));
   $('bars').innerHTML = k14.map(k => {
@@ -561,6 +571,7 @@ function route() {
     $('pTitle').textContent = 'Oefenen: ' + titleOf(id);
     $('timerBox').hidden = true; $('vPractice').hidden = false;
     $('oefenBox').hidden = false; $('oefenDone').hidden = true; $('oefenHint').textContent = p.hint;
+    $('oefenLes').href = '#les-' + id;
     nNote = null; line = []; buildKeys();
     showBlock(p.mode === 'play' ? 'play' : p.mode);
     if (p.mode === 'play') setPlayMode('line');

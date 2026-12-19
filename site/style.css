@@ -285,3 +285,13 @@ html.standalone{--top:max(env(safe-area-inset-top,0px),54px)}
 .odone{margin-top:8px;color:var(--ok);font-size:15px}
 .odone[hidden]{display:none}
 .odone a{color:inherit;font-weight:700;margin-left:6px}
+.pathcard{display:block;text-decoration:none;color:inherit}
+.pbar{position:relative;height:10px;border-radius:99px;background:#2b2e35;overflow:hidden;margin-top:4px}
+.pbar div{position:absolute;inset:0 auto 0 0;border-radius:99px;transition:width .3s}
+.pbar .seen{background:#8a3a30}
+.pbar .done{background:var(--acc)}
+.pathcard .barlbl{gap:8px}
+.pathcard .barlbl span:last-child{text-align:end;color:var(--onf)}
+.today .tbtns{display:flex;gap:8px;margin-top:10px}
+.today .tbtns .btn{text-decoration:none;display:inline-flex;align-items:center;min-height:40px}
+.oles{display:inline-block;margin-top:6px;font-size:14px;color:var(--acc);font-weight:600;text-decoration:none}

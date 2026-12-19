@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="style.css?v=24">
+<link rel="stylesheet" href="style.css?v=25">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -53,6 +53,11 @@
         <div class="stat"><b id="dSpeed">–</b><span>per noot · 7 d</span></div>
         <div class="stat"><b id="dEar">–</b><span>gehoor goed · 7 d</span></div>
       </div>
+      <a class="chart pathcard" href="#uitleg">
+        <h3>Leerpad</h3>
+        <div class="pbar"><div class="seen" id="dPathSeen"></div><div class="done" id="dPathDone"></div></div>
+        <div class="barlbl"><span id="dPathTxt"></span><span id="dPathNext"></span></div>
+      </a>
       <div class="chart">
         <h3>Minuten per dag</h3>
         <div class="bars" id="bars"></div>
@@ -113,6 +118,7 @@
       <p class="hint" id="oefenHint"></p>
       <div class="obar"><div id="oefenFill"></div></div>
       <div class="otxt"><span id="oefenTxt">0 van 20</span></div>
+      <a class="oles" id="oefenLes" href="#">Les nog eens bekijken</a>
       <div class="odone" id="oefenDone" hidden><b>Oefening klaar!</b> Mooi gedaan. <a href="#">Terug naar start</a></div>
     </div>
     <div class="concept" id="concept" hidden><span id="conceptText"></span><a class="btn primary" id="conceptGo" href="#">Bekijk</a><button class="x" id="conceptX" aria-label="Sluiten">×</button></div>
@@ -425,6 +431,6 @@
   </div>
 </div>
 
-<script type="module" src="js/app.js?v=24"></script>
+<script type="module" src="js/app.js?v=25"></script>
 </body>
 </html>
