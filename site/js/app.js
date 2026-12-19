@@ -1,12 +1,12 @@
-import { load, save, askPersist, dayKey, exportText, importText } from './store.js?v=22';
-import { NAMES, PHASES, KID_RANGE, SONGS, drawStaff, rand, randomLine, setNoteColors, NOTE_COLORS } from './music.js?v=22';
-import { openLesson, stopLesson, renderLessonList } from './uitleg.js?v=22';
-import { Listener, letterOf, NAMES12 } from './pitch.js?v=22';
-import { playRight, playWrong, playTone, VOICES, setVoice, unlockAudio } from './sound.js?v=22';
+import { load, save, askPersist, dayKey, exportText, importText } from './store.js?v=23';
+import { NAMES, PHASES, KID_RANGE, SONGS, drawStaff, rand, randomLine, setNoteColors, NOTE_COLORS } from './music.js?v=23';
+import { openLesson, stopLesson, renderLessonList } from './uitleg.js?v=23';
+import { Listener, letterOf, NAMES12 } from './pitch.js?v=23';
+import { playRight, playWrong, playTone, VOICES, setVoice, unlockAudio } from './sound.js?v=23';
 
 const $ = id => document.getElementById(id);
 // Bij elke release ophogen, samen met version.json en ?v= in index.html en de imports.
-const APP_VERSION = 22;
+const APP_VERSION = 23;
 const DUR = 300; // seconden per blok in de dagtraining
 const pad = n => String(n).padStart(2, '0');
 const fmt = s => Math.floor(s / 60) + ':' + pad(s % 60);
@@ -527,7 +527,7 @@ $('theme').onchange = e => { data.settings.theme = e.target.value; persist(); do
 
 /* ---------- Welkomstgids (eerste keer) ---------- */
 let wIdx = 0;
-const wSlides = () => [...$('wSlides').children];
+const wSlides = () => [...$('wSlides').children].filter(x => !(standaloneNow() && x.id === 'wInstall')); // vanaf beginscherm: installatiestap overslaan
 function standaloneNow() { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; }
 function wShow(i) {
   const sl = wSlides(); wIdx = Math.max(0, Math.min(sl.length - 1, i));
@@ -661,10 +661,9 @@ function setupInstall(root) {
 function refreshInstall() {
   const sa = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   document.querySelectorAll('[data-install]').forEach(r => {
-    r.querySelector('[data-standalone]').hidden = !sa;
     r.querySelector('[data-native]').hidden = !installPrompt;
   });
-  $('instState').textContent = sa ? 'Je gebruikt de app al vanaf je beginscherm.' : 'Met een eigen icoon, zonder browserbalken en ook offline.';
+  $('installBox').hidden = sa; $('installTitle').hidden = sa; // al op beginscherm: niet nodig
 }
 document.querySelectorAll('[data-install]').forEach(setupInstall);
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; refreshInstall(); });
