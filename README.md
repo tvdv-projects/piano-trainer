@@ -36,4 +36,4 @@ cd site && python3 -m http.server 8000
 
 Open daarna http://localhost:8000. De microfoon (fase 2) werkt alleen via https of localhost.
 
-Zie `PLAN.md` voor de keuzes en het executieplan.
+Zie `PLAN.md` voor de functionele planning, `ARCHITECTURE.md` voor de opbouw van de code en `docs/` voor besluiten, datamodel en stappenplannen.
