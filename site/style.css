@@ -154,3 +154,12 @@ body.kid .piano{height:180px}
 #playHint{min-height:calc(3 * 1.5em)}
 .songsel{width:100%;max-width:none;margin:0 0 12px}
 .songsel[hidden]{display:none}
+.hear{gap:8px}
+.hear #stars{margin-left:auto}
+.btn.play{min-height:36px;padding:0 14px;font-size:14px;border-radius:99px}
+.btn.play.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.play[hidden]{display:none}
+.songnav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:-4px 0 12px}
+.songnav[hidden]{display:none}
+.songnav .btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:0 8px;font-size:14px;min-height:40px}
+.songnav svg{width:16px;height:16px}

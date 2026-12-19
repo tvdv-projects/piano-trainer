@@ -1,4 +1,4 @@
-import { CLEFS } from './clefs.js?v=10';
+import { CLEFS } from './clefs.js?v=11';
 
 // Noten als diatonische index: C4 (middelste C) = 28, D4 = 29, ... B4 = 34, C5 = 35.
 // index % 7 geeft de notennaam: 0 = C, 1 = D, ... 6 = B.
@@ -13,23 +13,49 @@ export const PHASES = {
 };
 export const KID_RANGE = [['t', 28, 32]];
 
-// Liedjes (alleen de noten, zonder ritme). Allemaal traditioneel of vrij van rechten.
-// Diatonische index: C4 = 28, D4 = 29, E4 = 30, F4 = 31, G4 = 32, A4 = 33, B4 = 34, C5 = 35, D5 = 36, E5 = 37.
+// Liedjes: noten (diatonische index) en duur in tellen (kwartnoot = 1). Alles traditioneel of vrij van rechten,
+// omgezet naar de witte toetsen. De duur wordt nu gebruikt bij afspelen; later ook voor de notatie (hele/halve noten).
+// C4 = 28, D4 = 29, E4 = 30, F4 = 31, G4 = 32, A4 = 33, B4 = 34, C5 = 35, D5 = 36, E5 = 37, F5 = 38, G5 = 39.
 export const SONGS = [
-  { id: 'ode', title: 'Ode an die Freude (Beethoven)', notes:
-    [30,30,31,32, 32,31,30,29, 28,28,29,30, 30,29,29, 30,30,31,32, 32,31,30,29, 28,28,29,30, 29,28,28] },
-  { id: 'kortjakje', title: 'Altijd is Kortjakje ziek', notes:
-    [28,28,32,32,33,33,32, 31,31,30,30,29,29,28, 32,32,31,31,30,30,29, 32,32,31,31,30,30,29, 28,28,32,32,33,33,32, 31,31,30,30,29,29,28] },
-  { id: 'eendjes', title: 'Alle eendjes zwemmen in het water', notes:
-    [28,29,30,31,32,32, 33,33,33,33,32, 33,33,33,33,32, 31,31,31,31,30,30, 29,29,29,29,28] },
-  { id: 'jacob', title: 'Vader Jacob', notes:
-    [32,33,34,32, 32,33,34,32, 34,35,36, 34,35,36, 36,37,36,35,34,32, 36,37,36,35,34,32, 32,29,32, 32,29,32] },
-  { id: 'mary', title: 'Mary had a little lamb', notes:
-    [30,29,28,29,30,30,30, 29,29,29, 30,32,32, 30,29,28,29,30,30,30,30, 29,29,30,29,28] },
-  { id: 'jingle', title: 'Jingle Bells (refrein)', notes:
-    [30,30,30, 30,30,30, 30,32,28,29,30, 31,31,31,31, 31,30,30,30,30, 30,29,29,30,29,32] },
-  { id: 'saints', title: 'When the Saints Go Marching In', notes:
-    [28,30,31,32, 28,30,31,32, 28,30,31,32,30,28,30,29, 30,30,29,28,28,30,32,32,31, 30,31,32,30,28,29,28] }
+  { id: 'ode', title: 'Ode an die Freude (Beethoven)', group: 'Klassiek',
+    notes: [30,30,31,32, 32,31,30,29, 28,28,29,30, 30,29,29, 30,30,31,32, 32,31,30,29, 28,28,29,30, 29,28,28],
+    dur:   [1,1,1,1, 1,1,1,1, 1,1,1,1, 1.5,.5,2, 1,1,1,1, 1,1,1,1, 1,1,1,1, 1.5,.5,2] },
+  { id: 'morgen', title: 'Morgenstemming (Grieg)', group: 'Klassiek',
+    notes: [32,30,29,28,29,30, 32,30,29,28,29,30, 29,30,32,30,32,33, 30,33,32,30,29,28],
+    dur:   [1,.5,.5,.5,.5,1.5, 1,.5,.5,.5,.5,1.5, .5,.5,.5,.5,.5,.5, .5,.5,.5,.5,.5,1.5] },
+  { id: 'brahms', title: 'Wiegenlied (Brahms)', group: 'Klassiek',
+    notes: [30,30,32, 30,30,32, 30,32,35,34,33,33,32, 29,30,31,29, 29,30,31, 29,31,34,33,32,34,35],
+    dur:   [.5,.5,2, .5,.5,2, .5,.5,1,1.5,.5,1,1, .5,.5,1,1, .5,.5,2, .5,.5,.5,.5,1,1,2] },
+  { id: 'largo', title: 'Largo uit de Nieuwe Wereld (Dvořák)', group: 'Klassiek',
+    notes: [30,32,32, 30,29,28, 29,30,32,30,29, 30,32,32, 30,29,28, 29,30,29,28,28],
+    dur:   [1.5,.5,2, 1.5,.5,2, 1,1,1,1,4, 1.5,.5,2, 1.5,.5,2, 1,1,1.5,.5,4] },
+  { id: 'birthday', title: 'Happy Birthday', group: 'Feest',
+    notes: [32,32,33,32,35,34, 32,32,33,32,36,35, 32,32,39,37,35,34,33, 38,38,37,35,36,35],
+    dur:   [.75,.25,1,1,1,2, .75,.25,1,1,1,2, .75,.25,1,1,1,1,2, .75,.25,1,1,1,2] },
+  { id: 'jingle', title: 'Jingle Bells (refrein)', group: 'Feest',
+    notes: [30,30,30, 30,30,30, 30,32,28,29,30, 31,31,31,31, 31,30,30,30,30, 30,29,29,30,29,32],
+    dur:   [1,1,2, 1,1,2, 1,1,1.5,.5,4, 1,1,1.5,.5, 1,1,1,.5,.5, 1,1,1,1, 2,2] },
+  { id: 'kortjakje', title: 'Altijd is Kortjakje ziek', group: 'Kinderliedjes',
+    notes: [28,28,32,32,33,33,32, 31,31,30,30,29,29,28, 32,32,31,31,30,30,29, 32,32,31,31,30,30,29, 28,28,32,32,33,33,32, 31,31,30,30,29,29,28],
+    dur:   [1,1,1,1,1,1,2, 1,1,1,1,1,1,2, 1,1,1,1,1,1,2, 1,1,1,1,1,1,2, 1,1,1,1,1,1,2, 1,1,1,1,1,1,2] },
+  { id: 'eendjes', title: 'Alle eendjes zwemmen in het water', group: 'Kinderliedjes',
+    notes: [28,29,30,31,32,32, 33,33,33,33,32, 33,33,33,33,32, 31,31,31,31,30,30, 29,29,29,29,28],
+    dur:   [1,1,1,1,2,2, 1,1,1,1,4, 1,1,1,1,4, 1,1,1,1,2,2, 1,1,1,1,4] },
+  { id: 'jacob', title: 'Vader Jacob', group: 'Kinderliedjes',
+    notes: [32,33,34,32, 32,33,34,32, 34,35,36, 34,35,36, 36,37,36,35,34,32, 36,37,36,35,34,32, 32,29,32, 32,29,32],
+    dur:   [1,1,1,1, 1,1,1,1, 1,1,2, 1,1,2, .5,.5,.5,.5,1,1, .5,.5,.5,.5,1,1, 1,1,2, 1,1,2] },
+  { id: 'mary', title: 'Mary had a little lamb', group: 'Kinderliedjes',
+    notes: [30,29,28,29,30,30,30, 29,29,29, 30,32,32, 30,29,28,29,30,30,30,30, 29,29,30,29,28],
+    dur:   [1,1,1,1,1,1,2, 1,1,2, 1,1,2, 1,1,1,1,1,1,1,1, 1,1,1,1,4] },
+  { id: 'macdonald', title: 'Old MacDonald had a farm', group: 'Kinderliedjes',
+    notes: [32,32,32,29,30,30,29, 34,34,33,33,32, 29,29,32,32,32,29,30,30,29, 34,34,33,33,32],
+    dur:   [1,1,1,1,1,1,2, 1,1,1,1,3, .5,.5,1,1,1,1,1,1,2, 1,1,1,1,3] },
+  { id: 'row', title: 'Row, row, row your boat', group: 'Kinderliedjes',
+    notes: [28,28,28,29,30, 30,29,30,31,32, 35,35,35,32,32,32,30,30,30,28,28,28, 32,31,30,29,28],
+    dur:   [1.5,1.5,1,.5,1.5, 1,.5,1,.5,3, .5,.5,.5,.5,.5,.5,.5,.5,.5,.5,.5,.5, 1,.5,1,.5,3] },
+  { id: 'saints', title: 'When the Saints Go Marching In', group: 'Kinderliedjes',
+    notes: [28,30,31,32, 28,30,31,32, 28,30,31,32,30,28,30,29, 30,30,29,28,28,30,32,32,31, 30,31,32,30,28,29,28],
+    dur:   [1,1,1,4, 1,1,1,4, 1,1,1,2,2,2,2,4, 1,1,1,3,1,2,1,1,4, 1,1,2,2,2,2,4] }
 ];
 export const ODE = SONGS[0].notes;
 

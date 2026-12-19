@@ -1,7 +1,7 @@
-import { load, save, askPersist, dayKey } from './store.js?v=10';
-import { NAMES, PHASES, KID_RANGE, SONGS, drawStaff, rand, randomLine } from './music.js?v=10';
-import { Listener, letterOf, NAMES12 } from './pitch.js?v=10';
-import { playRight, playWrong } from './sound.js?v=10';
+import { load, save, askPersist, dayKey } from './store.js?v=11';
+import { NAMES, PHASES, KID_RANGE, SONGS, drawStaff, rand, randomLine } from './music.js?v=11';
+import { Listener, letterOf, NAMES12 } from './pitch.js?v=11';
+import { playRight, playWrong, playTone } from './sound.js?v=11';
 
 const $ = id => document.getElementById(id);
 const DUR = 300; // seconden per blok in de dagtraining
@@ -52,11 +52,14 @@ function drawPlay(labels = false) {
   drawStaff($('playSvg'), line, lineClef, { labels, current: live ? pos : -1, done: live ? pos - 1 : -1 });
 }
 function setPlayMode(m) {
+  stopPlayback(false);
   playMode = m; odePos = 0; line = [];
+  $('playBtn').hidden = m === 'single';
   if (m !== 'single') songMode = m;
   $('mRand').classList.toggle('on', m === 'line');
   $('mOde').classList.toggle('on', m === 'song');
   $('songSel').hidden = m !== 'song';
+  $('songNav').hidden = m !== 'song';
   $('seg').hidden = m === 'single';
   $('playTitle').textContent = m === 'single' ? 'Note Rush' : 'Spelen';
   $('stars').textContent = '';
@@ -81,9 +84,52 @@ function renderPlayInfo() {
   $('playInfo').textContent = parts.join(' · ');
 }
 
+/* ---------- Afspelen ---------- */
+const BEAT = 0.62; // seconden per tel (ongeveer 97 per minuut)
+let playback = null, micMuteUntil = 0;
+function stopPlayback(reset = true) {
+  if (!playback) return;
+  clearTimeout(playback.timer);
+  playback = null;
+  micMuteUntil = performance.now() + 400;
+  $('playBtn').textContent = 'Afspelen';
+  $('playBtn').classList.remove('on');
+  if (reset) {
+    if (playMode === 'song') { odePos = 0; line = song().notes.slice(0, 8); }
+    pos = 0; drawPlay(); renderPlayInfo(); noteAt = performance.now();
+  }
+}
+function startPlayback() {
+  if (playback) return stopPlayback();
+  const isSong = playMode === 'song';
+  const notes = isSong ? song().notes : line.slice();
+  const dur = isSong ? song().dur : line.map(() => 1);
+  playback = { i: 0, timer: null };
+  $('playBtn').textContent = 'Stop';
+  $('playBtn').classList.add('on');
+  const step = () => {
+    if (!playback) return;
+    const i = playback.i;
+    if (i >= notes.length) return stopPlayback();
+    if (isSong) {
+      const page = Math.floor(i / 8) * 8;
+      if (page !== odePos || line.length === 0) { odePos = page; line = notes.slice(page, page + 8); renderPlayInfo(); }
+    }
+    const cur = isSong ? i - odePos : i;
+    drawStaff($('playSvg'), line, lineClef, { current: cur, done: -1 });
+    micMuteUntil = performance.now() + dur[i] * BEAT * 1000 + 400;
+    playTone(notes[i], dur[i] * BEAT * 0.92);
+    playback.i++;
+    playback.timer = setTimeout(step, dur[i] * BEAT * 1000);
+  };
+  if (isSong) lineClef = 't';
+  step();
+}
+
 // De microfoon hoorde een (stabiele) noot.
 function onNote(midi) {
   if (view !== 'practice' || $('pPlay').hidden || !line.length) return;
+  if (playback || performance.now() < micMuteUntil) return; // niet je eigen afspeelgeluid tellen
   activity();
   const target = line[pos] % 7;
   if (letterOf(midi) !== target) return; // fout: niets doen, gewoon verder zoeken
@@ -364,6 +410,7 @@ let prevHash = '';
 function route() {
   const h = location.hash.slice(1);
   stop();
+  stopPlayback(false);
   if (!['noterush', 'spelen', 'training'].includes(h) && listener) { listener.stop(); listener = null; setMicUi(); if (line.length) drawPlay(); }
   $('vHome').hidden = $('vPractice').hidden = $('vSettings').hidden = true;
   if (h === 'instellingen') {
@@ -393,9 +440,20 @@ $('go').onclick = () => (timer ? stop() : start());
 ORDER.forEach(b => { $('st-' + b).onclick = () => { stop(); setBlock(b); }; });
 $('mRand').onclick = () => setPlayMode('line');
 $('mOde').onclick = () => setPlayMode('song');
-$('songSel').innerHTML = SONGS.map(x => `<option value="${x.id}">${x.title}</option>`).join('');
+$('songSel').innerHTML = [...new Set(SONGS.map(x => x.group))].map(g => `<optgroup label="${g}">` + SONGS.filter(x => x.group === g).map(x => `<option value="${x.id}">${x.title}</option>`).join('') + '</optgroup>').join('');
+$('playBtn').onclick = startPlayback;
+// Terugspoelen in de liedjesmodus.
+const goPage = p => {
+  stopPlayback(false);
+  const last = Math.floor((song().notes.length - 1) / 8) * 8;
+  odePos = Math.max(0, Math.min(last, p));
+  newLine(); renderPlayInfo();
+};
+$('songStart').onclick = () => goPage(0);
+$('songPrev').onclick = () => goPage(odePos - 8);
+$('songNext').onclick = () => goPage(odePos + 8);
 $('songSel').value = song().id;
-$('songSel').onchange = e => { data.settings.song = e.target.value; persist(); odePos = 0; newLine(); renderPlayInfo(); };
+$('songSel').onchange = e => { stopPlayback(false); data.settings.song = e.target.value; persist(); odePos = 0; newLine(); renderPlayInfo(); };
 $('mic').onclick = toggleMic;
 $('reveal').onclick = () => { activity(); drawPlay(true); };
 $('again').onclick = () => { activity(); drawPlay(); };
