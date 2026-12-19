@@ -57,6 +57,17 @@ Zonder docent bewaakt de app de techniek, zodat er geen verkeerde gewoontes insl
 - [ ] Vingerzetting bij de liedjes: vingernummers boven de noten (aan/uit in Instellingen)
 - [ ] Wekelijkse techniekcheck: herinnering in de app om je handen te filmen tijdens een liedje en 4 punten te controleren
 
+## Leerpad: de juiste les op het juiste moment
+
+De app bepaalt wat je volgende stap is, zodat je zonder docent toch in een logische volgorde leert.
+
+- [ ] Kaart ‘Vandaag’ op het startscherm: één duidelijke volgende stap (een les, een oefening of de dagtraining)
+- [ ] Regels per les in `lessons.js` (bijv. `unlock: { after: 'les-3', phase: 3, days: 7, accuracy: 85 }`), zodat het leerpad uitbreidbaar is
+- [ ] Nieuw-concept-melding: komt in een oefening voor het eerst iets nieuws voor (bassleutel, hulplijn, kruis), dan eerst een korte melding ‘Nieuw: … — bekijk de uitleg (1 min)’
+- [ ] Koppeling met fases: een nieuwe fase begint met de bijbehorende les; bij beheersing stelt de app de volgende fase voor (samen met fase 8)
+- [ ] Herhaling: lessen met lage scores in de oefeningen komen na een tijdje terug als ‘opfrisser’
+- Startvolgorde: Techniek → Het klavier → De notenbalk → De vioolsleutel → (fase 1–2) Slim lezen → Hulplijnen → (fase 3) De bassleutel → (later) Ritme, zwarte toetsen, harmonie, twee handen
+
 ## Eerstvolgende stappen (tablet bij de piano)
 
 Doel: een Android-tablet (bijv. Lenovo Tab M11 of Samsung Galaxy Tab A9+) als vast apparaat bij de digitale piano. Tot die er is, gewoon op de iPhones.
