@@ -49,6 +49,14 @@ Een eenvoudige oefenapp voor noten lezen op de piano: elke dag 5 minuten spelen 
 - [ ] Fase 3 — Export/import en afronden
   - Test (Thomas): voortgang overzetten naar een ander apparaat
 
+## Eerst: techniek (leren zonder docent)
+
+Zonder docent bewaakt de app de techniek, zodat er geen verkeerde gewoontes insluipen.
+
+- [ ] Uitleg techniek (nieuw, vóór deel 1): handhouding (ronde vingers, ontspannen pols, lage schouders), vingernummers 1–5 en ontspanning
+- [ ] Vingerzetting bij de liedjes: vingernummers boven de noten (aan/uit in Instellingen)
+- [ ] Wekelijkse techniekcheck: herinnering in de app om je handen te filmen tijdens een liedje en 4 punten te controleren
+
 ## Eerstvolgende stappen (tablet bij de piano)
 
 Doel: een Android-tablet (bijv. Lenovo Tab M11 of Samsung Galaxy Tab A9+) als vast apparaat bij de digitale piano. Tot die er is, gewoon op de iPhones.
