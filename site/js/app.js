@@ -1,7 +1,7 @@
-import { load, save, askPersist, dayKey } from './store.js?v=7';
-import { NAMES, PHASES, KID_RANGE, ODE, drawStaff, rand, randomLine } from './music.js?v=7';
-import { Listener, letterOf, NAMES12 } from './pitch.js?v=7';
-import { playRight, playWrong } from './sound.js?v=7';
+import { load, save, askPersist, dayKey } from './store.js?v=8';
+import { NAMES, PHASES, KID_RANGE, ODE, drawStaff, rand, randomLine } from './music.js?v=8';
+import { Listener, letterOf, NAMES12 } from './pitch.js?v=8';
+import { playRight, playWrong } from './sound.js?v=8';
 
 const $ = id => document.getElementById(id);
 const DUR = 300; // seconden per blok in de dagtraining
@@ -116,7 +116,7 @@ async function toggleMic() {
   } catch (e) {
     $('playHint').textContent = 'De microfoon kon niet starten. Geef de site toegang tot de microfoon (Safari: aA › Website-instellingen) of controleer het zelf met de knoppen.';
   }
-  setMicUi(); newLine();
+  setMicUi(); drawPlay(); noteAt = performance.now(); // zelfde noot houden, niets laten verspringen
 }
 /* ---------- Spectrumpaneel ---------- */
 const toPct = rms => Math.max(0, Math.min(100, (20 * Math.log10(Math.max(rms, 1e-6)) + 60) / 60 * 100));
@@ -163,7 +163,7 @@ function setMicUi() {
   $('mic').setAttribute('aria-pressed', on);
   $('micLbl').textContent = on ? 'Luistert' : 'Microfoon aan';
   $('manual').hidden = on;
-  $('heard').hidden = !on;
+  $('heard').style.visibility = on ? 'visible' : 'hidden';
   $('scope').hidden = !on;
   if (on) startScope();
   if (on) $('playHint').textContent = 'Speel de rode noot. Bij een herhaalde noot laat je de toets eerst los.';

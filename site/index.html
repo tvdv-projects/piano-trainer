@@ -9,7 +9,7 @@
 <title>Pianotraining</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -67,7 +67,7 @@
       <div><b>Benoemen</b><span>Zie een noot, tik de naam</span></div>
       <svg class="chev"><use href="#i-chev"/></svg>
     </a>
-    <p class="foot">Je voortgang staat alleen op dit apparaat. · Versie 7</p>
+    <p class="foot">Je voortgang staat alleen op dit apparaat. · Versie 8</p>
   </main>
 </section>
 
@@ -104,12 +104,12 @@
         <button id="mOde">Ode an die Freude</button>
       </div>
       <div class="hear"><span id="heard">Ik hoor: –</span><span id="stars" class="stars"></span></div>
-      <div class="scope" id="scope" hidden>
+      <div class="paper"><svg class="staff" id="playSvg" viewBox="0 24 300 128" role="img" aria-label="Notenbalk met noten om te spelen"></svg></div>
+      <div class="scope below" id="scope" hidden>
         <canvas id="spec" aria-label="Spectrum van het microfoongeluid"></canvas>
         <div class="meter" title="Volume; het streepje is de drempel uit Instellingen"><div id="lvl"></div><i id="thr"></i></div>
         <div class="scopelbl"><span>Volume</span><span id="hz">–</span></div>
       </div>
-      <div class="paper"><svg class="staff" id="playSvg" viewBox="0 24 300 128" role="img" aria-label="Notenbalk met noten om te spelen"></svg></div>
       <div class="row" id="manual">
         <button class="btn" id="reveal">Controleer</button>
         <button class="btn primary" id="good">Goed gespeeld</button>
@@ -174,6 +174,6 @@
   </main>
 </section>
 
-<script type="module" src="js/app.js?v=7"></script>
+<script type="module" src="js/app.js?v=8"></script>
 </body>
 </html>

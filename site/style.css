@@ -150,3 +150,5 @@ body.kid .piano{height:180px}
 .meter div.low{background:var(--mute)}
 .meter i{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink)}
 .scopelbl{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:4px;font-variant-numeric:tabular-nums}
+.scope.below{margin:10px 0 0}
+#playHint{min-height:calc(3 * 1.5em)}
