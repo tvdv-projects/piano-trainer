@@ -1,11 +1,11 @@
-import { load, save, askPersist, dayKey, exportText, importText } from './store.js?v=17';
-import { NAMES, PHASES, KID_RANGE, SONGS, drawStaff, rand, randomLine } from './music.js?v=17';
-import { Listener, letterOf, NAMES12 } from './pitch.js?v=17';
-import { playRight, playWrong, playTone, VOICES, setVoice } from './sound.js?v=17';
+import { load, save, askPersist, dayKey, exportText, importText } from './store.js?v=18';
+import { NAMES, PHASES, KID_RANGE, SONGS, drawStaff, rand, randomLine } from './music.js?v=18';
+import { Listener, letterOf, NAMES12 } from './pitch.js?v=18';
+import { playRight, playWrong, playTone, VOICES, setVoice } from './sound.js?v=18';
 
 const $ = id => document.getElementById(id);
 // Bij elke release ophogen, samen met version.json en ?v= in index.html en de imports.
-const APP_VERSION = 17;
+const APP_VERSION = 18;
 const DUR = 300; // seconden per blok in de dagtraining
 const pad = n => String(n).padStart(2, '0');
 const fmt = s => Math.floor(s / 60) + ':' + pad(s % 60);
@@ -596,6 +596,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) chec
 
 /* ---------- Beginscherm en offline ---------- */
 const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+if (standalone) document.documentElement.classList.add('standalone');
 $('installBox').hidden = standalone; $('installTitle').hidden = standalone;
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   // Neemt een nieuwe service worker het over (na een update), dan één keer opnieuw laden met de nieuwste versie.
