@@ -4,20 +4,21 @@ header{background:var(--field);color:var(--onf);padding:calc(18px + env(safe-are
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
 header h1{font-size:clamp(30px,8vw,40px);line-height:1.05;margin:0;font-weight:700;letter-spacing:-.02em}
 .sub{margin:6px 0 0;color:var(--onf-mute);font-size:15px}
-.icon{color:var(--onf);background:#1d1f25;padding:0 14px;font-size:14px;font-weight:500;min-height:44px;display:inline-flex;align-items:center;gap:6px;border-radius:12px;text-decoration:none}
+.icon{color:var(--onf);background:var(--hero-tile);padding:0 14px;font-size:14px;font-weight:500;min-height:44px;display:inline-flex;align-items:center;gap:6px;border-radius:12px;text-decoration:none}
 .icon svg{width:18px;height:18px}
 .dash{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:20px}
-.stat{background:#181a1f;border-radius:14px;padding:12px 12px 10px}
+.stat{background:var(--hero-tile);border-radius:14px;padding:12px 12px 10px}
 .stat b{display:block;font-size:24px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .stat span{font-size:12px;color:var(--onf-mute);line-height:1.3;display:block;margin-top:2px}
 .stat.hl b{color:var(--acc)}
-.chart{background:#181a1f;border-radius:14px;padding:12px;margin-top:8px}
-.chart h3{margin:0 0 8px;font-size:13px;font-weight:500;color:var(--onf-mute)}
-.bars{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:64px}
-.bars i{display:block;background:#2b2e35;border-radius:4px;min-height:4px}
+.chart{background:var(--surface);box-shadow:var(--shadow);border-radius:14px;padding:12px;margin-top:8px}
+.chart h3{margin:0 0 8px;font-size:14px;font-weight:600;color:var(--ink)}
+.chart h3 span{font-weight:400;color:var(--mute)}
+.bars{position:relative;display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:64px}
+.bars i{display:block;background:var(--hero-track);border-radius:4px;min-height:4px}
 .bars i.on{background:var(--acc)}
-.bars i.today{box-shadow:0 0 0 1.5px var(--onf)}
-.barlbl{display:flex;justify-content:space-between;font-size:11px;color:#7d8088;margin-top:6px}
+.bars i.today{box-shadow:0 0 0 1.5px var(--ink)}
+.barlbl{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:6px}
 .menu{display:grid;gap:10px;padding-top:18px;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 .tile{display:grid;grid-template-columns:44px 1fr 16px;align-items:center;gap:14px;text-decoration:none;border-radius:var(--r);padding:16px;background:var(--surface);box-shadow:var(--shadow);transition:transform .12s ease}
 .tile:active{transform:scale(.98)}
@@ -26,14 +27,14 @@ header h1{font-size:clamp(30px,8vw,40px);line-height:1.05;margin:0;font-weight:7
 .tile b{display:block;font-size:18px;line-height:1.2}
 .tile span{color:var(--mute);font-size:14px;line-height:1.35;display:block}
 .tile .chev{color:var(--mute);width:16px;height:16px}
-.tile.main{background:var(--acc);color:var(--acc-ink)}
+.tile.main{background:var(--acc-fill);color:#fff}
 .tile.main .ic{background:rgba(255,255,255,.18);color:#fff}
-.tile.main span,.tile.main .chev{color:rgba(255,255,255,.85)}
+.tile.main span,.tile.main .chev{color:#fff}
 .foot{font-size:13px;color:var(--mute);margin:8px 0 0;text-align:center}
 
-.update{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--acc);color:#fff;padding:calc(10px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-left)) 10px;font-weight:600;font-size:15px}
+.update{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--acc-fill);color:#fff;padding:calc(10px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-left)) 10px;font-weight:600;font-size:15px}
 .update[hidden]{display:none}
-.update button{background:#fff;color:var(--acc);border:0;padding:0 16px;font-weight:700;min-height:38px}
+.update button{background:#fff;color:var(--acc-fill);border:0;padding:0 16px;font-weight:700;min-height:44px}
 .today{display:block;text-decoration:none;border-radius:var(--r);padding:16px;background:var(--surface);box-shadow:var(--shadow);border-left:0;position:relative;overflow:hidden}
 .today::before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:var(--acc)}
 .today .tl{display:block;font-size:12px;font-weight:600;color:var(--acc);margin-bottom:2px}
@@ -42,11 +43,21 @@ header h1{font-size:clamp(30px,8vw,40px);line-height:1.05;margin:0;font-weight:7
 .today.done::before{background:var(--ok)}
 .today.done .tl{color:var(--ok)}
 .pathcard{display:block;text-decoration:none;color:inherit}
-.pbar{position:relative;height:10px;border-radius:99px;background:#2b2e35;overflow:hidden;margin-top:4px}
+.pbar{position:relative;height:10px;border-radius:99px;background:var(--hero-track);overflow:hidden;margin-top:4px}
 .pbar div{position:absolute;inset:0 auto 0 0;border-radius:99px;transition:width .3s}
-.pbar .seen{background:#8a3a30}
+.pbar .seen{background:light-dark(#f3b6ab,#8a3a30)}
 .pbar .done{background:var(--acc)}
-.pathcard .barlbl{gap:8px}
-.pathcard .barlbl span:last-child{text-align:end;color:var(--onf)}
+.pathcard .barlbl{flex-direction:column;gap:2px;font-size:13px}
+.pathcard .barlbl span:last-child{color:var(--ink);font-weight:600}
 .today .tbtns{display:flex;gap:8px;margin-top:10px}
-.today .tbtns .btn{text-decoration:none;display:inline-flex;align-items:center;min-height:40px}
+.today .tbtns .btn{flex:1}
+
+/* Licht thema: dashboard als witte kaart met schaduw in plaats van een donker vlak. */
+header{box-shadow:light-dark(0 1px 0 #e8e8ec,none)}
+.menu .dash.card{margin-top:0}
+.menu .dash.card .stat{background:var(--surface);box-shadow:var(--shadow)}
+.menu .chart{margin-top:0}
+.menu .gtitle{margin:14px 4px -2px}
+.gtitle span{font-weight:400}
+/* Doellijn (15 min) in de grafiek; hoogte komt uit --goal (gezet door home.js). */
+.bars::after{content:"";position:absolute;left:0;right:0;bottom:var(--goal,50%);border-top:1.5px dashed var(--mute);opacity:.6;pointer-events:none}

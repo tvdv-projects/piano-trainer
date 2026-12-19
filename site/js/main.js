@@ -1,19 +1,19 @@
 // Startpunt (composition root): adapters kiezen, de sessie maken, features aanmelden en de router starten.
 // Hier en alleen hier worden concrete adapters aan de rest gekoppeld. Zie ARCHITECTURE.md.
-import { createLocalStorage } from './adapters/storage-local.js?v=26';
-import { createSynth } from './adapters/sound-synth.js?v=26';
-import { createRepository } from './state/repository.js?v=26';
-import { createSession } from './state/session.js?v=26';
-import { createEvents } from './app/events.js?v=26';
-import { createRouter } from './app/router.js?v=26';
-import { isStandalone } from './ui/dom.js?v=26';
-import home from './features/home.js?v=26';
-import settings from './features/settings.js?v=26';
-import practice from './features/practice/index.js?v=26';
-import lessons from './features/lessons.js?v=26';
-import onboarding from './features/onboarding.js?v=26';
-import update from './features/update.js?v=26';
-import install from './features/install.js?v=26';
+import { createLocalStorage } from './adapters/storage-local.js?v=27';
+import { createSynth } from './adapters/sound-synth.js?v=27';
+import { createRepository } from './state/repository.js?v=27';
+import { createSession } from './state/session.js?v=27';
+import { createEvents } from './app/events.js?v=27';
+import { createRouter } from './app/router.js?v=27';
+import { isStandalone } from './ui/dom.js?v=27';
+import home from './features/home.js?v=27';
+import settings from './features/settings.js?v=27';
+import practice from './features/practice/index.js?v=27';
+import lessons from './features/lessons.js?v=27';
+import onboarding from './features/onboarding.js?v=27';
+import update from './features/update.js?v=27';
+import install from './features/install.js?v=27';
 
 // Altijd bovenaan beginnen: iOS zet na een herlaadactie anders de oude scrollpositie terug.
 try { history.scrollRestoration = 'manual'; } catch (e) {}

@@ -1,12 +1,12 @@
 // Spelen en Note Rush: noten op de balk, de microfoon hoort wat je speelt. Ook liedjes en afspelen.
-import { $ } from '../../ui/dom.js?v=26';
-import { drawStaff } from '../../ui/staff.js?v=26';
-import { rand, secs } from '../../core/util.js?v=26';
-import { randomLine, letterOf, NAMES12, midiName } from '../../core/note.js?v=26';
-import { SONGS } from '../../core/songs.js?v=26';
-import { runningAvg } from '../../core/stats.js?v=26';
-import { MicInput } from '../../adapters/input-mic.js?v=26';
-import { S, settings, activity, pickRange, oefenHit } from './shared.js?v=26';
+import { $ } from '../../ui/dom.js?v=27';
+import { drawStaff } from '../../ui/staff.js?v=27';
+import { rand, secs } from '../../core/util.js?v=27';
+import { randomLine, letterOf, NAMES12, midiName } from '../../core/note.js?v=27';
+import { SONGS } from '../../core/songs.js?v=27';
+import { runningAvg } from '../../core/stats.js?v=27';
+import { MicInput } from '../../adapters/input-mic.js?v=27';
+import { S, settings, activity, pickRange, oefenHit } from './shared.js?v=27';
 
 /** Toestand van Spelen. playMode: 'single' (Note Rush), 'line' (regels) of 'song' (liedje). songMode = laatste keuze binnen Spelen. */
 export const P = { playMode: 'single', songMode: 'line', line: [], odePos: 0, listener: null };
@@ -24,6 +24,7 @@ export function newLine() {
       P.line = [v];
     } else P.line = randomLine(lo, hi, settings().kid ? 4 : 6);
   }
+  setReveal(false);
   drawPlay();
   noteAt = performance.now();
   if (P.playMode === 'song') renderPlayInfo();
@@ -37,8 +38,8 @@ export function setPlayMode(m) {
   P.playMode = m; P.odePos = 0; P.line = [];
   $('playBtn').hidden = m === 'single';
   if (m !== 'single') P.songMode = m;
-  $('mRand').classList.toggle('on', m === 'line');
-  $('mOde').classList.toggle('on', m === 'song');
+  $('mRand').classList.toggle('on', m === 'line'); $('mRand').setAttribute('aria-pressed', m === 'line');
+  $('mOde').classList.toggle('on', m === 'song'); $('mOde').setAttribute('aria-pressed', m === 'song');
   $('songSel').hidden = m !== 'song';
   $('songNav').hidden = m !== 'song';
   $('seg').hidden = m === 'single';
@@ -155,6 +156,8 @@ export async function toggleMic() {
   setMicUi(); drawPlay(); noteAt = performance.now(); // zelfde noot houden, niets laten verspringen
 }
 /* ---------- Spectrumpaneel ---------- */
+/** Accentkleur als rgb() via een element dat color: var(--acc) heeft. */
+const accColor = () => getComputedStyle(document.querySelector('.back')).color;
 const toPct = rms => Math.max(0, Math.min(100, (20 * Math.log10(Math.max(rms, 1e-6)) + 60) / 60 * 100));
 let scopeOn = false;
 function drawScope() {
@@ -166,7 +169,7 @@ function drawScope() {
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.clearRect(0, 0, W, H);
   const spec = P.listener.spectrum(), sr = P.listener.ctx.sampleRate, binHz = sr / (spec.length * 2);
-  const N = 48, fLo = 60, fHi = 2000, acc = getComputedStyle(document.body).getPropertyValue('--acc') || '#ef4a35';
+  const N = 48, fLo = 60, fHi = 2000, acc = accColor();
   const bw = W / N;
   for (let i = 0; i < N; i++) {
     const a = fLo * (fHi / fLo) ** (i / N), b = fLo * (fHi / fLo) ** ((i + 1) / N);
@@ -180,7 +183,7 @@ function drawScope() {
   // Markering op de herkende toonhoogte.
   if (P.listener.freq > 0 && P.listener.midi !== null) {
     const x = Math.log(P.listener.freq / fLo) / Math.log(fHi / fLo) * W;
-    if (x >= 0 && x <= W) { g.fillStyle = getComputedStyle(document.body).getPropertyValue('--ink'); g.fillRect(x - 1, 0, 2, H); }
+    if (x >= 0 && x <= W) { g.fillStyle = getComputedStyle(document.body).color; g.fillRect(x - 1, 0, 2, H); }
   }
   const lv = toPct(P.listener.level), th = toPct(P.listener.threshold);
   $('lvl').style.width = lv + '%';
@@ -197,7 +200,7 @@ export function setMicUi() {
   const on = !!P.listener;
   $('mic').classList.toggle('on', on);
   $('mic').setAttribute('aria-pressed', on);
-  $('micLbl').textContent = on ? 'Luistert' : 'Microfoon aan';
+  $('micLbl').textContent = on ? 'Luistert' : 'Zet microfoon aan';
   $('manual').hidden = on;
   $('heard').style.visibility = on ? 'visible' : 'hidden';
   $('scope').hidden = !on;
@@ -206,6 +209,9 @@ export function setMicUi() {
   else if (!$('playHint').textContent.startsWith('De microfoon kon')) $('playHint').textContent = 'Zet de microfoon aan: de app hoort welke noot je speelt en gaat vanzelf door. Of controleer het zelf.';
 }
 
+
+/** Knop 'Toon namen' / 'Verberg namen'. */
+function setReveal(on) { $('reveal').setAttribute('aria-pressed', on); $('reveal').textContent = on ? 'Verberg namen' : 'Toon namen'; }
 
 /** Microfoon uit (bij verlaten van het speelscherm). */
 export function stopMic() { if (P.listener) { P.listener.stop(); P.listener = null; setMicUi(); if (P.line.length) drawPlay(); } }
@@ -229,7 +235,7 @@ export function setupPlay() {
   $('songSel').value = song().id;
   $('songSel').onchange = e => { stopPlayback(false); S.ctx.session.set('song', e.target.value); P.odePos = 0; newLine(); renderPlayInfo(); };
   $('mic').onclick = toggleMic;
-  $('reveal').onclick = () => { activity(); drawPlay(true); };
+  $('reveal').onclick = () => { activity(); const on = $('reveal').getAttribute('aria-pressed') !== 'true'; setReveal(on); drawPlay(on); };
   $('again').onclick = () => { activity(); drawPlay(); };
   $('good').onclick = () => { activity(); if (P.playMode === 'single') newLine(); else lineDone(); };
 }

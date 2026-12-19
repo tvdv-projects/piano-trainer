@@ -1,5 +1,5 @@
 // Synthesizer-adapter voor de SoundOut-poort: klanken met Web Audio, zonder geluidsbestanden.
-import { freqOf } from '../core/note.js?v=26';
+import { freqOf } from '../core/note.js?v=27';
 
 // Korte geluiden met de Web Audio API. Moet de eerste keer vanuit een tik starten (iOS).
 // Let op: op een iPhone met de stilteschakelaar aan kan het geluid wegvallen.

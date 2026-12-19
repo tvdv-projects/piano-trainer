@@ -1,5 +1,5 @@
 // Schermklavier met witte toetsen (diatonische index lo..hi) en zwarte toetsen ter oriëntatie.
-import { NAMES } from '../core/note.js?v=26';
+import { NAMES } from '../core/note.js?v=27';
 
 /**
  * @param {HTMLElement} el
@@ -20,10 +20,8 @@ export function renderPiano(el, lo, hi, labels = 'c') {
   el.innerHTML = `<div class="white">${w}</div>${b}`;
 }
 
-/** Bereik van het klavier: vanaf de C onder het notenbereik, minstens `octaves` octaven, tot voorbij hi. */
+/** Bereik van het klavier: vanaf de C onder het notenbereik, minstens `octaves` octaven breed en altijd tot en met hi. */
 export function pianoSpan(lo, hi, octaves = 2) {
   const start = Math.floor(lo / 7) * 7;
-  let end = start + 7 * octaves;
-  while (end < hi) end += 7;
-  return [start, end];
+  return [start, Math.max(hi, start + Math.round(7 * octaves))];
 }

@@ -1,5 +1,7 @@
 # UX-audit — versie 26 (20 december 2026)
 
+> **Status (versie 27):** opgelost: 1.1–1.6, 2.1–2.7, 3.1–3.4, 4.1–4.7, 4.9, 4.10, 4.12, 4.13. Opnieuw gemeten: geen tekst kleiner dan 12 px meer, accent op licht 4,9:1 en wit op accentvlak 4,8:1, schermklavier op een staande telefoon 11 toetsen van 29 px. Bewust open: 4.8 tabletlayout (samen met MIDI), 4.11 stippen, 4.14 volgorde van de instellingen. Nog op de iPhone te controleren: de leesbaarheid van de statusbalk in de lichte modus als app op het beginscherm.
+
 Alle schermen doorgelopen op telefoon (390 × 844) in licht en donker, en op tablet (1024 × 768). Getoetst aan:
 
 - **WCAG 2.2 niveau AA**: contrast 4,5:1 voor tekst (3:1 voor grote tekst), tikdoelen minimaal 24 px (2.5.8), toegankelijke namen, status voor schermlezers.

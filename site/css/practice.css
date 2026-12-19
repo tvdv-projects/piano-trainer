@@ -11,7 +11,7 @@
 .clock{font-size:46px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .prog{flex:1;height:8px;background:light-dark(#e3e4e8,#24262c);border-radius:99px;overflow:hidden}
 .prog div{height:100%;width:0;background:var(--acc);border-radius:99px;transition:width .9s linear}
-.go{background:var(--acc);color:#fff;border:0;padding:0 24px;font-weight:700;min-width:96px}
+.go{background:var(--acc-fill);color:#fff;border:0;padding:0 24px;font-weight:700;min-width:96px}
 .msg{margin:4px 0 0;font-size:14px;color:var(--mute);min-height:1.5em}
 .panel{background:var(--surface);border-radius:var(--r);padding:16px;margin:12px 0;box-shadow:var(--shadow)}
 .panel h2{font-size:20px;margin:0;letter-spacing:-.01em}
@@ -19,7 +19,7 @@
 .hint{margin:6px 0 12px;color:var(--mute);font-size:14px}
 .mic{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:0 14px;font-size:14px;font-weight:600}
 .mic .dot{width:8px;height:8px;border-radius:50%;background:var(--mute)}
-.mic.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.mic.on{background:var(--acc-fill);border-color:var(--acc-fill);color:#fff}
 .mic.on .dot{background:#fff;animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.35;transform:scale(.7)}}
 .hear{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600;min-height:30px;margin:-2px 2px 8px}
@@ -48,8 +48,8 @@
 .songsel[hidden]{display:none}
 .hear{gap:8px}
 .hear #stars{margin-left:auto}
-.btn.play{min-height:36px;padding:0 14px;font-size:14px;border-radius:99px}
-.btn.play.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.play{min-height:44px;padding:0 14px;font-size:14px;border-radius:99px}
+.btn.play.on{background:var(--acc-fill);border-color:var(--acc-fill);color:#fff}
 .btn.play[hidden]{display:none}
 .songnav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:-4px 0 12px}
 .songnav[hidden]{display:none}
@@ -70,3 +70,9 @@
 .odone[hidden]{display:none}
 .odone a{color:inherit;font-weight:700;margin-left:6px}
 .oles{display:inline-block;margin-top:6px;font-size:14px;color:var(--acc);font-weight:600;text-decoration:none}
+
+/* Zelfcontrole: twee knoppen naast elkaar. */
+#manual{flex-wrap:nowrap}
+#manual .btn{flex:1}
+.foot[hidden]{display:none}
+.ear-q{font-size:34px;font-weight:700;fill:#74777f}

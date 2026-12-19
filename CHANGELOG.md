@@ -1,5 +1,8 @@
 # Changelog
 
+## Versie 27 — 2026-12-20
+- Ontwerp en toegankelijkheid: één knopstijl, beter contrast, licht/donker dashboard, beginscherm met acties bovenaan, grotere tikvlakken, breder klavier op de telefoon, lege toestand bij Gehoor, rustiger les-eindscherm.
+
 ## Versie 26 — 2026-12-20
 - Nieuwe opbouw onder de motorkap (lagen, features, tests, documentatie). Opslag naar schema 2 met profielen; je voortgang gaat automatisch mee.
 

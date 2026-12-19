@@ -1,11 +1,11 @@
 // Benoemen: welke noot staat er? Antwoorden met letterknoppen of op het schermklavier.
-import { $, nameButtons, onButton } from '../../ui/dom.js?v=26';
-import { drawStaff, NOTE_COLORS } from '../../ui/staff.js?v=26';
-import { renderPiano, pianoSpan } from '../../ui/keyboard.js?v=26';
-import { rand } from '../../core/util.js?v=26';
-import { NAMES } from '../../core/note.js?v=26';
-import { runningAvg } from '../../core/stats.js?v=26';
-import { S, settings, soundOn, activity, pickRange, oefenHit } from './shared.js?v=26';
+import { $, nameButtons, onButton } from '../../ui/dom.js?v=27';
+import { drawStaff, NOTE_COLORS } from '../../ui/staff.js?v=27';
+import { renderPiano, pianoSpan } from '../../ui/keyboard.js?v=27';
+import { rand } from '../../core/util.js?v=27';
+import { NAMES } from '../../core/note.js?v=27';
+import { runningAvg } from '../../core/stats.js?v=27';
+import { S, settings, soundOn, activity, pickRange, oefenHit } from './shared.js?v=27';
 
 /** Huidige noot (null = nog geen). */
 export const N = { note: null };
@@ -17,12 +17,14 @@ export function buildKeys() {
   $('keys').innerHTML = nameButtons(NAMES.slice(0, n), settings().colorNotes ? NOTE_COLORS : null);
   $('keys').hidden = pianoMode();
   $('piano').hidden = !pianoMode();
-  $('nText').classList.toggle('on', !pianoMode());
-  $('nPiano').classList.toggle('on', pianoMode());
+  $('nText').classList.toggle('on', !pianoMode()); $('nText').setAttribute('aria-pressed', !pianoMode());
+  $('nPiano').classList.toggle('on', pianoMode()); $('nPiano').setAttribute('aria-pressed', pianoMode());
 }
 // Klavier vanaf de C onder het notenbereik, minstens twee octaven (kinderstand: één), zodat je echt het juiste
 // octaaf moet zoeken. Per sleutel vast, zodat het klavier niet verspringt.
-const showPiano = (lo, hi) => renderPiano($('piano'), ...pianoSpan(lo, hi, settings().kid ? 1 : 2), settings().keyLabels || 'c');
+// Smalle staande telefoon: minder toetsen (C tot en met E erboven), zodat elke toets breed genoeg is om te raken.
+const narrow = () => window.matchMedia('(max-width: 600px) and (orientation: portrait)').matches;
+const showPiano = (lo, hi) => renderPiano($('piano'), ...pianoSpan(lo, hi, settings().kid ? 1 : narrow() ? 10 / 7 : 2), settings().keyLabels || 'c');
 
 export function nextName() {
   const [c, lo, hi] = pickRange();

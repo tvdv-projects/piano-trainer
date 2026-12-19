@@ -1,11 +1,19 @@
 // Feature: instellingen (#instellingen) en back-up maken/terugzetten.
 // Wijzigingen die de oefeningen raken melden we met het event 'settings'.
-import { $ } from '../ui/dom.js?v=26';
-import { setNoteColors } from '../ui/staff.js?v=26';
-import { exportText, importText } from '../core/backup.js?v=26';
+import { $ } from '../ui/dom.js?v=27';
+import { setNoteColors } from '../ui/staff.js?v=27';
+import { exportText, importText } from '../core/backup.js?v=27';
 
 let ctx;
 const S = () => ctx.session.settings;
+
+/** Thema op de pagina én de kleur van de statusbalk (theme-color) zetten. */
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  const metas = document.querySelectorAll('meta[name=theme-color]');
+  const fixed = { light: '#ffffff', dark: '#0c0d10' }[t];
+  metas.forEach(m => { m.content = fixed || (m.media.includes('dark') ? '#0c0d10' : '#ffffff'); });
+}
 
 /** Zet alle velden en globale effecten (thema, kinderstand, kleuren, klank) op de opgeslagen waarden. */
 function apply() {
@@ -21,7 +29,7 @@ function apply() {
   $('colorNotes').checked = !!s.colorNotes;
   $('keyLabels').value = s.keyLabels || 'c';
   $('theme').value = s.theme || 'system';
-  document.documentElement.dataset.theme = s.theme || 'system';
+  setTheme(s.theme || 'system');
   ctx.sound.setVoice(s.voice || 'piano');
   $('voice').value = s.voice || 'piano';
   $('earRef').checked = s.earRef !== false;
@@ -77,7 +85,7 @@ export default {
     $('voiceTry').onclick = demo;
     $('keyLabels').onchange = e => set('keyLabels', e.target.value);
     $('colorNotes').onchange = e => change('colorNotes', e.target.checked);
-    $('theme').onchange = e => { set('theme', e.target.value); document.documentElement.dataset.theme = e.target.value; };
+    $('theme').onchange = e => { set('theme', e.target.value); setTheme(e.target.value); };
     $('earRef').onchange = e => set('earRef', e.target.checked);
     $('phase').onchange = e => {
       change('phase', e.target.value);

@@ -101,7 +101,7 @@ def run(chrome, shots):
         # 4. Benoemen met schermklavier
         pg.goto(url + '#benoemen'); pg.wait_for_timeout(300)
         pg.click('#nPiano'); pg.wait_for_timeout(200)
-        check('schermklavier: 15 toetsen', pg.locator('#piano button').count() == 15)
+        check('schermklavier: 11 toetsen (staande telefoon)', pg.locator('#piano button').count() == 11)
         i = note_idx(pg, 'nameSvg')
         pg.click(f'#piano [data-k="{i}"]'); pg.wait_for_timeout(200)
         check('klavier: goed antwoord', 'Goed' in pg.inner_text('#fb'))

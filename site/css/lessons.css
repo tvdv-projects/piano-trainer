@@ -11,7 +11,7 @@ main.lesson{padding-top:12px;padding-bottom:calc(28px + env(safe-area-inset-bott
 .kb .w{flex:1;min-width:0;background:light-dark(#fff,#f1f1f4);border:1px solid light-dark(#d6d7dc,#3a3c42);border-radius:0 0 6px 6px;display:flex;align-items:flex-end;justify-content:center;font-style:normal;font-size:10px;font-weight:700;color:#5d6068;transition:background-color .15s}
 .kb .w span{padding-bottom:6px}
 .kb .w.hl{background:light-dark(#ffe1dc,#ffd6cf)}
-.kb .w.cur{background:var(--acc);color:#fff;border-color:var(--acc)}
+.kb .w.cur{background:var(--acc-fill);color:#fff;border-color:var(--acc-fill)}
 .kb .b{position:absolute;top:0;height:60%;background:#17181c;border-radius:0 0 4px 4px;transition:background-color .15s}
 .kb .b.hl{background:var(--acc)}
 .lctrl{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px}
@@ -27,10 +27,13 @@ main.lesson{padding-top:12px;padding-bottom:calc(28px + env(safe-area-inset-bott
 .lrow .chev{width:16px;height:16px;color:var(--mute)}
 .lrow.soon{opacity:.55;grid-template-columns:36px 1fr}
 .lnum{width:32px;height:32px;border-radius:50%;background:light-dark(#f1f1f4,#22242a);display:grid;place-items:center;font-weight:700;font-size:14px}
-.lnum.done{background:var(--ok);color:#fff}
+.lnum.done{background:var(--ok);color:light-dark(#fff,#0c0d10)}
 .pathbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:14px 4px 0}
 .pathbar span{display:block;height:100%;background:var(--ok);border-radius:99px}
-.lnum.ready{background:var(--acc);color:#fff}
+.lnum.ready{background:var(--acc-fill);color:#fff}
 .lrow.later{opacity:.75}
 .kb .w .fing{position:absolute;top:64%;font-size:13px;color:var(--acc)}
 .kb .w{position:relative}
+
+.kb .w span{font-size:12px}
+.lctrl[hidden]{display:none}

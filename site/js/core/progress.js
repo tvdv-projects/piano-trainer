@@ -1,8 +1,8 @@
 // Voortgang in het leerpad, berekend uit een profiel (puur).
-import { PATH, nextStep } from './path.js?v=26';
-import { PRACTICE } from './practice.js?v=26';
-import { titleOf } from './lessons.js?v=26';
-import { practicedDays } from './stats.js?v=26';
+import { PATH, nextStep } from './path.js?v=27';
+import { PRACTICE } from './practice.js?v=27';
+import { titleOf } from './lessons.js?v=27';
+import { practicedDays } from './stats.js?v=27';
 
 export const PATH_IDS = PATH.map(p => p.id);
 

@@ -1,6 +1,6 @@
 // Feature: versie tonen, zoeken naar updates (version.json) en bijwerken (cache legen en herladen).
-import { $ } from '../ui/dom.js?v=26';
-import { APP_VERSION } from '../app/version.js?v=26';
+import { $ } from '../ui/dom.js?v=27';
+import { APP_VERSION } from '../app/version.js?v=27';
 
 let ctx;
 async function latestVersion() {

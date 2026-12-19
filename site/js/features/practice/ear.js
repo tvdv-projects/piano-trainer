@@ -1,12 +1,18 @@
 // Gehoor: de app speelt een noot (na de C als referentie), jij zegt welke het is.
-import { $, nameButtons, onButton } from '../../ui/dom.js?v=26';
-import { drawStaff, NOTE_COLORS } from '../../ui/staff.js?v=26';
-import { rand } from '../../core/util.js?v=26';
-import { NAMES } from '../../core/note.js?v=26';
-import { S, settings, soundOn, activity, pickRange } from './shared.js?v=26';
+import { $, nameButtons, onButton } from '../../ui/dom.js?v=27';
+import { drawStaff, NOTE_COLORS } from '../../ui/staff.js?v=27';
+import { rand } from '../../core/util.js?v=27';
+import { NAMES } from '../../core/note.js?v=27';
+import { S, settings, soundOn, activity, pickRange } from './shared.js?v=27';
 
 /** Huidige noot (null = nog niet gestart). */
 export const E = { note: null };
+
+/** Lege balk met een vraagteken op de plek van de noot (geen leeg wit vlak). */
+export function emptyStaff(clef = 't') {
+  drawStaff($('earSvg'), [], clef);
+  $('earSvg').insertAdjacentHTML('beforeend', '<text class="ear-q" x="173" y="92" text-anchor="middle">?</text>');
+}
 let eClef = 't', eLock = true, eLo = 28;
 export function buildEarKeys() {
   const n = settings().kid ? 5 : 7;
@@ -26,7 +32,7 @@ function nextEar(autoplay = true) {
   E.note = v; eClef = c; eLo = lo; eLock = false;
   $('earFb').textContent = '';
   [...$('earKeys').children].forEach(b => b.classList.remove('right', 'wrong'));
-  drawStaff($('earSvg'), [], c);
+  emptyStaff(c);
   $('earPlay').textContent = 'Nog eens horen';
   if (autoplay) playEar();
 }

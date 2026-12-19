@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f1014">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c0d10" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Piano">
 <title>Pianotraining</title>
@@ -14,16 +15,16 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/tokens.css?v=26">
-<link rel="stylesheet" href="css/base.css?v=26">
-<link rel="stylesheet" href="css/components.css?v=26">
-<link rel="stylesheet" href="css/home.css?v=26">
-<link rel="stylesheet" href="css/practice.css?v=26">
-<link rel="stylesheet" href="css/lessons.css?v=26">
-<link rel="stylesheet" href="css/settings.css?v=26">
-<link rel="stylesheet" href="css/onboarding.css?v=26">
-<link rel="stylesheet" href="css/kid.css?v=26">
-<link rel="stylesheet" href="css/layout.css?v=26">
+<link rel="stylesheet" href="css/tokens.css?v=27">
+<link rel="stylesheet" href="css/base.css?v=27">
+<link rel="stylesheet" href="css/components.css?v=27">
+<link rel="stylesheet" href="css/home.css?v=27">
+<link rel="stylesheet" href="css/practice.css?v=27">
+<link rel="stylesheet" href="css/lessons.css?v=27">
+<link rel="stylesheet" href="css/settings.css?v=27">
+<link rel="stylesheet" href="css/onboarding.css?v=27">
+<link rel="stylesheet" href="css/kid.css?v=27">
+<link rel="stylesheet" href="css/layout.css?v=27">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -58,25 +59,12 @@
         <div class="stat hl"><b id="dStreak">0</b><span>dagen op rij</span></div>
         <div class="stat"><b id="dToday">0</b><span>min vandaag</span></div>
         <div class="stat"><b id="dWeek">0</b><span>min deze week</span></div>
-        <div class="stat"><b id="dAcc">–</b><span>goed benoemd · 7 d</span></div>
-        <div class="stat"><b id="dSpeed">–</b><span>per noot · 7 d</span></div>
-        <div class="stat"><b id="dEar">–</b><span>gehoor goed · 7 d</span></div>
-      </div>
-      <a class="chart pathcard" href="#uitleg">
-        <h3>Leerpad</h3>
-        <div class="pbar"><div class="seen" id="dPathSeen"></div><div class="done" id="dPathDone"></div></div>
-        <div class="barlbl"><span id="dPathTxt"></span><span id="dPathNext"></span></div>
-      </a>
-      <div class="chart">
-        <h3>Minuten per dag</h3>
-        <div class="bars" id="bars"></div>
-        <div class="barlbl"><span>2 weken geleden</span><span>vandaag</span></div>
       </div>
     </div>
   </header>
   <main class="wrap menu">
     <div id="today"></div>
-    <a class="tile main" href="#training">
+    <a class="tile" href="#training">
       <div class="ic"><svg><use href="#i-timer"/></svg></div>
       <div><b>Dagtraining</b><span>15 minuten: Note Rush, spelen en benoemen</span></div>
       <svg class="chev"><use href="#i-chev"/></svg>
@@ -111,6 +99,22 @@
       <div><b>Instellingen</b><span>Fase, klank, microfoon, back-up en updates</span></div>
       <svg class="chev"><use href="#i-chev"/></svg>
     </a>
+    <h2 class="gtitle">Voortgang <span>· afgelopen 7 dagen</span></h2>
+    <div class="dash card">
+      <div class="stat"><b id="dAcc">–</b><span>goed benoemd</span></div>
+      <div class="stat"><b id="dSpeed">–</b><span>per noot gespeeld</span></div>
+      <div class="stat"><b id="dEar">–</b><span>gehoor goed</span></div>
+    </div>
+    <a class="chart pathcard" href="#uitleg">
+      <h3>Leerpad</h3>
+      <div class="pbar"><div class="seen" id="dPathSeen"></div><div class="done" id="dPathDone"></div></div>
+      <div class="barlbl"><span id="dPathTxt"></span><span id="dPathNext"></span></div>
+    </a>
+    <div class="chart">
+      <h3>Minuten per dag <span class="goal-lbl">· doel 15 min</span></h3>
+      <div class="bars" id="bars" role="img" aria-label="Minuten per dag, afgelopen 14 dagen"></div>
+      <div class="barlbl"><span>2 weken geleden</span><span>vandaag</span></div>
+    </div>
     <p class="foot">Je voortgang staat alleen op dit apparaat. · <span id="ver">Versie</span></p>
   </main>
 </section>
@@ -119,7 +123,7 @@
 <section class="view" id="vPractice" hidden>
   <nav class="bar wrap">
     <a class="back" href="#"><svg><use href="#i-back"/></svg>Menu</a>
-    <b id="pTitle">Dagtraining</b>
+    <h1 class="btitle" id="pTitle">Dagtraining</h1>
     <a class="back" href="#instellingen" aria-label="Instellingen"><svg><use href="#i-gear"/></svg></a>
   </nav>
   <main class="wrap practice">
@@ -133,16 +137,16 @@
     <div class="concept" id="concept" hidden><span id="conceptText"></span><a class="btn primary" id="conceptGo" href="#">Bekijk</a><button class="x" id="conceptX" aria-label="Sluiten">×</button></div>
     <div id="timerBox">
       <div class="steps">
-        <button class="step on" id="st-rush"><b>1 · Note Rush</b><small>5:00</small></button>
-        <button class="step" id="st-play"><b>2 · Spelen</b><small>5:00</small></button>
-        <button class="step" id="st-name"><b>3 · Benoemen</b><small>5:00</small></button>
+        <button class="step on" id="st-rush"><b>Note Rush</b><small>5:00</small></button>
+        <button class="step" id="st-play"><b>Spelen</b><small>5:00</small></button>
+        <button class="step" id="st-name"><b>Benoemen</b><small>5:00</small></button>
       </div>
       <div class="timer">
         <div class="clock" id="clock">5:00</div>
         <div class="prog"><div id="prog"></div></div>
         <button class="go" id="go">Start</button>
       </div>
-      <p class="msg" id="msg"></p>
+      <p class="msg" id="msg" aria-live="polite"></p>
     </div>
 
     <section class="panel" id="pPlay">
@@ -161,7 +165,7 @@
         <button class="btn" id="songPrev" aria-label="Vorige regel"><svg><use href="#i-back"/></svg>Vorige</button>
         <button class="btn" id="songNext" aria-label="Volgende regel">Volgende<svg><use href="#i-chev"/></svg></button>
       </div>
-      <div class="hear"><span id="heard">Ik hoor: –</span><span id="stars" class="stars"></span><button class="btn play" id="playBtn" hidden>Afspelen</button></div>
+      <div class="hear"><span id="heard">Ik hoor: –</span><span id="stars" class="stars" aria-live="polite"></span><button class="btn play" id="playBtn" hidden>Afspelen</button></div>
       <div class="paper"><svg class="staff" id="playSvg" viewBox="0 24 300 128" role="img" aria-label="Notenbalk met noten om te spelen"></svg></div>
       <div class="scope below" id="scope" hidden>
         <canvas id="spec" aria-label="Spectrum van het microfoongeluid"></canvas>
@@ -169,9 +173,9 @@
         <div class="scopelbl"><span>Volume</span><span id="hz">–</span></div>
       </div>
       <div class="row" id="manual">
-        <button class="btn" id="reveal">Controleer</button>
+        <button class="btn" id="reveal" aria-pressed="false">Toon namen</button>
         <button class="btn primary" id="good">Goed gespeeld</button>
-        <button class="btn" id="again">Nog eens</button>
+        <button class="btn" id="again" hidden>Nog eens</button>
       </div>
       <p class="hint" id="playInfo"></p>
     </section>
@@ -202,7 +206,7 @@
       <p class="hint" id="earInfo"></p>
     </section>
 
-    <p class="foot">Ankernoten: middelste C op het hulplijntje, G op de tweede lijn van de vioolsleutel, F op de vierde lijn van de bassleutel.</p>
+    <p class="foot" id="anchorTip">Ankernoten: middelste C op het hulplijntje, G op de tweede lijn van de vioolsleutel, F op de vierde lijn van de bassleutel.</p>
   </main>
 </section>
 
@@ -210,7 +214,7 @@
 <section class="view" id="vUitleg" hidden>
   <nav class="bar wrap">
     <a class="back" href="#"><svg><use href="#i-back"/></svg>Menu</a>
-    <b>Uitleg</b>
+    <h1 class="btitle">Uitleg</h1>
     <span></span>
   </nav>
   <main class="wrap settings" id="lessonList"></main>
@@ -220,7 +224,7 @@
 <section class="view" id="vLesson" hidden>
   <nav class="bar wrap">
     <a class="back" href="#uitleg"><svg><use href="#i-back"/></svg>Uitleg</a>
-    <b id="lsTitle">Les</b>
+    <h1 class="btitle" id="lsTitle">Les</h1>
     <span></span>
   </nav>
   <main class="wrap lesson">
@@ -231,17 +235,17 @@
     </div>
     <p class="caption" id="lsText" aria-live="polite"></p>
     <div class="kb" id="lsKeys"></div>
-    <div class="lctrl">
+    <div class="lctrl" id="lsCtrl">
       <button class="btn" id="lsPrev">Vorige</button>
       <button class="btn primary" id="lsPlay">Afspelen</button>
       <button class="btn" id="lsNext">Volgende</button>
     </div>
     <div class="lend" id="lsEnd" hidden>
       <b>Les klaar!</b>
-      <div class="row">
+      <div class="stack">
         <a class="btn primary" id="lsPractice" href="#">Oefen dit nu</a>
-        <button class="btn" id="lsReplay">Nog eens</button>
         <a class="btn" id="lsNextLesson" href="#">Volgende les</a>
+        <button class="btn" id="lsReplay">Les nog eens</button>
       </div>
     </div>
   </main>
@@ -251,11 +255,11 @@
 <section class="view" id="vSettings" hidden>
   <nav class="bar wrap">
     <a class="back" href="#" id="setBack"><svg><use href="#i-back"/></svg>Terug</a>
-    <b>Instellingen</b>
+    <h1 class="btitle">Instellingen</h1>
     <span></span>
   </nav>
   <main class="wrap settings">
-    <p class="gtitle">Oefenen</p>
+    <h2 class="gtitle">Oefenen</h2>
     <div class="group">
       <div class="item">
         <label class="lbl" for="phase">Fase</label>
@@ -292,7 +296,7 @@
         <input type="checkbox" class="switch" id="sound">
       </div>
     </div>
-    <p class="gtitle">Weergave</p>
+    <h2 class="gtitle">Weergave</h2>
     <div class="group">
       <div class="item">
         <label class="lbl" for="theme">Thema</label>
@@ -303,7 +307,7 @@
         </select>
       </div>
     </div>
-    <p class="gtitle">Klank</p>
+    <h2 class="gtitle">Klank</h2>
     <div class="group">
       <div class="item">
         <label class="lbl" for="voice">Instrument<small>Voor afspelen, Gehoor en goede antwoorden</small></label>
@@ -314,14 +318,14 @@
         <button class="btn" id="voiceTry">Speel</button>
       </div>
     </div>
-    <p class="gtitle">Microfoon</p>
+    <h2 class="gtitle">Microfoon</h2>
     <div class="group">
       <div class="item col">
         <label class="lbl" for="sens">Gevoeligheid<small>Hoger als zachte noten niet herkend worden, lager als geluid in de kamer meetelt.</small></label>
         <input type="range" id="sens" min="0" max="1" step="0.05">
       </div>
     </div>
-    <p class="gtitle">Voortgang</p>
+    <h2 class="gtitle">Voortgang</h2>
     <div class="group">
       <div class="item col">
         <span class="lbl">Back-up maken<small>Bewaar je voortgang als tekst of bestand, bijvoorbeeld om hem over te zetten naar een ander apparaat of naar de app op je beginscherm.</small></span>
@@ -340,21 +344,21 @@
       </div>
       <p class="setmsg" id="setMsg" aria-live="polite"></p>
     </div>
-    <p class="gtitle">Hulp</p>
+    <h2 class="gtitle">Hulp</h2>
     <div class="group">
       <div class="item">
         <span class="lbl">Welkomstgids<small>Bekijk de introductie nog een keer</small></span>
         <button class="btn" id="wAgain">Toon</button>
       </div>
     </div>
-    <p class="gtitle">Versie</p>
+    <h2 class="gtitle">Versie</h2>
     <div class="group">
       <div class="item">
         <span class="lbl" id="verLbl">Versie<small id="updState">Controleert of er een nieuwere versie is</small></span>
         <button class="btn" id="updCheck">Zoek naar update</button>
       </div>
     </div>
-    <p class="gtitle" id="installTitle">Op je beginscherm</p>
+    <h2 class="gtitle" id="installTitle">Op je beginscherm</h2>
     <div class="group" id="installBox">
       <div class="item col">
         <span class="lbl">Als app gebruiken<small id="instState">Met een eigen icoon, zonder browserbalken en ook offline.</small></span>
@@ -440,6 +444,6 @@
   </div>
 </div>
 
-<script type="module" src="js/main.js?v=26"></script>
+<script type="module" src="js/main.js?v=27"></script>
 </body>
 </html>

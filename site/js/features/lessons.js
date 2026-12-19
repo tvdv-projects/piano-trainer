@@ -1,11 +1,11 @@
 // Feature: lessen. Lijst met het leerpad (#uitleg) en de uitleg-speler (#les-N) die een les afspeelt als filmpje
 // (scènes met tekst, notenbalk, klavier en geluid). De lesinhoud staat in core/lessons.js.
-import { $ } from '../ui/dom.js?v=26';
-import { drawStaff } from '../ui/staff.js?v=26';
-import { NAMES } from '../core/note.js?v=26';
-import { LESSONS, PARTS, titleOf } from '../core/lessons.js?v=26';
-import { PATH, status } from '../core/path.js?v=26';
-import { pathContext, markLesson } from '../core/progress.js?v=26';
+import { $ } from '../ui/dom.js?v=27';
+import { drawStaff } from '../ui/staff.js?v=27';
+import { NAMES } from '../core/note.js?v=27';
+import { LESSONS, PARTS, titleOf } from '../core/lessons.js?v=27';
+import { PATH, status } from '../core/path.js?v=27';
+import { pathContext, markLesson } from '../core/progress.js?v=27';
 
 let session, sound;
 const STEP = 560;      // ms tussen noten in een reeks
@@ -90,6 +90,7 @@ function finish() {
   const order = PATH.map(p => p.id), pos = order.indexOf(lesson.id);
   const next = LESSONS.find(l => l.id === order[pos + 1]);
   $('lsEnd').hidden = false;
+  $('lsCtrl').hidden = true; // één set acties tegelijk
   $('lsPractice').href = '#oefen-' + lesson.id;
   $('lsNextLesson').hidden = !next;
   if (next) { $('lsNextLesson').href = '#les-' + next.id; $('lsNextLesson').textContent = 'Volgende: ' + next.title; }
@@ -99,7 +100,7 @@ function finish() {
 function openLesson(id) {
   lesson = LESSONS.find(l => l.id === id) || LESSONS[0];
   $('lsTitle').textContent = lesson.title;
-  $('lsEnd').hidden = true;
+  $('lsEnd').hidden = true; $('lsCtrl').hidden = false;
   setPlaying(true);
   showScene(0, true);
 }
@@ -115,11 +116,11 @@ function renderLessonList(el) {
     return `<a class="lrow ${st.state}" href="#les-${l.id}">${badge}<span><b>${l.title}</b><small>${sub}</small></span><svg class="chev"><use href="#i-chev"/></svg></a>`;
   };
   const doneN = PATH.filter(p => ctx.done.has(p.id)).length;
-  el.innerHTML = `<p class="pathbar"><span style="width:${doneN / PATH.length * 100}%"></span></p><p class="gtitle">Leerpad · ${doneN} van ${PATH.length} lessen</p>`
+  el.innerHTML = `<p class="pathbar"><span style="width:${doneN / PATH.length * 100}%"></span></p><h2 class="gtitle">Leerpad · ${doneN} van ${PATH.length} lessen</h2>`
     + PARTS.map(p => {
       const items = p.ready ? PATH.map(s => row(s.id)).join('')
         : p.items.map(x => `<div class="lrow soon"><span class="lnum">·</span><span><b>${x}</b><small>Binnenkort</small></span></div>`).join('');
-      return `<p class="gtitle">${p.title}</p><div class="group">${items}</div>`;
+      return `<h2 class="gtitle">${p.title}</h2><div class="group">${items}</div>`;
     }).join('');
 }
 
@@ -138,7 +139,7 @@ export default {
     if (idx === lesson.scenes.length - 1) { setPlaying(false); clearTimers(); finish(); return; }
     setPlaying(false); showScene(idx + 1, false);
   };
-  $('lsReplay').onclick = () => { $('lsEnd').hidden = true; setPlaying(true); showScene(0, true); };
+  $('lsReplay').onclick = () => { $('lsEnd').hidden = true; $('lsCtrl').hidden = false; setPlaying(true); showScene(0, true); };
   },
   enter(h) {
     stopLesson();

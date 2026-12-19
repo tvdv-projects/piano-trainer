@@ -1,11 +1,11 @@
 // Feature: beginscherm met dashboard (reeks, minuten, nauwkeurigheid, leerpad, 14-dagengrafiek) en de
 // kaart "Volgende stap" die de juiste les of oefening voorstelt.
-import { $ } from '../ui/dom.js?v=26';
-import { secs, lastDays } from '../core/util.js?v=26';
-import { minutes, streak, weekSummary } from '../core/stats.js?v=26';
-import { PRACTICE } from '../core/practice.js?v=26';
-import { titleOf } from '../core/lessons.js?v=26';
-import { nextLesson, lessonToPractice, pathProgress } from '../core/progress.js?v=26';
+import { $ } from '../ui/dom.js?v=27';
+import { secs, lastDays } from '../core/util.js?v=27';
+import { minutes, streak, weekSummary } from '../core/stats.js?v=27';
+import { PRACTICE } from '../core/practice.js?v=27';
+import { titleOf } from '../core/lessons.js?v=27';
+import { nextLesson, lessonToPractice, pathProgress } from '../core/progress.js?v=27';
 
 let session;
 
@@ -40,7 +40,8 @@ function renderDash() {
   renderToday();
   renderPath();
   const k14 = lastDays(14);
-  const max = Math.max(10, ...k14.map(k => minutes(days[k])));
+  const GOAL = 15, max = Math.max(20, ...k14.map(k => minutes(days[k])));
+  $('bars').style.setProperty('--goal', (GOAL / max * 100) + '%');
   $('bars').innerHTML = k14.map(k => {
     const m = minutes(days[k]);
     return `<i class="${m >= 10 ? 'on' : ''} ${k === today ? 'today' : ''}" style="height:${Math.max(6, m / max * 100)}%" title="${k}: ${m} min"></i>`;
