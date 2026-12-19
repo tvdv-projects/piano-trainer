@@ -1,0 +1,49 @@
+# Plan: piano-trainer
+
+Een eenvoudige oefenapp voor noten lezen op de piano: elke dag 5 minuten spelen en 5 minuten noten benoemen.
+
+## Beslissingen
+
+- Statische web-app, gehost op GitHub Pages (`tvdv-projects.github.io/piano-trainer`).
+- Geen inlog en geen database. Elk apparaat bewaart zijn eigen voortgang in `localStorage`.
+- Alle opslagsleutels beginnen met `piano:`, omdat alle Pages-sites van tvdv-projects dezelfde opslag delen (bijvoorbeeld met Still-water).
+- De data heeft een versienummer, zodat synchronisatie of een inlog later toegevoegd kan worden.
+- Export en import als JSON-tekst voor back-up en overzetten naar een ander apparaat.
+- Iedereen met de link kan de app gebruiken; er wordt niets van gebruikers buiten hun eigen apparaat bewaard.
+
+## Functies
+
+- Timer: blok 1 spelen (5 min), blok 2 benoemen (5 min).
+- Spelen: een regel noten op de notenbalk; luisteren via de microfoon (fase 2) of zelf controleren.
+- Benoemen: één noot, antwoorden met de knoppen C tot en met B.
+- Fases:
+  1. Week 1–2: vioolsleutel, middelste C tot G
+  2. Week 3–4: vioolsleutel, middelste C tot C erboven
+  3. Week 5–6: bassleutel, lage G tot middelste C
+  4. Week 7–8: beide sleutels door elkaar
+- Kinderstand: grote knoppen, alleen C tot G, vrolijke feedback.
+- Dagen op rij en een overzicht van de laatste 14 dagen.
+
+## Data (`piano:v1`)
+
+```json
+{
+  "version": 1,
+  "settings": { "phase": "1", "kid": false, "sensitivity": 0.5 },
+  "days": { "2026-12-19": { "play": 300, "name": 300, "correct": 42, "total": 50, "avgMs": 1800 } }
+}
+```
+
+## Executieplan
+
+- [x] Fase 0 — Repo aanmaken, Claude toegang geven, Pages op GitHub Actions (Thomas)
+- [ ] Fase 1 — Basis: timer, benoemen, spelen met zelfcontrole, fases, kinderstand, dagen op rij
+  - Test (Thomas): een volledige sessie op de iPhone
+- [ ] Fase 2 — Luisteren via de microfoon: toonhoogteherkenning, toestemming, gevoeligheid
+  - Test (Thomas): spelen op het kinderkeyboard, gevoeligheid samen bijstellen
+- [ ] Fase 3 — Export/import en afronden
+  - Test (Thomas): voortgang overzetten naar een ander apparaat
+
+## Later (optioneel)
+
+- Synchroniseren tussen apparaten via een privé-gist of een inlog.
