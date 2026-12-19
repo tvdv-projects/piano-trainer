@@ -1,0 +1,36 @@
+/* Lessen: uitleg-speler (scènes, klavier, bediening) en de lessenlijst. */
+main.lesson{padding-top:12px;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+.dots{display:flex;gap:6px;justify-content:center;margin:2px 0 12px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.dots i.done{background:light-dark(#b9bbc1,#4a4d55)}
+.dots i.on{background:var(--acc);width:22px;border-radius:99px}
+.caption{font-size:19px;line-height:1.45;font-weight:500;min-height:calc(4 * 1.45em);margin:16px 2px 14px;letter-spacing:-.005em}
+.kb{position:relative;height:110px;margin-bottom:16px;user-select:none;-webkit-user-select:none}
+.kb[hidden]{display:none}
+.kb .ws{display:flex;height:100%;gap:1px}
+.kb .w{flex:1;min-width:0;background:light-dark(#fff,#f1f1f4);border:1px solid light-dark(#d6d7dc,#3a3c42);border-radius:0 0 6px 6px;display:flex;align-items:flex-end;justify-content:center;font-style:normal;font-size:10px;font-weight:700;color:#5d6068;transition:background-color .15s}
+.kb .w span{padding-bottom:6px}
+.kb .w.hl{background:light-dark(#ffe1dc,#ffd6cf)}
+.kb .w.cur{background:var(--acc);color:#fff;border-color:var(--acc)}
+.kb .b{position:absolute;top:0;height:60%;background:#17181c;border-radius:0 0 4px 4px;transition:background-color .15s}
+.kb .b.hl{background:var(--acc)}
+.lctrl{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px}
+.lctrl .btn{padding:0 8px}
+.lend{margin-top:16px;background:var(--surface);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+.lend[hidden]{display:none}
+.lend b{font-size:18px}
+.lend .btn{text-decoration:none;display:inline-flex;align-items:center}
+.lrow{display:grid;grid-template-columns:36px 1fr 16px;gap:12px;align-items:center;padding:12px 16px;text-decoration:none;min-height:60px}
+.lrow+.lrow{border-top:1px solid var(--line)}
+.lrow b{display:block;font-weight:600}
+.lrow small{display:block;color:var(--mute);font-size:13px}
+.lrow .chev{width:16px;height:16px;color:var(--mute)}
+.lrow.soon{opacity:.55;grid-template-columns:36px 1fr}
+.lnum{width:32px;height:32px;border-radius:50%;background:light-dark(#f1f1f4,#22242a);display:grid;place-items:center;font-weight:700;font-size:14px}
+.lnum.done{background:var(--ok);color:#fff}
+.pathbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:14px 4px 0}
+.pathbar span{display:block;height:100%;background:var(--ok);border-radius:99px}
+.lnum.ready{background:var(--acc);color:#fff}
+.lrow.later{opacity:.75}
+.kb .w .fing{position:absolute;top:64%;font-size:13px;color:var(--acc)}
+.kb .w{position:relative}

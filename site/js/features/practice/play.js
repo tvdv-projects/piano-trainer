@@ -1,12 +1,12 @@
 // Spelen en Note Rush: noten op de balk, de microfoon hoort wat je speelt. Ook liedjes en afspelen.
-import { $ } from '../../ui/dom.js?v=25';
-import { drawStaff } from '../../ui/staff.js?v=25';
-import { rand, secs } from '../../core/util.js?v=25';
-import { randomLine, letterOf, NAMES12, midiName } from '../../core/note.js?v=25';
-import { SONGS } from '../../core/songs.js?v=25';
-import { runningAvg } from '../../core/stats.js?v=25';
-import { MicInput } from '../../adapters/input-mic.js?v=25';
-import { S, settings, activity, pickRange, oefenHit } from './shared.js?v=25';
+import { $ } from '../../ui/dom.js?v=26';
+import { drawStaff } from '../../ui/staff.js?v=26';
+import { rand, secs } from '../../core/util.js?v=26';
+import { randomLine, letterOf, NAMES12, midiName } from '../../core/note.js?v=26';
+import { SONGS } from '../../core/songs.js?v=26';
+import { runningAvg } from '../../core/stats.js?v=26';
+import { MicInput } from '../../adapters/input-mic.js?v=26';
+import { S, settings, activity, pickRange, oefenHit } from './shared.js?v=26';
 
 /** Toestand van Spelen. playMode: 'single' (Note Rush), 'line' (regels) of 'song' (liedje). songMode = laatste keuze binnen Spelen. */
 export const P = { playMode: 'single', songMode: 'line', line: [], odePos: 0, listener: null };

@@ -1,0 +1,52 @@
+/* Beginscherm: kop, dashboard, grafiek, tegels, updatebalk, kaart "Volgende stap", leerpad. */
+/* ---------- Start ---------- */
+header{background:var(--field);color:var(--onf);padding:calc(18px + env(safe-area-inset-top)) 0 22px;border-radius:0 0 28px 28px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+header h1{font-size:clamp(30px,8vw,40px);line-height:1.05;margin:0;font-weight:700;letter-spacing:-.02em}
+.sub{margin:6px 0 0;color:var(--onf-mute);font-size:15px}
+.icon{color:var(--onf);background:#1d1f25;padding:0 14px;font-size:14px;font-weight:500;min-height:44px;display:inline-flex;align-items:center;gap:6px;border-radius:12px;text-decoration:none}
+.icon svg{width:18px;height:18px}
+.dash{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:20px}
+.stat{background:#181a1f;border-radius:14px;padding:12px 12px 10px}
+.stat b{display:block;font-size:24px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.stat span{font-size:12px;color:var(--onf-mute);line-height:1.3;display:block;margin-top:2px}
+.stat.hl b{color:var(--acc)}
+.chart{background:#181a1f;border-radius:14px;padding:12px;margin-top:8px}
+.chart h3{margin:0 0 8px;font-size:13px;font-weight:500;color:var(--onf-mute)}
+.bars{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:64px}
+.bars i{display:block;background:#2b2e35;border-radius:4px;min-height:4px}
+.bars i.on{background:var(--acc)}
+.bars i.today{box-shadow:0 0 0 1.5px var(--onf)}
+.barlbl{display:flex;justify-content:space-between;font-size:11px;color:#7d8088;margin-top:6px}
+.menu{display:grid;gap:10px;padding-top:18px;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.tile{display:grid;grid-template-columns:44px 1fr 16px;align-items:center;gap:14px;text-decoration:none;border-radius:var(--r);padding:16px;background:var(--surface);box-shadow:var(--shadow);transition:transform .12s ease}
+.tile:active{transform:scale(.98)}
+.tile .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:light-dark(#f1f1f4,#22242a);color:var(--ink)}
+.tile .ic svg{width:22px;height:22px}
+.tile b{display:block;font-size:18px;line-height:1.2}
+.tile span{color:var(--mute);font-size:14px;line-height:1.35;display:block}
+.tile .chev{color:var(--mute);width:16px;height:16px}
+.tile.main{background:var(--acc);color:var(--acc-ink)}
+.tile.main .ic{background:rgba(255,255,255,.18);color:#fff}
+.tile.main span,.tile.main .chev{color:rgba(255,255,255,.85)}
+.foot{font-size:13px;color:var(--mute);margin:8px 0 0;text-align:center}
+
+.update{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--acc);color:#fff;padding:calc(10px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-left)) 10px;font-weight:600;font-size:15px}
+.update[hidden]{display:none}
+.update button{background:#fff;color:var(--acc);border:0;padding:0 16px;font-weight:700;min-height:38px}
+.today{display:block;text-decoration:none;border-radius:var(--r);padding:16px;background:var(--surface);box-shadow:var(--shadow);border-left:0;position:relative;overflow:hidden}
+.today::before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:var(--acc)}
+.today .tl{display:block;font-size:12px;font-weight:600;color:var(--acc);margin-bottom:2px}
+.today b{display:block;font-size:18px;line-height:1.25}
+.today span:last-child{display:block;color:var(--mute);font-size:14px}
+.today.done::before{background:var(--ok)}
+.today.done .tl{color:var(--ok)}
+.pathcard{display:block;text-decoration:none;color:inherit}
+.pbar{position:relative;height:10px;border-radius:99px;background:#2b2e35;overflow:hidden;margin-top:4px}
+.pbar div{position:absolute;inset:0 auto 0 0;border-radius:99px;transition:width .3s}
+.pbar .seen{background:#8a3a30}
+.pbar .done{background:var(--acc)}
+.pathcard .barlbl{gap:8px}
+.pathcard .barlbl span:last-child{text-align:end;color:var(--onf)}
+.today .tbtns{display:flex;gap:8px;margin-top:10px}
+.today .tbtns .btn{text-decoration:none;display:inline-flex;align-items:center;min-height:40px}

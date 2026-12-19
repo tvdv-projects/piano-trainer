@@ -1,5 +1,8 @@
 # Changelog
 
+## Versie 26 — 2026-12-20
+- Nieuwe opbouw onder de motorkap (lagen, features, tests, documentatie). Opslag naar schema 2 met profielen; je voortgang gaat automatisch mee.
+
 ## Versie 25 — 2026-12-19
 - Terug naar de les vanuit de oefening; leerpad-voortgang in het dashboard.
 

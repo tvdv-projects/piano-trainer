@@ -1,0 +1,7 @@
+/* Laatste laag: ruimte voor de statusbalk (app op het beginscherm). Moet als laatste geladen worden. */
+.update:not([hidden])+header{padding-top:18px}
+
+header{padding-top:calc(18px + var(--top))}
+.bar{padding-top:calc(6px + var(--top))}
+.update{padding-top:calc(10px + var(--top))}
+.update:not([hidden])+header{padding-top:18px}

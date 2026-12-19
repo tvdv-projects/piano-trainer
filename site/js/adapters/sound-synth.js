@@ -1,11 +1,11 @@
 // Synthesizer-adapter voor de SoundOut-poort: klanken met Web Audio, zonder geluidsbestanden.
-import { freqOf } from '../core/note.js?v=25';
+import { freqOf } from '../core/note.js?v=26';
 
 // Korte geluiden met de Web Audio API. Moet de eerste keer vanuit een tik starten (iOS).
 // Let op: op een iPhone met de stilteschakelaar aan kan het geluid wegvallen.
 let ctx = null;
 // iOS 17+: geef aan dat dit muziek is, zodat het geluid ook klinkt als de stilteschakelaar aan staat.
-// Als de microfoon luistert, is 'play-and-record' nodig (zet pitch.js).
+// Als de microfoon luistert, is 'play-and-record' nodig (zet input-mic.js).
 export function setAudioSession(type) {
   try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) { /* niet ondersteund */ }
 }

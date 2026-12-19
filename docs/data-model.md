@@ -1,6 +1,6 @@
 # Datamodel
 
-## Huidig (schema 1, sleutel `piano:v1`)
+## Schema 1 (sleutel `piano:v1`, tot en met versie 25)
 
 ```json
 {
@@ -16,7 +16,7 @@
 }
 ```
 
-## Doel (schema 2, sleutel `piano:v2`)
+## Schema 2 (sleutel `piano:v2`, vanaf versie 26)
 
 ```json
 {
@@ -29,21 +29,25 @@
       "settings": { "...": "zoals schema 1" },
       "days": { "...": "zoals schema 1" },
       "lessons": [0, 1],
-      "practiced": [0],
-      "noteStats": { "t:30": { "seen": 40, "correct": 36, "avgMs": 1600 } }
+      "practiced": [0]
     }
   }
 }
 ```
 
-## Migratie 1 → 2
+Later (fase 4, slim herhalen) komt er per profiel `noteStats` bij, bijv. `{ "t:30": { "seen": 40, "correct": 36, "avgMs": 1600 } }`.
 
-1. Lees `piano:v1`.
-2. Maak profiel `p1` met naam ‘Ik’ (later aan te passen) en neem `settings`, `days`, `lessons`, `practiced` over.
-3. Schrijf `piano:v2`; laat `piano:v1` staan als vangnet tot een volgende release.
+## Migratie 1 → 2 (`site/js/state/migrations.js`)
+
+1. Lees `piano:v1` en de nog oudere `piano:lessen` (afgeronde lessen vóór versie 24).
+2. Maak profiel `p1` met naam ‘Ik’ en neem `settings`, `days`, `lessons` (samengevoegd) en `practiced` over. Ontbrekende instellingen krijgen hun standaard.
+3. Schrijf meteen `piano:v2`. `piano:v1` blijft ongewijzigd staan als vangnet.
+4. Staat er al een geldige `piano:v2`, dan wint die. Kapotte opslag geeft een leeg profiel in plaats van een fout.
+
+Getest in `tests/state.test.mjs` en in de rooktest (scenario "migratie").
 
 ## Regels
 
 - Alle sleutels beginnen met `piano:` (alle Pages-sites van tvdv-projects delen dezelfde opslag).
 - Tijden in milliseconden, duur in seconden, datums als lokale `YYYY-MM-DD`.
-- Back-ups: `{ "app": "piano-trainer", "schema": n, ... }`; import migreert eerst en voegt daarna samen (hoogste waarde per dag en veld wint; lijsten worden samengevoegd).
+- Back-ups (`core/backup.js`): `{ "app": "piano-trainer", "schema": 2, "profile": { name, settings, days, lessons, practiced } }`. Import accepteert ook schema 1 (velden bovenaan) en voegt samen: hoogste waarde per dag en veld wint, gemiddelden gaan mee met hun aantal, lijsten worden samengevoegd. Instellingen uit een back-up worden niet overgenomen.

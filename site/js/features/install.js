@@ -1,7 +1,7 @@
 // Feature: op het beginscherm zetten. Chrome/Android geeft een echte installatievraag; iPhone/iPad gaat via het
 // deelmenu (Apple staat geen knop toe). Het uitlegblok [data-install] komt in de welkomstgids en in een venster voor.
-import { $, isStandalone } from '../ui/dom.js?v=25';
-import { exportText } from '../core/backup.js?v=25';
+import { $, isStandalone } from '../ui/dom.js?v=26';
+import { exportText } from '../core/backup.js?v=26';
 
 let ctx;
 let installPrompt = null;

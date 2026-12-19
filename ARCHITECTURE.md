@@ -1,168 +1,142 @@
 # Architectuur — piano-trainer
 
-> Status: **plan** voor de ombouw op branch `refactor/architecture`. Dit document beschrijft de doelarchitectuur; na de ombouw beschrijft het de werkelijke situatie.
+> Status: **gerealiseerd** in versie 26 (branch `refactor/architecture`). Dit document beschrijft hoe de app nu in elkaar zit. Afwijkingen van het oorspronkelijke plan staan onderaan.
 
 ## Doelen
 
-1. **Aanpasbaar** — nieuwe oefeningen, lessen, liedjes, klanken en invoerbronnen toevoegen zonder bestaande code te wijzigen.
-2. **Lichtvoetig** — geen framework, geen build-stap, geen runtime-afhankelijkheden (zie [ADR 0001](docs/adr/0001-geen-framework-geen-build.md)).
-3. **Toekomstbestendig** — voorbereid op profielen, MIDI (in en uit), ritme/notenwaardes, zwarte toetsen en synchronisatie.
-4. **Betrouwbaar** — pure logica volledig getest; rooktest voor alle schermen; typecontrole in CI.
-5. **Begrijpelijk** — vaste laagindeling, kleine modules, documentatie per onderdeel.
+1. **Aanpasbaar**: nieuwe oefeningen, lessen, liedjes, klanken en invoerbronnen toevoegen zonder veel bestaande code te raken.
+2. **Lichtvoetig**: geen framework, geen build-stap en geen runtime-afhankelijkheden (zie [ADR 0001](docs/adr/0001-geen-framework-geen-build.md)).
+3. **Toekomstbestendig**: voorbereid op profielen, MIDI, ritme en zwarte toetsen.
+4. **Betrouwbaar**: pure logica getest in Node; rooktest voor alle schermen.
+5. **Begrijpelijk**: vaste lagen, kleine modules, JSDoc bij publieke functies.
 
-## Huidige situatie (versie 25)
-
-- `js/app.js` (± 800 regels) bevat navigatie, alle oefeningen, opslag, dashboard en instellingen; 58 functies, ruim 100 directe DOM-verwijzingen en gedeelde muteerbare toestand.
-- Oefeningen roepen microfoon, geluid en `localStorage` rechtstreeks aan.
-- `index.html` bevat alle schermen.
-- Het versienummer staat op vijf plekken.
-- Alleen de nootherkenning heeft tests.
-
-## Laagindeling
+## Lagen
 
 ```
 site/
-  index.html            Kale schil: laadt main.js en de basisstijl
+  index.html              Alle schermen (section.view) als HTML; laadt css/* en js/main.js
+  css/                    tokens → base → components → per feature → kid → layout (volgorde telt)
   js/
-    main.js             Samenstellingspunt (composition root)
-    core/               Pure domeinlogica — geen DOM, geen browser-API's
-      note.js           Notenmodel: stamtoon, verhoging, octaaf, duur
-      ranges.js         Fases en bereiken
-      songs.js          Liedjes (noten + duur)
-      lessons/          Lesinhoud (per les een bestand)
-      path.js           Leerpad: regels en volgende stap
-      stats.js          Dagen op rij, gemiddelden, nauwkeurigheid
-      backup.js         Export, import en samenvoegen
-    ports/              Interfaces (JSDoc-typedefs)
-      note-input.js     NoteInput { start, stop, onNote }
-      sound-out.js      SoundOut { play(note, duur), feedback(soort) }
-      storage.js        Storage { load, save }
-    adapters/
-      input/            mic.js, midi.js (later), touch.js
-      sound/            synth.js (Web Audio), midi-out.js (later)
-      storage/          local.js (localStorage), later gist.js
+    main.js               Startpunt: kiest adapters, maakt de sessie, meldt features aan, start de router
+    core/                 Pure logica en gegevens: geen DOM, geen browser-API's, getest in Node
+      note.js             Notenmodel (diatonische index, C4 = 28), naam/MIDI/frequentie, willekeurige regel
+      ranges.js           Fases en notenbereiken
+      songs.js            Liedjes (noten + duur)
+      lessons.js          Lesinhoud (scènes) en delen
+      path.js             Leerpad: regels per les, status, volgende stap
+      practice.js         Oefening per les (configuratie)
+      progress.js         Voortgang in het leerpad, berekend uit een profiel
+      stats.js            Minuten, dagen op rij, weekoverzicht, lopend gemiddelde
+      backup.js           Export en samenvoegende import (schema 1 en 2)
+      pitch-detect.js     Toonhoogte (autocorrelatie) en aanslagdetectie
+      util.js, clefs.js   Hulpjes; sleutels als SVG-pad
+    ports/index.js        Contracten (JSDoc): NoteInput, SoundOut, Storage
+    adapters/             Implementaties van de poorten
+      storage-local.js    localStorage (sleutels beginnen met piano:)
+      sound-synth.js      Klanken met Web Audio
+      input-mic.js        Microfoon → noten (gebruikt core/pitch-detect)
     state/
-      store.js          Kleine store: state, acties, abonneren
-      repository.js     Profielen, schema, migraties
-      migrations.js     v1 → v2 → …
+      migrations.js       Schema's, standaardinstellingen, migratie 1 → 2
+      repository.js       Laden en bewaren via de Storage-poort; geeft het actieve profiel
+      session.js          Actief profiel + "vandaag" + kleine hulpjes; gaat als ctx.session naar features
+    app/
+      router.js           Hash-router met register
+      events.js           Kleine gebeurtenissenbus tussen features
+      feature.js          Het feature-contract (JSDoc)
+      version.js          APP_VERSION (bijgewerkt door het releasescript)
     ui/
-      router.js         Hash-router met register
-      staff.js          Notenbalk tekenen
-      keyboard.js       Schermklavier
-      components.js     Knoppen, voortgangsbalk, kaart, melding
-    features/           Eén map per functie, met eigen sjabloon en stijl
-      dashboard/ training/ rush/ play/ name/ ear/
-      lessons/ practice/ onboarding/ settings/ update/ install/
-  css/
-    tokens.css          Kleuren, maten, typografie (licht/donker)
-    base.css            Basis en layout
-    components.css      Gedeelde componenten
+      staff.js            Notenbalk tekenen
+      keyboard.js         Schermklavier
+      dom.js              $, knoppenrijen, standalone-detectie
+    features/
+      home.js             Dashboard en "Volgende stap"
+      practice/           Oefenscherm: index (routes), shared, play (Spelen/Note Rush/mic),
+                          name (Benoemen), ear (Gehoor), training (dagtraining)
+      lessons.js          Lessenlijst en uitleg-speler
+      settings.js         Instellingen en back-up
+      onboarding.js       Welkomstgids
+      update.js           Versie en updates
+      install.js          Op het beginscherm zetten
 ```
 
 ### Afhankelijkheidsregels
 
 ```
-features  →  ui, state, ports (via context), core
+features  →  ui, core, app (contract), adapters alleen via ctx
 ui        →  core
-state     →  core, ports (Storage)
-adapters  →  ports (implementeren ze)
+state     →  core (+ Storage-poort via de repository)
+adapters  →  core
 core      →  niets
 main.js   →  alles (bouwt en verbindt)
 ```
 
-- `core` is puur en volledig testbaar in Node.
-- Features importeren **nooit** een adapter; ze krijgen services via `ctx`.
-- Features praten niet rechtstreeks met elkaar; alleen via de store of de router.
+Eén bewuste uitzondering: `features/practice/play.js` maakt zelf een `MicInput`, omdat de microfoon vanuit een tik moet starten (iOS). Een tweede invoerbron (MIDI) komt via een `NoteInput` in `ctx` (zie [how-to](docs/how-to/invoerbron-toevoegen.md)).
 
 ## Kernconcepten
 
-### Context (dependency injection)
+### Context
 
-`main.js` bouwt één context en geeft die aan elke feature:
+`main.js` bouwt één `ctx` en geeft die aan `setup()` van elke feature:
 
-```js
-/** @typedef {{
- *   store: Store, repo: Repository, router: Router,
- *   input: NoteInputManager,   // kiest mic / MIDI / aantikken
- *   sound: SoundOut,           // synth of MIDI-uit
- *   clock: Clock
- * }} Ctx */
-```
+| Veld | Wat |
+|---|---|
+| `session` | `data` (actief profiel), `settings`, `today`, `day()`, `inc(k)`, `set(k, v)`, `persist()` |
+| `sound` | `SoundOut`: `play`, `right`, `wrong`, `unlock`, `setVoice`, `voices` |
+| `storage` | `Storage`-poort (o.a. `persist()` = vraag om blijvende opslag) |
+| `events` | `on`/`emit`: `settings`, `sensitivity`, `data`, `onboarding` |
+| `nav` | `prev`: de vorige #hash, voor terugknoppen |
 
 ### Feature-contract
 
 ```js
-/** @typedef {{
- *   id: string,
- *   route: string | RegExp,          // bijv. 'benoemen' of /^les-(\d+)$/
- *   title: (params) => string,
- *   mount: (el: HTMLElement, ctx: Ctx, params) => void,
- *   unmount?: () => void
- * }} Feature */
+export default {
+  id: 'lessons',
+  views: ['vUitleg', 'vLesson'],          // schermen in index.html
+  match: h => h === 'uitleg' || /^les-\d+$/.test(h),
+  setup(ctx) { /* eenmalig: knoppen koppelen */ },
+  enter(h) { /* scherm tonen; ook bij wisselen binnen deze feature */ },
+  leave(next) { /* opruimen bij naar een andere feature gaan */ }
+};
 ```
 
-Nieuw scherm = nieuwe map in `features/` + één regel in het register. De router hoeft niet te veranderen (Open/Closed).
+De router toont de `views` van de feature die past en verbergt alle andere. Geen `match` = geen eigen scherm (onboarding, update, install). Home is de fallback.
 
-### Oefeningen als configuratie
+### Oefeningen
 
-Note Rush, Spelen, Benoemen en Gehoor zijn **oefeningstypes**. Een concrete oefening is configuratie:
+Note Rush, Spelen, Benoemen en Gehoor zijn oefeningstypes in `features/practice/`. Vrij oefenen, de dagtraining en de oefening bij een les gebruiken dezelfde code; een oefening bij een les is configuratie in `core/practice.js`:
 
 ```js
-{ type: 'name', ranges: [['t', 28, 32]], goal: 20, input: 'piano' }
+1: { mode: 'name', ranges: [['t', 28, 35]], goal: 15, piano: true, hint: '…' }
 ```
 
-De dagtraining, de oefening bij een les en vrij oefenen gebruiken dezelfde types met andere configuratie. Dat vervangt de huidige ‘override’-constructie.
+### Data
 
-### Invoer en geluid (poorten en adapters)
+Opslag in `localStorage` onder `piano:v2` (schema 2, profielen). Bij de eerste start na de update wordt `piano:v1` gemigreerd en blijft als vangnet staan. Zie [data-model.md](docs/data-model.md) en [ADR 0004](docs/adr/0004-schemamigraties.md).
 
-- `NoteInput` levert genormaliseerde gebeurtenissen `{ midi, velocity, source, time }`.
-- Adapters: `MicInput` (huidige toonhoogteherkenning), `TouchInput` (knoppen en schermklavier), later `MidiInput` (Web MIDI).
-- `SoundOut`: `SynthOut` (huidige klanken), later `MidiOut` (geluid via de piano, ook in de koptelefoon).
-- Alle implementaties zijn onderling uitwisselbaar (Liskov).
+### Cache-busting en updates
 
-### Data en migraties
-
-Schema v2 (zie `docs/data-model.md`):
-
-```json
-{
-  "schema": 2,
-  "activeProfile": "p1",
-  "profiles": {
-    "p1": { "name": "Thomas", "color": "#ef4a35",
-            "settings": {}, "days": {}, "lessons": [], "practiced": [], "noteStats": {} }
-  }
-}
-```
-
-Migratie v1 → v2 zet de huidige voortgang om naar het eerste profiel. Migraties zijn genummerd, getest en idempotent.
+Elke import en elk stylesheet heeft `?v=N`. De service worker haalt de pagina altijd eerst van het netwerk; overige bestanden komen uit de cache maar hebben per versie een nieuwe URL. `node tools/release.mjs "omschrijving"` hoogt alles in één keer op.
 
 ## Kwaliteit
 
-- **Unittests**: `node --test` (ingebouwd, geen afhankelijkheden) voor `core`, `state` en de nootherkenning.
-- **Rooktest**: één script dat alle schermen in een browser doorloopt (lokaal en in CI).
-- **Types**: JSDoc bij interfaces en publieke functies (hulp in de editor).
-- **Release**: `node tools/release.mjs` verhoogt de versie op één plek en werkt cache-busting en `CHANGELOG.md` bij.
+| Wat | Hoe |
+|---|---|
+| Unittests | `npm test` (= `node --test`): core, state/migratie, nootherkenning |
+| Rooktest | `python3 tools/smoke.py`: alle schermen en stromen in Chrome met nep-microfoon, plus migratie (40 controles) |
+| Versies gelijk | `node tools/release.mjs --check` |
 
-## Uitvoeringsplan
+## Afwijkingen van het plan
 
-Dit is een hobbyproject: de architectuur moet het werk makkelijker maken, niet zwaarder. Daarom vijf stappen in plaats van tien, zonder zware tooling. Alles op `refactor/architecture`; `main` blijft ongewijzigd tot de samenvoeging.
-
-| Stap | Inhoud | Klaar als |
-|---|---|---|
-| 1 ✅ | Vangnet: rooktest (`tools/smoke.py`) die alle huidige schermen en stromen doorloopt | Slaagt op versie 25 (34 van 34) |
-| 2 | Core + state: pure logica, store, repository, schema v2 + migratie, met unittests (`node --test`) | Tests groen, migratie getest op echte v1-data |
-| 3 | Poorten, adapters en UI-kit: geluid, microfoon, aantikken, opslag; notenbalk, klavier, componenten | Oefeningen gebruiken alleen poorten |
-| 4 | Features + router met register + CSS opgesplitst; `app.js` verdwijnt; releasescript | Rooktest groen, screenshots gelijk |
-| 5 | Documentatie bijwerken (how-to's), opruimen, samenvoegen | Thomas test op de iPhone |
-
-Bewust **niet**: TypeScript-compiler in CI, linting-regels, componentbibliotheek, bundler. Kan later als het nodig blijkt.
+- **Schermen blijven in `index.html`.** Per feature een eigen sjabloon voegde weinig toe; de feature declareert welke `views` van hem zijn.
+- **Geen store met abonnementen.** Een sessie-object plus een kleine eventbus is genoeg voor deze app.
+- **Geen `TouchInput`-adapter.** Aantikken zit in de oefening zelf; dat is eenvoudiger en even goed testbaar via de rooktest.
+- **Lesinhoud staat in één bestand** (`core/lessons.js`) in plaats van een map per les. Splitsen kan wanneer Deel 2 er komt.
+- **`noteStats` in het profiel** komt pas met slim herhalen (fase 4); het schema laat ruimte.
 
 ## Documentatie
 
-- `ARCHITECTURE.md` — dit document
-- `docs/adr/` — architectuurbesluiten
-- `docs/data-model.md` — opslag, schema's en migraties
-- `docs/how-to/` — stappenplannen (oefening, les, liedje, klank, invoerbron toevoegen; release; tests)
-- `CHANGELOG.md` — wijzigingen per versie
-- JSDoc in de code bij elke publieke functie en interface
+- `ARCHITECTURE.md`: dit document
+- `docs/adr/`: architectuurbesluiten
+- `docs/data-model.md`: opslag, schema's en migraties
+- `docs/how-to/`: stappenplannen
+- `CHANGELOG.md`: wijzigingen per versie

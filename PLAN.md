@@ -94,7 +94,7 @@ Volgorde gekozen op wat het snelst richting Bach en Chopin helpt. Na elke fase t
 
 ## Uitleg (filmpjes in de app)
 
-Korte geanimeerde lessen met notenbalk, meebewegend klavier en geluid (`site/js/lessons.js`, speler in `site/js/uitleg.js`). Delen groeien mee met de fases.
+Korte geanimeerde lessen met notenbalk, meebewegend klavier en geluid (`site/js/core/lessons.js`, speler in `site/js/features/lessons.js`). Delen groeien mee met de fases.
 
 - [x] Deel 1 · De basis: het klavier, de notenbalk, de vioolsleutel, de bassleutel, hulplijnen, slim lezen
 - [ ] Deel 2 · Ritme (bij fase 6): maat en maatsoort, notenwaardes, rusten, puntjes en overbindingen, tellen en de metronoom
