@@ -120,6 +120,7 @@ export class Listener {
   get midi() { return this.det.midi; }
   async start() {
     // iOS: het audiosysteem moet direct in de tik starten, vóór de eerste await.
+    try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
     const Ctx = window.AudioContext || window.webkitAudioContext;
     this.ctx = new Ctx();
     const resumed = this.ctx.resume();
@@ -163,5 +164,6 @@ export class Listener {
     clearInterval(this.timer);
     this.stream?.getTracks().forEach(t => t.stop());
     this.ctx?.close();
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
   }
 }

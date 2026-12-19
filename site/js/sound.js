@@ -1,7 +1,15 @@
 // Korte geluiden met de Web Audio API. Moet de eerste keer vanuit een tik starten (iOS).
 // Let op: op een iPhone met de stilteschakelaar aan kan het geluid wegvallen.
 let ctx = null;
+// iOS 17+: geef aan dat dit muziek is, zodat het geluid ook klinkt als de stilteschakelaar aan staat.
+// Als de microfoon luistert, is 'play-and-record' nodig (zet pitch.js).
+export function setAudioSession(type) {
+  try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) { /* niet ondersteund */ }
+}
+// Moet direct in een tik worden aangeroepen (niet via een timer), anders blokkeert iOS het geluid.
+export function unlockAudio() { ac(); }
 function ac() {
+  if (!ctx && !(navigator.audioSession && navigator.audioSession.type === 'play-and-record')) setAudioSession('playback');
   if (!ctx) {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return null;

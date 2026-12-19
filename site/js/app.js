@@ -1,11 +1,11 @@
-import { load, save, askPersist, dayKey, exportText, importText } from './store.js?v=18';
-import { NAMES, PHASES, KID_RANGE, SONGS, drawStaff, rand, randomLine } from './music.js?v=18';
-import { Listener, letterOf, NAMES12 } from './pitch.js?v=18';
-import { playRight, playWrong, playTone, VOICES, setVoice } from './sound.js?v=18';
+import { load, save, askPersist, dayKey, exportText, importText } from './store.js?v=19';
+import { NAMES, PHASES, KID_RANGE, SONGS, drawStaff, rand, randomLine } from './music.js?v=19';
+import { Listener, letterOf, NAMES12 } from './pitch.js?v=19';
+import { playRight, playWrong, playTone, VOICES, setVoice, unlockAudio } from './sound.js?v=19';
 
 const $ = id => document.getElementById(id);
 // Bij elke release ophogen, samen met version.json en ?v= in index.html en de imports.
-const APP_VERSION = 18;
+const APP_VERSION = 19;
 const DUR = 300; // seconden per blok in de dagtraining
 const pad = n => String(n).padStart(2, '0');
 const fmt = s => Math.floor(s / 60) + ':' + pad(s % 60);
@@ -497,7 +497,11 @@ $('playBtn').onclick = startPlayback;
 $('earPlay').onclick = () => (eNote === null ? nextEar() : playEar());
 $('earKeys').onclick = e => { const b = e.target.closest('button'); if (b) answerEar(+b.dataset.i); };
 $('voice').innerHTML = Object.entries(VOICES).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
-const demo = () => [28, 30, 32, 35].forEach((n, i) => setTimeout(() => playTone(n, i === 3 ? 1.2 : 0.4), i * 320));
+const demo = () => {
+  unlockAudio();          // direct in de tik, anders blokkeert iOS het geluid
+  playTone(28, 0.4);      // eerste toon meteen
+  [30, 32, 35].forEach((n, i) => setTimeout(() => playTone(n, i === 2 ? 1.2 : 0.4), (i + 1) * 320));
+};
 $('voice').onchange = e => { data.settings.voice = e.target.value; setVoice(e.target.value); persist(); demo(); };
 $('voiceTry').onclick = demo;
 $('earRef').onchange = e => { data.settings.earRef = e.target.checked; persist(); };
@@ -609,6 +613,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
 }
 window.addEventListener('hashchange', route);
+// Eerste tik ergens in de app: geluid alvast vrijgeven (iOS).
+document.addEventListener('pointerdown', () => unlockAudio(), { once: true, capture: true });
 
 applySettings();
 setMicUi();
