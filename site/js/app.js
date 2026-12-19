@@ -1,7 +1,7 @@
-import { load, save, askPersist, dayKey } from './store.js?v=6';
-import { NAMES, PHASES, KID_RANGE, ODE, drawStaff, rand, randomLine } from './music.js?v=6';
-import { Listener, letterOf, NAMES12 } from './pitch.js?v=6';
-import { playRight, playWrong } from './sound.js?v=6';
+import { load, save, askPersist, dayKey } from './store.js?v=7';
+import { NAMES, PHASES, KID_RANGE, ODE, drawStaff, rand, randomLine } from './music.js?v=7';
+import { Listener, letterOf, NAMES12 } from './pitch.js?v=7';
+import { playRight, playWrong } from './sound.js?v=7';
 
 const $ = id => document.getElementById(id);
 const DUR = 300; // seconden per blok in de dagtraining
@@ -118,6 +118,45 @@ async function toggleMic() {
   }
   setMicUi(); newLine();
 }
+/* ---------- Spectrumpaneel ---------- */
+const toPct = rms => Math.max(0, Math.min(100, (20 * Math.log10(Math.max(rms, 1e-6)) + 60) / 60 * 100));
+let scopeOn = false;
+function drawScope() {
+  if (!listener || $('pPlay').hidden || view !== 'practice') { scopeOn = false; return; }
+  const cv = $('spec'), dpr = window.devicePixelRatio || 1;
+  const W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
+  const g = cv.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, W, H);
+  const spec = listener.spectrum(), sr = listener.ctx.sampleRate, binHz = sr / (spec.length * 2);
+  const N = 48, fLo = 60, fHi = 2000, acc = getComputedStyle(document.body).getPropertyValue('--acc') || '#ef4a35';
+  const bw = W / N;
+  for (let i = 0; i < N; i++) {
+    const a = fLo * (fHi / fLo) ** (i / N), b = fLo * (fHi / fLo) ** ((i + 1) / N);
+    let m = 0;
+    for (let k = Math.floor(a / binHz); k <= Math.ceil(b / binHz) && k < spec.length; k++) m = Math.max(m, spec[k]);
+    const h = Math.max(2, (m / 255) * H);
+    g.fillStyle = acc; g.globalAlpha = 0.35 + 0.65 * (m / 255);
+    g.fillRect(i * bw + 1, H - h, bw - 2, h);
+  }
+  g.globalAlpha = 1;
+  // Markering op de herkende toonhoogte.
+  if (listener.freq > 0 && listener.midi !== null) {
+    const x = Math.log(listener.freq / fLo) / Math.log(fHi / fLo) * W;
+    if (x >= 0 && x <= W) { g.fillStyle = getComputedStyle(document.body).getPropertyValue('--ink'); g.fillRect(x - 1, 0, 2, H); }
+  }
+  const lv = toPct(listener.level), th = toPct(listener.threshold);
+  $('lvl').style.width = lv + '%';
+  $('lvl').classList.toggle('low', listener.level < listener.threshold);
+  $('thr').style.left = th + '%';
+  $('hz').textContent = listener.midi !== null && listener.freq > 0
+    ? `${Math.round(listener.freq)} Hz · ${NAMES12[((listener.midi % 12) + 12) % 12]}${Math.floor(listener.midi / 12) - 1}`
+    : (listener.level < listener.threshold ? 'te zacht' : 'geen duidelijke toon');
+  requestAnimationFrame(drawScope);
+}
+function startScope() { if (!scopeOn && listener) { scopeOn = true; requestAnimationFrame(drawScope); } }
+
 function setMicUi() {
   const on = !!listener;
   $('mic').classList.toggle('on', on);
@@ -125,6 +164,8 @@ function setMicUi() {
   $('micLbl').textContent = on ? 'Luistert' : 'Microfoon aan';
   $('manual').hidden = on;
   $('heard').hidden = !on;
+  $('scope').hidden = !on;
+  if (on) startScope();
   if (on) $('playHint').textContent = 'Speel de rode noot. Bij een herhaalde noot laat je de toets eerst los.';
   else if (!$('playHint').textContent.startsWith('De microfoon kon')) $('playHint').textContent = 'Zet de microfoon aan: de app hoort welke noot je speelt en gaat vanzelf door. Of controleer het zelf.';
 }
@@ -219,6 +260,7 @@ function showBlock(b) {
   $('pName').hidden = b !== 'name';
   if (b === 'name' && nNote === null) nextName();
   if (isPlay) {
+    startScope();
     const want = b === 'rush' ? 'single' : songMode;
     if (playMode !== want || !line.length) setPlayMode(want);
   }

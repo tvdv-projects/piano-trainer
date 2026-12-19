@@ -50,37 +50,53 @@ export class Listener {
     this.running = false;
   }
   setSensitivity(s) {
-    // 0 = ongevoelig (alleen hard spelen), 1 = heel gevoelig.
-    this.threshold = 0.03 - 0.027 * Math.max(0, Math.min(1, s));
+    // 0 = ongevoelig (alleen hard spelen), 1 = heel gevoelig. Midden: 0,01.
+    this.threshold = 0.02 - 0.019 * Math.max(0, Math.min(1, s));
   }
   async start() {
-    this.stream = await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
-    });
+    // iOS: het audiosysteem moet direct in de tik starten, vóór de eerste await.
     const Ctx = window.AudioContext || window.webkitAudioContext;
     this.ctx = new Ctx();
-    await this.ctx.resume();
+    const resumed = this.ctx.resume();
+    try {
+      this.stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+      });
+    } catch (e) {
+      this.ctx.close();
+      throw e;
+    }
+    await resumed;
     const src = this.ctx.createMediaStreamSource(this.stream);
     this.an = this.ctx.createAnalyser();
     this.an.fftSize = 2048;
+    this.an.smoothingTimeConstant = 0.6;
+    // Safari verwerkt alleen nodes die (via een stille versterker) aan de uitgang hangen.
+    const mute = this.ctx.createGain();
+    mute.gain.value = 0;
     src.connect(this.an);
+    this.an.connect(mute).connect(this.ctx.destination);
     this.buf = new Float32Array(this.an.fftSize);
+    this.freqBuf = new Uint8Array(this.an.frequencyBinCount);
     this.last = null; this.count = 0; this.armed = true; this.quiet = 0;
+    this.level = 0; this.freq = 0; this.midi = null;
     this.running = true;
     this.timer = setInterval(() => this.step(), 50);
   }
   step() {
     if (!this.running) return;
-    if (this.ctx.state === 'suspended') this.ctx.resume();
+    if (this.ctx.state !== 'running') this.ctx.resume();
     this.an.getFloatTimeDomainData(this.buf);
     const { f, rms } = detectPitch(this.buf, this.ctx.sampleRate);
+    this.level = rms; this.freq = f;
     const loud = rms >= this.threshold && f > 0;
     if (!loud) {
-      if (++this.quiet >= 2) { this.armed = true; this.last = null; this.count = 0; this.onHear?.(null); }
+      if (++this.quiet >= 2) { this.armed = true; this.last = null; this.count = 0; this.midi = null; this.onHear?.(null); }
       return;
     }
     this.quiet = 0;
     const midi = freqToMidi(f);
+    this.midi = midi;
     if (midi === this.last) this.count++;
     else {
       if (this.last !== null && this.count >= 3) this.armed = true; // andere toon: opnieuw scherp
@@ -91,6 +107,8 @@ export class Listener {
       if (this.armed && this.count === 3) { this.armed = false; this.onNote?.(midi); }
     }
   }
+  // Spectrum voor het paneel (0–255 per frequentieband).
+  spectrum() { this.an.getByteFrequencyData(this.freqBuf); return this.freqBuf; }
   stop() {
     this.running = false;
     clearInterval(this.timer);
