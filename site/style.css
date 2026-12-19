@@ -69,7 +69,7 @@ header h1{font-size:clamp(30px,8vw,40px);line-height:1.05;margin:0;font-weight:7
 
 /* ---------- Oefenen ---------- */
 .practice{padding-top:14px;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
-.steps{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:light-dark(#e9e9ed,#1c1d22);padding:4px;border-radius:14px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:light-dark(#e9e9ed,#1c1d22);padding:4px;border-radius:14px}
 .step{border:0;background:transparent;color:var(--mute);text-align:start;padding:8px 12px;border-radius:11px}
 .step b{display:block;font-size:15px;color:var(--ink)}
 .step small{font-size:13px;font-variant-numeric:tabular-nums}
@@ -91,7 +91,7 @@ svg.staff{width:100%;height:auto;display:block}
 .row[hidden]{display:none}
 .btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:0 16px;font-weight:500}
 .btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:light-dark(#efeff2,#1f2026);padding:3px;border-radius:12px;margin-bottom:12px}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:light-dark(#efeff2,#1f2026);padding:3px;border-radius:12px;margin-bottom:12px}
 .seg button{border:0;background:transparent;color:var(--mute);font-size:14px;font-weight:500;min-height:40px;border-radius:10px}
 .seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .mic{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:0 14px;font-size:14px;font-weight:600}
@@ -129,3 +129,16 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--acc)}
 body.kid .keys{grid-template-columns:repeat(5,minmax(0,1fr))}
 body.kid .keys button{min-height:84px;font-size:28px}
 body.kid .fb{font-size:22px}
+.seg[hidden]{display:none}
+.step b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.keys[hidden],.piano[hidden]{display:none}
+.seg.small{margin:14px 0 0}
+.piano{position:relative;height:150px;user-select:none;-webkit-user-select:none}
+.piano .white{display:flex;height:100%;gap:2px}
+.piano .white button{flex:1;min-width:0;border:1px solid light-dark(#d6d7dc,#3a3c42);background:light-dark(#fff,#f3f3f5);border-radius:0 0 8px 8px;padding:0;display:flex;align-items:flex-end;justify-content:center;box-shadow:inset 0 -5px 0 light-dark(#e6e7eb,#d8d9de);color:#5d6068;font-size:11px;font-weight:700}
+.piano .white button span{padding-bottom:8px}
+.piano .white button:active{transform:none;box-shadow:inset 0 -1px 0 #e6e7eb;background:#f1f1f4}
+.piano .white button.right{background:var(--ok);color:#fff;border-color:var(--ok);box-shadow:none}
+.piano .white button.wrong{background:var(--bad);color:#fff;border-color:var(--bad);box-shadow:none}
+.piano i{position:absolute;top:0;height:60%;background:#17181c;border-radius:0 0 5px 5px;pointer-events:none;box-shadow:inset 0 -4px 0 #000}
+body.kid .piano{height:180px}

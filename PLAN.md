@@ -13,9 +13,9 @@ Een eenvoudige oefenapp voor noten lezen op de piano: elke dag 5 minuten spelen 
 
 ## Functies
 
-- Timer: blok 1 spelen (5 min), blok 2 benoemen (5 min).
+- Dagtraining (15 min): Note Rush, Spelen en Benoemen, elk 5 minuten; gaat vanzelf door naar het volgende blok.
 - Spelen: een regel noten op de notenbalk; luisteren via de microfoon (fase 2) of zelf controleren.
-- Benoemen: één noot, antwoorden met de knoppen C tot en met B.
+- Benoemen: één noot, antwoorden met notennamen of op een schermklavier (exacte toets); geluid bij goed (de noot) en fout (zoemer).
 - Fases:
   1. Week 1–2: vioolsleutel, middelste C tot G
   2. Week 3–4: vioolsleutel, middelste C tot C erboven

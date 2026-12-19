@@ -1,6 +1,7 @@
-import { load, save, askPersist, dayKey } from './store.js?v=4';
-import { NAMES, PHASES, KID_RANGE, ODE, drawStaff, rand, randomLine } from './music.js?v=4';
-import { Listener, letterOf, NAMES12 } from './pitch.js?v=4';
+import { load, save, askPersist, dayKey } from './store.js?v=5';
+import { NAMES, PHASES, KID_RANGE, ODE, drawStaff, rand, randomLine } from './music.js?v=5';
+import { Listener, letterOf, NAMES12 } from './pitch.js?v=5';
+import { playRight, playWrong } from './sound.js?v=5';
 
 const $ = id => document.getElementById(id);
 const DUR = 300; // seconden per blok in de dagtraining
@@ -14,17 +15,20 @@ const day = () => (data.days[today] ||= {});
 const inc = (k, v = 1) => { const d = day(); d[k] = (d[k] || 0) + v; };
 const persist = () => save(data);
 
-// Weergave: 'training' (met timer), 'play' of 'name' (vrij oefenen).
+// Weergave: 'training' (met timer), of vrij oefenen: 'rush' (Note Rush), 'play' (spelen) of 'name' (benoemen).
 let view = 'home';
 let mode = 'training';
-const st = { block: 'play', left: { play: DUR, name: DUR } };
+const ORDER = ['rush', 'play', 'name'];
+const LABEL = { rush: 'Note Rush', play: 'Spelen', name: 'Benoemen' };
+const st = { block: 'rush', left: { rush: DUR, play: DUR, name: DUR } };
 let timer = null;
 
 const ranges = () => (data.settings.kid ? KID_RANGE : PHASES[data.settings.phase]);
 const pickRange = () => { const r = ranges(); return r[rand(0, r.length - 1)]; };
 
 /* ---------- Spelen ---------- */
-let playMode = 'single';           // 'single' (losse noten), 'line' (regel), 'ode'
+let playMode = 'single';           // 'single' (Note Rush: losse noten), 'line' (regel), 'ode'
+let songMode = 'line';             // laatste keuze binnen Spelen
 let line = [], lineClef = 't', pos = 0, odePos = 0, lines = 0, noteAt = 0;
 let listener = null;
 
@@ -48,8 +52,11 @@ function drawPlay(labels = false) {
 }
 function setPlayMode(m) {
   playMode = m; odePos = 0; line = [];
-  ['mSingle', 'mRand', 'mOde'].forEach(id => $(id).classList.remove('on'));
-  $({ single: 'mSingle', line: 'mRand', ode: 'mOde' }[m]).classList.add('on');
+  if (m !== 'single') songMode = m;
+  $('mRand').classList.toggle('on', m === 'line');
+  $('mOde').classList.toggle('on', m === 'ode');
+  $('seg').hidden = m === 'single';
+  $('playTitle').textContent = m === 'single' ? 'Note Rush' : 'Spelen';
   $('stars').textContent = '';
   newLine();
 }
@@ -123,37 +130,64 @@ function setMicUi() {
 }
 
 /* ---------- Benoemen ---------- */
-let nNote = null, nShownAt = 0, lock = false;
+let nNote = null, nShownAt = 0, lock = false, nRange = [28, 32];
 const CHEERS = ['Super!', 'Goed zo!', 'Top!', 'Knap!', 'Yes!'];
+const pianoMode = () => data.settings.nameInput === 'piano';
 function buildKeys() {
   const n = data.settings.kid ? 5 : 7; // kinderstand: alleen C tot G
   $('keys').innerHTML = NAMES.slice(0, n).map((x, i) => `<button data-i="${i}">${x}</button>`).join('');
+  $('keys').hidden = pianoMode();
+  $('piano').hidden = !pianoMode();
+  $('nText').classList.toggle('on', !pianoMode());
+  $('nPiano').classList.toggle('on', pianoMode());
+}
+// Schermklavier met de witte toetsen van lo tot en met hi; zwarte toetsen ter oriëntatie.
+function buildPiano(lo, hi) {
+  const n = hi - lo + 1;
+  let w = '', b = '';
+  for (let k = lo; k <= hi; k++) {
+    const l = k % 7, i = k - lo;
+    const lbl = l === 0 ? `<span>${k === 28 ? 'C·' : 'C'}</span>` : '';
+    w += `<button data-k="${k}" aria-label="${NAMES[l]}${Math.floor(k / 7)}">${lbl}</button>`;
+    // Zwarte toets rechts van C, D, F, G en A (niet na de laatste toets).
+    if ([0, 1, 3, 4, 5].includes(l) && k < hi) b += `<i style="left:calc(${(i + 1) / n * 100}% - ${0.3 / n * 100}%);width:${0.6 / n * 100}%"></i>`;
+  }
+  $('piano').innerHTML = `<div class="white">${w}</div>${b}`;
 }
 function nextName() {
   const [c, lo, hi] = pickRange();
   let v; do { v = rand(lo, hi); } while (v === nNote && hi > lo);
-  nNote = v; lock = false;
+  nNote = v; lock = false; nRange = [lo, hi];
   $('fb').textContent = '';
   [...$('keys').children].forEach(b => b.classList.remove('right', 'wrong'));
+  if (pianoMode()) buildPiano(lo, hi);
   drawStaff($('nameSvg'), [v], c);
   nShownAt = performance.now();
 }
-function answer(i) {
+function answer(i, key = null) {
   if (lock || nNote === null) return;
   lock = true; activity();
-  const d = day(), ok = nNote % 7 === i;
+  const d = day(), ok = key === null ? nNote % 7 === i : key === nNote;
   d.total = (d.total || 0) + 1;
   if (ok) {
     d.correct = (d.correct || 0) + 1;
     const ms = performance.now() - nShownAt;
     d.avgMs = Math.round((d.avgMs || 0) + (ms - (d.avgMs || 0)) / d.correct);
   }
+  if (data.settings.sound !== false) ok ? playRight(nNote) : playWrong();
   const fb = $('fb'), name = NAMES[nNote % 7];
-  const btns = $('keys').children;
-  if (btns[i]) btns[i].classList.add(ok ? 'right' : 'wrong');
-  if (!ok && btns[nNote % 7]) btns[nNote % 7].classList.add('right');
+  if (key === null) {
+    const btns = $('keys').children;
+    if (btns[i]) btns[i].classList.add(ok ? 'right' : 'wrong');
+    if (!ok && btns[nNote % 7]) btns[nNote % 7].classList.add('right');
+  } else {
+    $('piano').querySelector(`[data-k="${key}"]`)?.classList.add(ok ? 'right' : 'wrong');
+    if (!ok) $('piano').querySelector(`[data-k="${nNote}"]`)?.classList.add('right');
+  }
   fb.style.color = ok ? 'var(--ok)' : 'var(--bad)';
-  fb.textContent = ok ? (data.settings.kid ? CHEERS[rand(0, CHEERS.length - 1)] + ' Het is een ' + name : 'Goed, ' + name) : 'Dat is een ' + name;
+  const wrongOctave = key !== null && !ok && key % 7 === nNote % 7;
+  fb.textContent = ok ? (data.settings.kid ? CHEERS[rand(0, CHEERS.length - 1)] + ' Het is een ' + name : 'Goed, ' + name)
+    : wrongOctave ? 'Goede naam, verkeerd octaaf: zie de groene toets' : 'Dat is een ' + name;
   $('nameInfo').textContent = `Vandaag ${d.correct || 0} van ${d.total} goed`;
   persist();
   setTimeout(nextName, ok ? 600 : 1500);
@@ -166,27 +200,31 @@ const activity = () => { lastActive = Date.now(); };
 setInterval(() => {
   if (view !== 'practice' || mode === 'training' || document.hidden) return;
   if (Date.now() - lastActive > 20000) return;
-  inc(mode === 'play' ? 'play' : 'name');
+  inc(mode);
   if (Date.now() % 10000 < 1000) persist();
 }, 1000);
 
 /* ---------- Dagtraining met timer ---------- */
 function showBlock(b) {
-  $('pPlay').hidden = b !== 'play';
+  const isPlay = b === 'rush' || b === 'play';
+  $('pPlay').hidden = !isPlay;
   $('pName').hidden = b !== 'name';
   if (b === 'name' && nNote === null) nextName();
-  if (b === 'play' && !line.length) newLine();
+  if (isPlay) {
+    const want = b === 'rush' ? 'single' : songMode;
+    if (playMode !== want || !line.length) setPlayMode(want);
+  }
 }
 function renderTimer() {
   const l = st.left[st.block];
   $('clock').textContent = fmt(l);
   $('prog').style.width = (100 - l / DUR * 100) + '%';
-  $('stPlayS').textContent = st.left.play ? fmt(st.left.play) : 'Klaar';
-  $('stNameS').textContent = st.left.name ? fmt(st.left.name) : 'Klaar';
-  $('stPlay').classList.toggle('on', st.block === 'play');
-  $('stName').classList.toggle('on', st.block === 'name');
-  $('stPlay').classList.toggle('done', !st.left.play);
-  $('stName').classList.toggle('done', !st.left.name);
+  ORDER.forEach(b => {
+    const el = $('st-' + b);
+    el.querySelector('small').textContent = st.left[b] ? fmt(st.left[b]) : 'Klaar';
+    el.classList.toggle('on', st.block === b);
+    el.classList.toggle('done', !st.left[b]);
+  });
   $('go').textContent = timer ? 'Pauze' : (st.left[st.block] ? 'Start' : 'Klaar');
 }
 function setBlock(b) { st.block = b; showBlock(b); renderTimer(); }
@@ -197,8 +235,12 @@ function tick() {
   if (st.left[b] % 10 === 0) persist();
   if (st.left[b] <= 0) {
     stop();
-    if (b === 'play' && st.left.name) { $('msg').textContent = 'Spelen klaar. Nu benoemen.'; setBlock('name'); }
-    else $('msg').textContent = (st.left.play || st.left.name) ? 'Blok klaar.' : 'Klaar voor vandaag. Goed gedaan!';
+    const next = ORDER.find(x => st.left[x] > 0);
+    if (next) {
+      setBlock(next);
+      start(); // gaat vanzelf door naar het volgende blok
+      $('msg').textContent = `${LABEL[b]} klaar, door naar ${LABEL[next]}.`;
+    } else $('msg').textContent = 'Klaar voor vandaag. Goed gedaan!';
   }
   renderTimer();
 }
@@ -207,7 +249,7 @@ function start() {
   timer = setInterval(tick, 1000);
   $('msg').textContent = ''; askPersist(); renderTimer();
   // Dagtraining: in het speelblok gaat de microfoon vanzelf aan (tenzij je hem eerder uitzette).
-  if (st.block === 'play' && !listener && data.settings.useMic !== false) toggleMic();
+  if (st.block !== 'name' && !listener && data.settings.useMic !== false) toggleMic();
 }
 function stop() {
   if (timer) { clearInterval(timer); timer = null; }
@@ -215,7 +257,7 @@ function stop() {
 }
 
 /* ---------- Dashboard ---------- */
-const mins = d => (d ? Math.round(((d.play || 0) + (d.name || 0)) / 60) : 0);
+const mins = d => (d ? Math.round(((d.rush || 0) + (d.play || 0) + (d.name || 0)) / 60) : 0);
 function lastDays(n) {
   const out = [];
   for (let i = n - 1; i >= 0; i--) { const x = new Date(); x.setDate(x.getDate() - i); out.push(dayKey(x)); }
@@ -236,7 +278,7 @@ function renderDash() {
   let week = 0, cor = 0, tot = 0, notes = 0, msSum = 0;
   k7.forEach(k => {
     const x = data.days[k]; if (!x) return;
-    week += (x.play || 0) + (x.name || 0);
+    week += (x.rush || 0) + (x.play || 0) + (x.name || 0);
     cor += x.correct || 0; tot += x.total || 0;
     notes += x.playNotes || 0; msSum += (x.playAvgMs || 0) * (x.playNotes || 0);
   });
@@ -253,6 +295,7 @@ function applySettings() {
   $('phase').disabled = data.settings.kid;
   $('kid').checked = data.settings.kid;
   $('sens').value = data.settings.sensitivity;
+  $('sound').checked = data.settings.sound !== false;
   $('sub').textContent = data.settings.kid ? 'Kinderstand · noten C tot G' : 'Noten lezen, elke dag een beetje';
   listener?.setSensitivity(data.settings.sensitivity);
   buildKeys();
@@ -264,16 +307,16 @@ let prevHash = '';
 function route() {
   const h = location.hash.slice(1);
   stop();
-  if (h !== 'spelen' && h !== 'training' && listener) { listener.stop(); listener = null; setMicUi(); if (line.length) drawPlay(); }
+  if (!['noterush', 'spelen', 'training'].includes(h) && listener) { listener.stop(); listener = null; setMicUi(); if (line.length) drawPlay(); }
   $('vHome').hidden = $('vPractice').hidden = $('vSettings').hidden = true;
   if (h === 'instellingen') {
     view = 'settings';
     $('setBack').href = prevHash && prevHash !== '#instellingen' ? prevHash : '#';
     $('vSettings').hidden = false;
-  } else if (h === 'training' || h === 'spelen' || h === 'benoemen') {
+  } else if (['training', 'noterush', 'spelen', 'benoemen'].includes(h)) {
     view = 'practice';
-    mode = { training: 'training', spelen: 'play', benoemen: 'name' }[h];
-    $('pTitle').textContent = { training: 'Dagtraining', play: 'Spelen', name: 'Benoemen' }[mode];
+    mode = { training: 'training', noterush: 'rush', spelen: 'play', benoemen: 'name' }[h];
+    $('pTitle').textContent = mode === 'training' ? 'Dagtraining' : LABEL[mode];
     $('timerBox').hidden = mode !== 'training';
     $('vPractice').hidden = false;
     if (mode === 'training') setBlock(st.block); else showBlock(mode);
@@ -290,9 +333,7 @@ function route() {
 
 /* ---------- Gebeurtenissen ---------- */
 $('go').onclick = () => (timer ? stop() : start());
-$('stPlay').onclick = () => { stop(); setBlock('play'); };
-$('stName').onclick = () => { stop(); setBlock('name'); };
-$('mSingle').onclick = () => setPlayMode('single');
+ORDER.forEach(b => { $('st-' + b).onclick = () => { stop(); setBlock(b); }; });
 $('mRand').onclick = () => setPlayMode('line');
 $('mOde').onclick = () => setPlayMode('ode');
 $('mic').onclick = toggleMic;
@@ -300,8 +341,13 @@ $('reveal').onclick = () => { activity(); drawPlay(true); };
 $('again').onclick = () => { activity(); drawPlay(); };
 $('good').onclick = () => { activity(); if (playMode === 'single') newLine(); else lineDone(); };
 $('keys').onclick = e => { const b = e.target.closest('button'); if (b) answer(+b.dataset.i); };
+$('piano').onclick = e => { const b = e.target.closest('button'); if (b) answer(null, +b.dataset.k); };
+const setInput = m => { data.settings.nameInput = m; persist(); buildKeys(); if (m === 'piano' && nNote !== null) buildPiano(...nRange); };
+$('nText').onclick = () => setInput('text');
+$('nPiano').onclick = () => setInput('piano');
 $('phase').onchange = e => { data.settings.phase = e.target.value; persist(); applySettings(); };
 $('kid').onchange = e => { data.settings.kid = e.target.checked; persist(); applySettings(); };
+$('sound').onchange = e => { data.settings.sound = e.target.checked; persist(); };
 $('sens').oninput = e => { data.settings.sensitivity = +e.target.value; persist(); listener?.setSensitivity(+e.target.value); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
 window.addEventListener('hashchange', route);

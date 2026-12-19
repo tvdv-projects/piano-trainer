@@ -9,7 +9,7 @@
 <title>Pianotraining</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -17,6 +17,7 @@
   <symbol id="i-timer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></symbol>
   <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></symbol>
   <symbol id="i-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol>
+  <symbol id="i-keys" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v10M12 4v16M16 4v10"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></symbol>
 </svg>
@@ -48,12 +49,17 @@
   <main class="wrap menu">
     <a class="tile main" href="#training">
       <div class="ic"><svg><use href="#i-timer"/></svg></div>
-      <div><b>Dagtraining</b><span>5 min spelen + 5 min benoemen, met timer</span></div>
+      <div><b>Dagtraining</b><span>15 minuten: Note Rush, spelen en benoemen</span></div>
+      <svg class="chev"><use href="#i-chev"/></svg>
+    </a>
+    <a class="tile" href="#noterush">
+      <div class="ic"><svg><use href="#i-mic"/></svg></div>
+      <div><b>Note Rush</b><span>Losse noten zo snel mogelijk vinden</span></div>
       <svg class="chev"><use href="#i-chev"/></svg>
     </a>
     <a class="tile" href="#spelen">
-      <div class="ic"><svg><use href="#i-mic"/></svg></div>
-      <div><b>Spelen</b><span>De app luistert mee en gaat vanzelf door</span></div>
+      <div class="ic"><svg><use href="#i-keys"/></svg></div>
+      <div><b>Spelen</b><span>Regels en Ode an die Freude, de app luistert mee</span></div>
       <svg class="chev"><use href="#i-chev"/></svg>
     </a>
     <a class="tile" href="#benoemen">
@@ -61,7 +67,7 @@
       <div><b>Benoemen</b><span>Zie een noot, tik de naam</span></div>
       <svg class="chev"><use href="#i-chev"/></svg>
     </a>
-    <p class="foot">Je voortgang staat alleen op dit apparaat. · Versie 4</p>
+    <p class="foot">Je voortgang staat alleen op dit apparaat. · Versie 5</p>
   </main>
 </section>
 
@@ -75,8 +81,9 @@
   <main class="wrap practice">
     <div id="timerBox">
       <div class="steps">
-        <button class="step on" id="stPlay"><b>1 · Spelen</b><small id="stPlayS">5:00</small></button>
-        <button class="step" id="stName"><b>2 · Benoemen</b><small id="stNameS">5:00</small></button>
+        <button class="step on" id="st-rush"><b>1 · Note Rush</b><small>5:00</small></button>
+        <button class="step" id="st-play"><b>2 · Spelen</b><small>5:00</small></button>
+        <button class="step" id="st-name"><b>3 · Benoemen</b><small>5:00</small></button>
       </div>
       <div class="timer">
         <div class="clock" id="clock">5:00</div>
@@ -88,14 +95,13 @@
 
     <section class="panel" id="pPlay">
       <div class="phead">
-        <h2>Spelen</h2>
+        <h2 id="playTitle">Spelen</h2>
         <button class="mic" id="mic" aria-pressed="false"><span class="dot"></span><span id="micLbl">Microfoon aan</span></button>
       </div>
       <p class="hint" id="playHint"></p>
-      <div class="seg">
-        <button id="mSingle" class="on">Losse noten</button>
-        <button id="mRand">Regel</button>
-        <button id="mOde">Ode</button>
+      <div class="seg" id="seg">
+        <button id="mRand" class="on">Regel</button>
+        <button id="mOde">Ode an die Freude</button>
       </div>
       <div class="hear"><span id="heard">Ik hoor: –</span><span id="stars" class="stars"></span></div>
       <div class="paper"><svg class="staff" id="playSvg" viewBox="0 24 300 128" role="img" aria-label="Notenbalk met noten om te spelen"></svg></div>
@@ -113,6 +119,11 @@
       <div class="paper"><svg class="staff" id="nameSvg" viewBox="0 24 300 128" role="img" aria-label="Notenbalk met één noot"></svg></div>
       <div class="fb" id="fb" aria-live="polite"></div>
       <div class="keys" id="keys"></div>
+      <div class="piano" id="piano" hidden></div>
+      <div class="seg small" id="nSeg">
+        <button id="nText" class="on">Notennaam</button>
+        <button id="nPiano">Klavier</button>
+      </div>
       <p class="hint" id="nameInfo"></p>
     </section>
 
@@ -143,6 +154,10 @@
         <label class="lbl" for="kid">Kinderstand<small>Grote knoppen, alleen C tot G</small></label>
         <input type="checkbox" class="switch" id="kid">
       </div>
+      <div class="item">
+        <label class="lbl" for="sound">Geluid bij benoemen<small>Goed: je hoort de noot. Fout: een zoemer. Werkt niet als de stilteschakelaar aan staat.</small></label>
+        <input type="checkbox" class="switch" id="sound">
+      </div>
     </div>
     <p class="gtitle">Microfoon</p>
     <div class="group">
@@ -154,6 +169,6 @@
   </main>
 </section>
 
-<script type="module" src="js/app.js?v=4"></script>
+<script type="module" src="js/app.js?v=5"></script>
 </body>
 </html>
