@@ -49,6 +49,14 @@ Een eenvoudige oefenapp voor noten lezen op de piano: elke dag 5 minuten spelen 
 - [ ] Fase 3 — Export/import en afronden
   - Test (Thomas): voortgang overzetten naar een ander apparaat
 
+## Eerstvolgende stappen (tablet bij de piano)
+
+Doel: een Android-tablet (bijv. Lenovo Tab M11 of Samsung Galaxy Tab A9+) als vast apparaat bij de digitale piano. Tot die er is, gewoon op de iPhones.
+
+- [ ] Profielen — meerdere gebruikers op één apparaat, elk met eigen naam, kleur, instellingen (fase, kinderstand, klank) en voortgang; profielkeuze bij het openen; back-up per profiel of alles; bestaande voortgang wordt automatisch het eerste profiel (opslag `piano:v1` → `piano:v2`)
+- [ ] Tabletweergave — liggend op de muziekstandaard: grote notenbalk, klavier/knoppen ernaast, grote tikdoelen
+- [ ] MIDI-koppeling — Web MIDI in Chrome op Android (USB-C naar USB-B kabel naar de piano): exacte toetsen in Note Rush, Spelen en later akkoorden en twee handen; microfoon blijft als reserve. Werkt niet in Safari op iPhone/iPad.
+
 ## Vervolg (afgesproken 19 december)
 
 Volgorde gekozen op wat het snelst richting Bach en Chopin helpt. Na elke fase test Thomas voordat we verdergaan.
@@ -59,7 +67,6 @@ Volgorde gekozen op wat het snelst richting Bach en Chopin helpt. Na elke fase t
 - [ ] Fase 6 — Ritme: notenwaardes op de notenbalk (hele, halve, kwart, achtste, rusten), metronoom, ritme meetikken
 - [ ] Fase 7 — Verder lezen: intervallen (lezen + gehoor), akkoorden (C, F, G, Am), twee notenbalken tegelijk met meer hulplijnen
 - [ ] Fase 8 — Motivatie: weekdoel met voortgangsring, mijlpalen; automatisch naar de volgende fase bij beheersing
-- [ ] Profielen — meerdere gebruikers op één apparaat, elk met eigen naam, kleur, instellingen (fase, kinderstand, klank) en voortgang; profielkeuze bij het openen; back-up per profiel of alles; bestaande voortgang wordt automatisch het eerste profiel (opslag `piano:v1` → `piano:v2`)
 - [ ] Herinnering — dagelijkse herinnering op de telefoon (via Claude, los van de app)
 
 ## Uitleg (filmpjes in de app)
