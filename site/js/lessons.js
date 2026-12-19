@@ -9,7 +9,7 @@ const KBT = { lo: 28, hi: 42 };            // C4 tot C6
 const KBB = { lo: 14, hi: 28 };            // C2 tot C4
 
 export const PARTS = [
-  { title: 'Deel 1 · De basis', ready: true },
+  { title: 'Deel 1 · De basis (met techniek)', ready: true },
   { title: 'Deel 2 · Ritme', ready: false, items: ['Maat en maatsoort', 'Notenwaardes', 'Rusten', 'Puntjes en overbindingen', 'Tellen en de metronoom'] },
   { title: 'Deel 3 · Zwarte toetsen en toonsoorten', ready: false, items: ['Kruizen, mollen en herstellingstekens', 'Voortekening en toonsoort', 'Toonladders'] },
   { title: 'Deel 4 · Harmonie', ready: false, items: ['Intervallen', 'Akkoorden'] },
@@ -17,6 +17,16 @@ export const PARTS = [
 ];
 
 export const LESSONS = [
+  { id: 0, title: 'Handhouding en vingers', sub: 'Ronde vingers, ontspannen pols en vingernummers', scenes: [
+    { t: 'Voordat je speelt: ga rechtop zitten, met je onderarmen ongeveer op de hoogte van de toetsen. Je schouders blijven laag en ontspannen.', keys: { ...KBT } },
+    { t: 'Houd je hand alsof je een kleine bal vasthoudt: ronde vingers, en je speelt met de toppen van je vingers. Niet met platte vingers.', keys: { ...KBT } },
+    { t: 'Je pols blijft los en ongeveer in één lijn met je hand: niet laten hangen en niet omhoog duwen.', keys: { ...KBT } },
+    { t: 'Je vingers hebben nummers: de duim is 1, de wijsvinger 2, de middelvinger 3, de ringvinger 4 en de pink 5. Dat geldt voor beide handen.', keys: { ...KBT, fingers: { 28: 1, 29: 2, 30: 3, 31: 4, 32: 5 } } },
+    { t: 'In de beginpositie ligt je rechterduim op de middelste C. Elke vinger krijgt zijn eigen toets: C, D, E, F, G.', keys: { ...KBT, fingers: { 28: 1, 29: 2, 30: 3, 31: 4, 32: 5 } }, seq: [28, 29, 30, 31, 32] },
+    { t: 'Je linkerhand spiegelt: de pink (5) op de C eronder, de duim (1) op de G.', keys: { lo: 21, hi: 32, fingers: { 21: 5, 22: 4, 23: 3, 24: 2, 25: 1 } }, seq: [21, 22, 23, 24, 25] },
+    { t: 'Voel je spanning in je hand, pols of schouders? Stop even, schud je handen los en begin opnieuw. Langzaam en ontspannen is sneller dan snel en gespannen.', keys: { ...KBT, hl: [28] }, play: [28] }
+  ] },
+
   { id: 1, title: 'Het klavier', sub: 'Zwarte groepjes, de C en het octaaf', scenes: [
     { t: 'Een pianoklavier herhaalt steeds hetzelfde patroon: witte toetsen met groepjes zwarte toetsen ertussen.', keys: { ...KB } },
     { t: 'Kijk naar de zwarte toetsen. Ze staan in groepjes van twee…', keys: { ...KB, hlBlack: [21, 22, 28, 29, 35, 36] } },

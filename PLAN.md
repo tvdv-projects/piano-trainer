@@ -53,7 +53,7 @@ Een eenvoudige oefenapp voor noten lezen op de piano: elke dag 5 minuten spelen 
 
 Zonder docent bewaakt de app de techniek, zodat er geen verkeerde gewoontes insluipen.
 
-- [ ] Uitleg techniek (nieuw, vóór deel 1): handhouding (ronde vingers, ontspannen pols, lage schouders), vingernummers 1–5 en ontspanning
+- [x] Uitleg techniek (nieuw, vóór deel 1): handhouding (ronde vingers, ontspannen pols, lage schouders), vingernummers 1–5 en ontspanning
 - [ ] Vingerzetting bij de liedjes: vingernummers boven de noten (aan/uit in Instellingen)
 - [ ] Wekelijkse techniekcheck: herinnering in de app om je handen te filmen tijdens een liedje en 4 punten te controleren
 
@@ -61,10 +61,11 @@ Zonder docent bewaakt de app de techniek, zodat er geen verkeerde gewoontes insl
 
 De app bepaalt wat je volgende stap is, zodat je zonder docent toch in een logische volgorde leert.
 
-- [ ] Kaart ‘Vandaag’ op het startscherm: één duidelijke volgende stap (een les, een oefening of de dagtraining)
-- [ ] Regels per les in `lessons.js` (bijv. `unlock: { after: 'les-3', phase: 3, days: 7, accuracy: 85 }`), zodat het leerpad uitbreidbaar is
-- [ ] Nieuw-concept-melding: komt in een oefening voor het eerst iets nieuws voor (bassleutel, hulplijn, kruis), dan eerst een korte melding ‘Nieuw: … — bekijk de uitleg (1 min)’
+- [x] Kaart ‘Vandaag’ op het startscherm: één duidelijke volgende stap (een les, een oefening of de dagtraining)
+- [x] Regels per les in `path.js` (bijv. `unlock: { after: 'les-3', phase: 3, days: 7, accuracy: 85 }`), zodat het leerpad uitbreidbaar is
+- [x] Nieuw-concept-melding (nu: bassleutel): komt in een oefening voor het eerst iets nieuws voor (bassleutel, hulplijn, kruis), dan eerst een korte melding ‘Nieuw: … — bekijk de uitleg (1 min)’
 - [ ] Koppeling met fases: een nieuwe fase begint met de bijbehorende les; bij beheersing stelt de app de volgende fase voor (samen met fase 8)
+- [x] Oefening per les: na elke les een eigen oefening met doel (bijv. 20 noten goed); pas daarna gaat het leerpad verder
 - [ ] Herhaling: lessen met lage scores in de oefeningen komen na een tijdje terug als ‘opfrisser’
 - Startvolgorde: Techniek → Het klavier → De notenbalk → De vioolsleutel → (fase 1–2) Slim lezen → Hulplijnen → (fase 3) De bassleutel → (later) Ritme, zwarte toetsen, harmonie, twee handen
 

@@ -1,0 +1,32 @@
+// Leerpad: welke les wanneer aan de beurt is. Regels per les:
+// after = eerst deze les, phase = vanaf deze fase (of eerder als je verder bent), days = aantal oefendagen.
+// Een les is ‘aanbevolen’ zodra aan alle regels is voldaan; openen kan altijd.
+export const PATH = [
+  { id: 0 },
+  { id: 1, after: 0 },
+  { id: 2, after: 1 },
+  { id: 3, after: 2 },
+  { id: 6, after: 3, days: 2 },
+  { id: 5, after: 6, days: 4, orPhase: 2 },
+  { id: 4, after: 5, phase: 3 }
+];
+
+const phaseNames = { 2: 'week 3–4', 3: 'week 5–6 (bassleutel)', 4: 'week 7–8' };
+
+// ctx = { done: Set van les-ids, phase: getal, days: aantal dagen met oefening }
+export function status(step, ctx, titleOf) {
+  if (ctx.done.has(step.id)) return { state: 'done' };
+  const why = [];
+  if (step.after !== undefined && !ctx.done.has(step.after)) why.push('na ‘' + titleOf(step.after) + '’');
+  const phaseOk = step.phase === undefined || ctx.phase >= step.phase;
+  if (!phaseOk) why.push('vanaf fase ' + phaseNames[step.phase]);
+  if (step.days !== undefined && ctx.days < step.days && !(step.orPhase && ctx.phase >= step.orPhase)) {
+    why.push(`na ${step.days} dagen oefenen (nu ${ctx.days})`);
+  }
+  return why.length ? { state: 'later', why: why.join(', ') } : { state: 'ready' };
+}
+
+export function nextStep(ctx, titleOf) {
+  for (const s of PATH) { const st = status(s, ctx, titleOf); if (st.state === 'ready') return s; }
+  return null;
+}

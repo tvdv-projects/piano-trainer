@@ -1,9 +1,14 @@
 // Uitleg-speler: speelt een les af als een filmpje (scènes met tekst, notenbalk, klavier en geluid).
-import { drawStaff, NAMES } from './music.js?v=23';
-import { playTone } from './sound.js?v=23';
-import { LESSONS, PARTS } from './lessons.js?v=23';
+import { drawStaff, NAMES } from './music.js?v=24';
+import { playTone } from './sound.js?v=24';
+import { LESSONS, PARTS } from './lessons.js?v=24';
+import { PATH, status } from './path.js?v=24';
 
 const $ = id => document.getElementById(id);
+// Koppeling met de app: welke lessen klaar zijn, en de context voor het leerpad.
+let hooks = { isDone: () => false, markDone: () => {}, ctx: () => ({ done: new Set(), phase: 1, days: 0 }) };
+export function setLessonHooks(h) { hooks = h; }
+export const titleOf = id => (LESSONS.find(l => l.id === id) || {}).title || '';
 const STEP = 560;      // ms tussen noten in een reeks
 let lesson = null, idx = 0, playing = false, timers = [];
 
@@ -11,14 +16,15 @@ const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 
 // Klavier tekenen: witte toetsen lo..hi, zwarte toetsen ter oriëntatie.
-function drawKeys(el, { lo, hi, hl = [], hlBlack = [], labels = false, cur = null }) {
+function drawKeys(el, { lo, hi, hl = [], hlBlack = [], labels = false, cur = null, fingers = null }) {
   const n = hi - lo + 1;
   let w = '', b = '';
   for (let k = lo; k <= hi; k++) {
     const l = k % 7, i = k - lo;
     const cls = [hl.includes(k) ? 'hl' : '', cur === k ? 'cur' : ''].join(' ');
     const lbl = labels || l === 0 ? `<span>${l === 0 && k === 28 ? 'C·' : NAMES[l]}</span>` : '';
-    w += `<i class="w ${cls}">${labels || l === 0 ? lbl : ''}</i>`;
+    const f = fingers && fingers[k] ? `<b class="fing">${fingers[k]}</b>` : '';
+    w += `<i class="w ${cls}">${f}${labels || l === 0 ? lbl : ''}</i>`;
     if ([0, 1, 3, 4, 5].includes(l) && k < hi) {
       b += `<i class="b ${hlBlack.includes(k) ? 'hl' : ''}" style="left:calc(${(i + 1) / n * 100}% - ${0.3 / n * 100}%);width:${0.6 / n * 100}%"></i>`;
     }
@@ -82,11 +88,13 @@ function setPlaying(on) {
 }
 
 function finish() {
-  const next = LESSONS.find(l => l.id === lesson.id + 1);
+  const order = PATH.map(p => p.id), pos = order.indexOf(lesson.id);
+  const next = LESSONS.find(l => l.id === order[pos + 1]);
   $('lsEnd').hidden = false;
+  $('lsPractice').href = '#oefen-' + lesson.id;
   $('lsNextLesson').hidden = !next;
   if (next) { $('lsNextLesson').href = '#les-' + next.id; $('lsNextLesson').textContent = 'Volgende: ' + next.title; }
-  try { const done = JSON.parse(localStorage.getItem('piano:lessen') || '[]'); if (!done.includes(lesson.id)) { done.push(lesson.id); localStorage.setItem('piano:lessen', JSON.stringify(done)); } } catch (e) {}
+  hooks.markDone(lesson.id);
 }
 
 export function openLesson(id) {
@@ -99,14 +107,21 @@ export function openLesson(id) {
 export function stopLesson() { clearTimers(); setPlaying(false); }
 
 export function renderLessonList(el) {
-  let done = [];
-  try { done = JSON.parse(localStorage.getItem('piano:lessen') || '[]'); } catch (e) {}
-  el.innerHTML = PARTS.map(p => {
-    const items = p.ready
-      ? LESSONS.map(l => `<a class="lrow" href="#les-${l.id}"><span class="lnum ${done.includes(l.id) ? 'done' : ''}">${done.includes(l.id) ? '✓' : l.id}</span><span><b>${l.title}</b><small>${l.sub}</small></span><svg class="chev"><use href="#i-chev"/></svg></a>`).join('')
-      : p.items.map(x => `<div class="lrow soon"><span class="lnum">·</span><span><b>${x}</b><small>Binnenkort</small></span></div>`).join('');
-    return `<p class="gtitle">${p.title}</p><div class="group">${items}</div>`;
-  }).join('');
+  const ctx = hooks.ctx();
+  const row = id => {
+    const l = LESSONS.find(x => x.id === id), st = status(PATH.find(p => p.id === id), ctx, titleOf);
+    const n = PATH.findIndex(p => p.id === id) + 1;
+    const badge = st.state === 'done' ? '<span class="lnum done">✓</span>' : `<span class="lnum ${st.state === 'ready' ? 'ready' : ''}">${n}</span>`;
+    const sub = st.state === 'later' ? `Later: ${st.why}` : st.state === 'ready' ? 'Aanbevolen: nu aan de beurt' : l.sub;
+    return `<a class="lrow ${st.state}" href="#les-${l.id}">${badge}<span><b>${l.title}</b><small>${sub}</small></span><svg class="chev"><use href="#i-chev"/></svg></a>`;
+  };
+  const doneN = PATH.filter(p => ctx.done.has(p.id)).length;
+  el.innerHTML = `<p class="pathbar"><span style="width:${doneN / PATH.length * 100}%"></span></p><p class="gtitle">Leerpad · ${doneN} van ${PATH.length} lessen</p>`
+    + PARTS.map(p => {
+      const items = p.ready ? PATH.map(s => row(s.id)).join('')
+        : p.items.map(x => `<div class="lrow soon"><span class="lnum">·</span><span><b>${x}</b><small>Binnenkort</small></span></div>`).join('');
+      return `<p class="gtitle">${p.title}</p><div class="group">${items}</div>`;
+    }).join('');
 }
 
 // Bediening

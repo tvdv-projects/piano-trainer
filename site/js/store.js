@@ -4,6 +4,8 @@ const KEY = 'piano:v1';
 
 const empty = () => ({
   version: 1,
+  lessons: [],
+  practiced: [],
   settings: { phase: '1', kid: false, sensitivity: 0.5, useMic: true, nameInput: 'text', sound: true, song: 'ode', voice: 'piano', keyLabels: 'c', colorNotes: false, theme: 'system', onboarded: false },
   days: {}
 });
@@ -14,8 +16,13 @@ export function load() {
     if (!raw) return empty();
     const data = JSON.parse(raw);
     const base = empty();
+    let lessons = Array.isArray(data.lessons) ? data.lessons : [];
+    // Oude opslag van afgeronde lessen (vóór versie 24) overnemen.
+    try { const old = JSON.parse(localStorage.getItem('piano:lessen') || '[]'); old.forEach(id => { if (!lessons.includes(id)) lessons.push(id); }); } catch (e) {}
     return {
       version: 1,
+      lessons,
+      practiced: Array.isArray(data.practiced) ? data.practiced : [],
       settings: { ...base.settings, ...(data.settings || {}) },
       days: data.days || {}
     };
@@ -45,7 +52,7 @@ export const dayKey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' +
 
 // Back-up als tekst (JSON). Herkenbaar aan "app" en met versienummer voor latere versies.
 export function exportText(data) {
-  return JSON.stringify({ app: 'piano-trainer', version: 1, exported: new Date().toISOString(), settings: data.settings, days: data.days });
+  return JSON.stringify({ app: 'piano-trainer', version: 1, exported: new Date().toISOString(), settings: data.settings, days: data.days, lessons: data.lessons || [], practiced: data.practiced || [] });
 }
 
 // Terugzetten: voegt samen in plaats van te overschrijven. Per dag en per veld telt de hoogste waarde,
@@ -73,5 +80,7 @@ export function importText(data, text) {
     data.days[day] = out;
     n++;
   }
+  if (Array.isArray(inc.lessons)) { data.lessons ||= []; inc.lessons.forEach(id => { if (typeof id === 'number' && !data.lessons.includes(id)) data.lessons.push(id); }); }
+  if (Array.isArray(inc.practiced)) { data.practiced ||= []; inc.practiced.forEach(id => { if (typeof id === 'number' && !data.practiced.includes(id)) data.practiced.push(id); }); }
   return n;
 }

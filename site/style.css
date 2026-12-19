@@ -255,3 +255,33 @@ html.standalone{--top:max(env(safe-area-inset-top,0px),54px)}
 .backupstep b{display:block}
 .backupstep small{display:block;color:var(--mute);font-size:14px;margin:2px 0 8px}
 [data-native]{margin:0 0 12px}
+.today{display:block;text-decoration:none;border-radius:var(--r);padding:16px;background:var(--surface);box-shadow:var(--shadow);border-left:0;position:relative;overflow:hidden}
+.today::before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:var(--acc)}
+.today .tl{display:block;font-size:12px;font-weight:600;color:var(--acc);margin-bottom:2px}
+.today b{display:block;font-size:18px;line-height:1.25}
+.today span:last-child{display:block;color:var(--mute);font-size:14px}
+.today.done::before{background:var(--ok)}
+.today.done .tl{color:var(--ok)}
+.concept{display:flex;align-items:center;gap:10px;background:light-dark(#fff1ee,#2a1714);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-weight:600;font-size:14px}
+.concept[hidden]{display:none}
+.concept span{flex:1}
+.concept .btn{min-height:38px;text-decoration:none;display:inline-flex;align-items:center;padding:0 14px}
+.concept .x{background:none;border:0;font-size:22px;color:var(--mute);min-height:38px;padding:0 6px}
+.phasetip{margin:0;padding:0 16px 12px;font-size:14px;color:var(--acc)}
+.phasetip[hidden]{display:none}
+.phasetip a{color:inherit;font-weight:700}
+.pathbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:14px 4px 0}
+.pathbar span{display:block;height:100%;background:var(--ok);border-radius:99px}
+.lnum.ready{background:var(--acc);color:#fff}
+.lrow.later{opacity:.75}
+.kb .w .fing{position:absolute;top:64%;font-size:13px;color:var(--acc)}
+.kb .w{position:relative}
+.oefen{background:var(--surface);border-radius:var(--r);padding:12px 16px;box-shadow:var(--shadow);margin-bottom:12px}
+.oefen[hidden]{display:none}
+.oefen .hint{margin:0 0 8px}
+.obar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.obar div{height:100%;width:0;background:var(--ok);border-radius:99px;transition:width .3s}
+.otxt{font-size:13px;color:var(--mute);margin-top:4px;font-variant-numeric:tabular-nums}
+.odone{margin-top:8px;color:var(--ok);font-size:15px}
+.odone[hidden]{display:none}
+.odone a{color:inherit;font-weight:700;margin-left:6px}

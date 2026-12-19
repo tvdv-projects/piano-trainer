@@ -1,12 +1,14 @@
-import { load, save, askPersist, dayKey, exportText, importText } from './store.js?v=23';
-import { NAMES, PHASES, KID_RANGE, SONGS, drawStaff, rand, randomLine, setNoteColors, NOTE_COLORS } from './music.js?v=23';
-import { openLesson, stopLesson, renderLessonList } from './uitleg.js?v=23';
-import { Listener, letterOf, NAMES12 } from './pitch.js?v=23';
-import { playRight, playWrong, playTone, VOICES, setVoice, unlockAudio } from './sound.js?v=23';
+import { load, save, askPersist, dayKey, exportText, importText } from './store.js?v=24';
+import { NAMES, PHASES, KID_RANGE, SONGS, drawStaff, rand, randomLine, setNoteColors, NOTE_COLORS } from './music.js?v=24';
+import { openLesson, stopLesson, renderLessonList, setLessonHooks, titleOf } from './uitleg.js?v=24';
+import { nextStep, PATH } from './path.js?v=24';
+const PATH_IDS = () => PATH.map(p => p.id);
+import { Listener, letterOf, NAMES12 } from './pitch.js?v=24';
+import { playRight, playWrong, playTone, VOICES, setVoice, unlockAudio } from './sound.js?v=24';
 
 const $ = id => document.getElementById(id);
 // Bij elke release ophogen, samen met version.json en ?v= in index.html en de imports.
-const APP_VERSION = 23;
+const APP_VERSION = 24;
 const DUR = 300; // seconden per blok in de dagtraining
 const pad = n => String(n).padStart(2, '0');
 const fmt = s => Math.floor(s / 60) + ':' + pad(s % 60);
@@ -28,7 +30,32 @@ const LABEL = { rush: 'Note Rush', play: 'Spelen', name: 'Benoemen', ear: 'Gehoo
 const st = { block: 'rush', left: { rush: DUR, play: DUR, name: DUR } };
 let timer = null;
 
-const ranges = () => (data.settings.kid ? KID_RANGE : PHASES[data.settings.phase]);
+// Oefening bij een les: tijdelijk eigen bereik en doel.
+// mode: 'name' (benoemen), 'play' (spelen, regels) of 'rush' (losse noten). goal = aantal goede noten.
+const PRACTICE = {
+  0: { mode: 'play', ranges: [['t', 28, 32]], goal: 20, hint: 'Speel met vinger 1 tot en met 5 op C tot en met G. Ronde vingers, ontspannen pols.' },
+  1: { mode: 'name', ranges: [['t', 28, 35]], goal: 15, piano: true, hint: 'Zoek de juiste toets op het klavier. Tip: de C staat links van de twee zwarte toetsen.' },
+  2: { mode: 'name', ranges: [['t', 28, 32]], goal: 20, hint: 'Lijn of tussenruimte? Tel vanaf de middelste C.' },
+  3: { mode: 'name', ranges: [['t', 28, 38]], goal: 25, hint: 'Gebruik je ankernoten: de middelste C en de G.' },
+  6: { mode: 'play', ranges: [['t', 28, 33]], goal: 24, hint: 'Lees de vorm: stap of sprong, omhoog of omlaag.' },
+  5: { mode: 'name', ranges: [['t', 25, 28], ['t', 38, 42]], goal: 20, hint: 'Tel vanaf een noot die je kent: de middelste C of de bovenste lijn (F).' },
+  4: { mode: 'name', ranges: [['b', 18, 28]], goal: 25, hint: 'Ankernoten in de bas: de F tussen de puntjes en de middelste C erboven.' }
+};
+let override = null, oefenCount = 0;
+const ranges = () => (override ? override.ranges : data.settings.kid ? KID_RANGE : PHASES[data.settings.phase]);
+function oefenHit(n = 1) {
+  if (!override) return;
+  oefenCount = Math.min(override.goal, oefenCount + n);
+  $('oefenFill').style.width = (oefenCount / override.goal * 100) + '%';
+  $('oefenTxt').textContent = `${oefenCount} van ${override.goal}`;
+  if (oefenCount >= override.goal && !override.done) {
+    override.done = true;
+    data.practiced ||= [];
+    if (!data.practiced.includes(override.id)) data.practiced.push(override.id);
+    persist();
+    $('oefenDone').hidden = false;
+  }
+}
 const pickRange = () => { const r = ranges(); return r[rand(0, r.length - 1)]; };
 
 /* ---------- Spelen ---------- */
@@ -73,6 +100,7 @@ function setPlayMode(m) {
 const song = () => SONGS.find(x => x.id === data.settings.song) || SONGS[0];
 function lineDone() {
   lines++;
+  if (override && !listener) oefenHit(line.length); // zelf gecontroleerd: hele regel telt
   if (playMode === 'song') {
     odePos += 8;
     if (odePos >= song().notes.length) { odePos = 0; $('stars').textContent = 'Liedje af!'; }
@@ -144,6 +172,7 @@ function onNote(midi) {
   d.playAvgMs = Math.round((d.playAvgMs || 0) + (ms - (d.playAvgMs || 0)) / d.playNotes);
   persist();
   pos++;
+  oefenHit();
   noteAt = performance.now();
   if (playMode === 'single') {
     $('stars').textContent = ms < 1500 ? '★★★' : ms < 3000 ? '★★' : '★';
@@ -231,7 +260,7 @@ function setMicUi() {
 /* ---------- Benoemen ---------- */
 let nNote = null, nShownAt = 0, lock = false, nRange = [28, 32];
 const CHEERS = ['Super!', 'Goed zo!', 'Top!', 'Knap!', 'Yes!'];
-const pianoMode = () => data.settings.nameInput === 'piano';
+const pianoMode = () => (override && override.piano) || data.settings.nameInput === 'piano';
 function buildKeys() {
   const n = data.settings.kid ? 5 : 7; // kinderstand: alleen C tot G
   $('keys').innerHTML = NAMES.slice(0, n).map((x, i) => `<button data-i="${i}"${data.settings.colorNotes ? ` style="border-bottom:5px solid ${NOTE_COLORS[i]}"` : ''}>${x}</button>`).join('');
@@ -278,6 +307,7 @@ function answer(i, key = null) {
   const d = day(), ok = key === null ? nNote % 7 === i : key === nNote;
   d.total = (d.total || 0) + 1;
   if (ok) {
+    oefenHit();
     d.correct = (d.correct || 0) + 1;
     const ms = performance.now() - nShownAt;
     d.avgMs = Math.round((d.avgMs || 0) + (ms - (d.avgMs || 0)) / d.correct);
@@ -408,6 +438,41 @@ function stop() {
   persist(); renderTimer();
 }
 
+/* ---------- Leerpad ---------- */
+const pathCtx = () => ({
+  done: new Set(data.lessons || []),
+  phase: data.settings.kid ? 1 : +data.settings.phase,
+  days: Object.values(data.days).filter(d => mins(d) > 0).length
+});
+setLessonHooks({
+  isDone: id => (data.lessons || []).includes(id),
+  markDone: id => { data.lessons ||= []; if (!data.lessons.includes(id)) { data.lessons.push(id); persist(); } },
+  ctx: pathCtx
+});
+function renderToday() {
+  const ctx = pathCtx(), step = nextStep(ctx, titleOf), todayMin = mins(data.days[today]);
+  let html;
+  const toPractice = PATH_IDS().find(id => (data.lessons || []).includes(id) && !(data.practiced || []).includes(id) && PRACTICE[id]);
+  if (toPractice !== undefined) {
+    html = `<a class="today lesson" href="#oefen-${toPractice}"><span class="tl">Volgende stap</span><b>Oefen: ${titleOf(toPractice)}</b><span>Korte oefening bij de les van net (${PRACTICE[toPractice].goal} noten)</span></a>`;
+  } else if (step) {
+    html = `<a class="today lesson" href="#les-${step.id}"><span class="tl">Volgende stap</span><b>Les: ${titleOf(step.id)}</b><span>Korte uitleg van 1 à 2 minuten</span></a>`;
+  } else if (todayMin < 15) {
+    html = `<a class="today" href="#training"><span class="tl">Vandaag</span><b>Doe je dagtraining</b><span>${todayMin ? `Nog ${15 - todayMin} minuten te gaan` : '15 minuten: Note Rush, spelen en benoemen'}</span></a>`;
+  } else {
+    html = `<div class="today done"><span class="tl">Vandaag</span><b>Goed gedaan, je hebt vandaag geoefend!</b><span>Zin in meer? Probeer Gehoor of een liedje bij Spelen.</span></div>`;
+  }
+  $('today').innerHTML = html;
+}
+// Nieuw onderwerp in een oefening: eerst de uitleg aanbieden.
+const CONCEPTS = [{ lesson: 4, text: 'Nieuw: de bassleutel', test: () => ranges().some(r => r[0] === 'b') }];
+const dismissed = new Set();
+function checkConcept() {
+  const c = CONCEPTS.find(c => !dismissed.has(c.lesson) && !(data.lessons || []).includes(c.lesson) && c.test());
+  $('concept').hidden = !c;
+  if (c) { $('conceptText').textContent = c.text + ': bekijk eerst de uitleg (1 min)'; $('conceptGo').href = '#les-' + c.lesson; $('conceptX').onclick = () => { dismissed.add(c.lesson); $('concept').hidden = true; }; }
+}
+
 /* ---------- Dashboard ---------- */
 const mins = d => (d ? Math.round(((d.rush || 0) + (d.play || 0) + (d.name || 0) + (d.ear || 0)) / 60) : 0);
 function lastDays(n) {
@@ -416,6 +481,7 @@ function lastDays(n) {
   return out;
 }
 function renderDash() {
+  renderToday();
   const k14 = lastDays(14), k7 = k14.slice(7);
   const max = Math.max(10, ...k14.map(k => mins(data.days[k])));
   $('bars').innerHTML = k14.map(k => {
@@ -473,6 +539,8 @@ function route() {
   if (!['noterush', 'spelen', 'training'].includes(h) && listener) { listener.stop(); listener = null; setMicUi(); if (line.length) drawPlay(); }
   $('vHome').hidden = $('vPractice').hidden = $('vSettings').hidden = true;
   stopLesson();
+  if (override && !h.startsWith('oefen-')) { override = null; nNote = null; line = []; buildKeys(); }
+  $('oefenBox').hidden = true;
   if (h === 'uitleg' || h.startsWith('les-')) {
     $('vHome').hidden = $('vPractice').hidden = $('vSettings').hidden = true;
     view = 'uitleg';
@@ -486,6 +554,17 @@ function route() {
     view = 'settings';
     $('setBack').href = prevHash && prevHash !== '#instellingen' ? prevHash : '#';
     $('vSettings').hidden = false;
+  } else if (h.startsWith('oefen-') && PRACTICE[+h.slice(6)]) {
+    const id = +h.slice(6), p = PRACTICE[id];
+    override = { ...p, id, done: false }; oefenCount = 0;
+    view = 'practice'; mode = p.mode;
+    $('pTitle').textContent = 'Oefenen: ' + titleOf(id);
+    $('timerBox').hidden = true; $('vPractice').hidden = false;
+    $('oefenBox').hidden = false; $('oefenDone').hidden = true; $('oefenHint').textContent = p.hint;
+    nNote = null; line = []; buildKeys();
+    showBlock(p.mode === 'play' ? 'play' : p.mode);
+    if (p.mode === 'play') setPlayMode('line');
+    oefenHit(0); activity();
   } else if (['training', 'noterush', 'spelen', 'benoemen', 'gehoor'].includes(h)) {
     view = 'practice';
     mode = { training: 'training', noterush: 'rush', spelen: 'play', benoemen: 'name', gehoor: 'ear' }[h];
@@ -493,6 +572,7 @@ function route() {
     $('timerBox').hidden = mode !== 'training';
     $('vPractice').hidden = false;
     if (mode === 'training') setBlock(st.block); else showBlock(mode);
+    checkConcept();
     renderPlayInfo();
     activity();
   } else {
@@ -567,7 +647,11 @@ $('piano').onclick = e => { const b = e.target.closest('button'); if (b) answer(
 const setInput = m => { data.settings.nameInput = m; persist(); buildKeys(); if (m === 'piano' && nNote !== null) buildPiano(...pianoSpan(...nRange)); };
 $('nText').onclick = () => setInput('text');
 $('nPiano').onclick = () => setInput('piano');
-$('phase').onchange = e => { data.settings.phase = e.target.value; persist(); applySettings(); };
+$('phase').onchange = e => {
+  data.settings.phase = e.target.value; persist(); applySettings();
+  const needBass = +e.target.value >= 3 && !(data.lessons || []).includes(4);
+  $('phaseTip').hidden = !needBass;
+};
 $('kid').onchange = e => { data.settings.kid = e.target.checked; persist(); applySettings(); };
 $('sound').onchange = e => { data.settings.sound = e.target.checked; persist(); };
 $('sens').oninput = e => { data.settings.sensitivity = +e.target.value; persist(); listener?.setSensitivity(+e.target.value); };
