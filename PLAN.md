@@ -47,8 +47,19 @@ Een eenvoudige oefenapp voor noten lezen op de piano: elke dag 5 minuten spelen 
 - [ ] Fase 3 — Export/import en afronden
   - Test (Thomas): voortgang overzetten naar een ander apparaat
 
+## Vervolg (afgesproken 19 december)
+
+Volgorde gekozen op wat het snelst richting Bach en Chopin helpt. Na elke fase test Thomas voordat we verdergaan.
+
+- [ ] Fase 3 — Praktisch: export/import van voortgang, app op beginscherm (icoon, manifest, offline via service worker)
+- [ ] Fase 4 — Slimme herhaling: statistiek per noot, lastige noten vaker, overzicht per noot op het dashboard
+- [ ] Fase 5 — Kruizen en mollen: zwarte toetsen in alle oefeningen (lezen, spelen, schermklavier, gehoor), Menuet in G (Petzold) als liedje
+- [ ] Fase 6 — Ritme: notenwaardes op de notenbalk (hele, halve, kwart, achtste, rusten), metronoom, ritme meetikken
+- [ ] Fase 7 — Verder lezen: intervallen (lezen + gehoor), akkoorden (C, F, G, Am), twee notenbalken tegelijk met meer hulplijnen
+- [ ] Fase 8 — Motivatie: weekdoel met voortgangsring, mijlpalen; automatisch naar de volgende fase bij beheersing
+- [ ] Herinnering — dagelijkse herinnering op de telefoon (via Claude, los van de app)
+
 ## Later (optioneel)
 
-- Notenwaardes tonen (hele, halve, kwart, achtste noten) en ritme oefenen. De liedjes hebben hun duur al in de data (`dur`).
 
 - Synchroniseren tussen apparaten via een privé-gist of een inlog.
