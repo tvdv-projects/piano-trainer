@@ -59,6 +59,7 @@ Volgorde gekozen op wat het snelst richting Bach en Chopin helpt. Na elke fase t
 - [ ] Fase 6 — Ritme: notenwaardes op de notenbalk (hele, halve, kwart, achtste, rusten), metronoom, ritme meetikken
 - [ ] Fase 7 — Verder lezen: intervallen (lezen + gehoor), akkoorden (C, F, G, Am), twee notenbalken tegelijk met meer hulplijnen
 - [ ] Fase 8 — Motivatie: weekdoel met voortgangsring, mijlpalen; automatisch naar de volgende fase bij beheersing
+- [ ] Profielen — meerdere gebruikers op één apparaat, elk met eigen naam, kleur, instellingen (fase, kinderstand, klank) en voortgang; profielkeuze bij het openen; back-up per profiel of alles; bestaande voortgang wordt automatisch het eerste profiel (opslag `piano:v1` → `piano:v2`)
 - [ ] Herinnering — dagelijkse herinnering op de telefoon (via Claude, los van de app)
 
 ## Uitleg (filmpjes in de app)
