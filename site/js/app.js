@@ -1,9 +1,11 @@
-import { load, save, askPersist, dayKey, exportText, importText } from './store.js?v=14';
-import { NAMES, PHASES, KID_RANGE, SONGS, drawStaff, rand, randomLine } from './music.js?v=14';
-import { Listener, letterOf, NAMES12 } from './pitch.js?v=14';
-import { playRight, playWrong, playTone, VOICES, setVoice } from './sound.js?v=14';
+import { load, save, askPersist, dayKey, exportText, importText } from './store.js?v=15';
+import { NAMES, PHASES, KID_RANGE, SONGS, drawStaff, rand, randomLine } from './music.js?v=15';
+import { Listener, letterOf, NAMES12 } from './pitch.js?v=15';
+import { playRight, playWrong, playTone, VOICES, setVoice } from './sound.js?v=15';
 
 const $ = id => document.getElementById(id);
+// Bij elke release ophogen, samen met version.json en ?v= in index.html en de imports.
+const APP_VERSION = 15;
 const DUR = 300; // seconden per blok in de dagtraining
 const pad = n => String(n).padStart(2, '0');
 const fmt = s => Math.floor(s / 60) + ':' + pad(s % 60);
@@ -549,6 +551,46 @@ function doImport(text) {
 $('impGo').onclick = () => { if (!$('impText').value.trim()) return setMsg('Plak eerst een back-up in het tekstvak.', true); doImport($('impText').value); };
 $('impText').oninput = () => setMsg('');
 $('impFile').onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(doImport); e.target.value = ''; };
+
+/* ---------- Updates ---------- */
+$('ver').textContent = 'Versie ' + APP_VERSION;
+$('verLbl').firstChild.textContent = 'Versie ' + APP_VERSION;
+async function latestVersion() {
+  const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+  if (!r.ok) throw new Error('niet bereikbaar');
+  return (await r.json()).version;
+}
+async function checkUpdate(manual = false) {
+  if (manual) $('updState').textContent = 'Bezig met zoeken…';
+  try {
+    const v = await latestVersion();
+    const newer = v > APP_VERSION;
+    $('updBanner').hidden = !newer;
+    $('updText').textContent = `Versie ${v} is beschikbaar`;
+    $('updState').textContent = newer ? `Versie ${v} is beschikbaar` : 'Je hebt de nieuwste versie';
+    $('updCheck').textContent = newer ? 'Bijwerken' : 'Zoek naar update';
+    $('updCheck').classList.toggle('primary', newer);
+    return newer;
+  } catch (e) {
+    if (manual) $('updState').textContent = 'Geen verbinding. Probeer het later opnieuw.';
+    return false;
+  }
+}
+// Haalt de nieuwste versie op: leegt de offline-cache, ververst de service worker en laadt opnieuw.
+async function updateNow() {
+  persist();
+  $('updState').textContent = 'Bijwerken…';
+  try {
+    if ('caches' in window) for (const k of await caches.keys()) await caches.delete(k);
+    const reg = await navigator.serviceWorker?.getRegistration();
+    await reg?.update();
+  } catch (e) { /* toch opnieuw laden */ }
+  location.reload();
+}
+$('updCheck').onclick = async () => { if ($('updCheck').classList.contains('primary')) return updateNow(); await checkUpdate(true); };
+$('updNow').onclick = updateNow;
+checkUpdate();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
 
 /* ---------- Beginscherm en offline ---------- */
 const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;

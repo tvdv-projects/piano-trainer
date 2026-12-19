@@ -169,3 +169,7 @@ textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);bor
 .setmsg{margin:0;padding:0 16px 12px;font-size:14px;color:var(--ok);min-height:1em}
 .setmsg.err{color:var(--bad)}
 .group[hidden],.gtitle[hidden]{display:none}
+.update{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--acc);color:#fff;padding:calc(10px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-left)) 10px;font-weight:600;font-size:15px}
+.update[hidden]{display:none}
+.update button{background:#fff;color:var(--acc);border:0;padding:0 16px;font-weight:700;min-height:38px}
+.update+header{padding-top:18px}

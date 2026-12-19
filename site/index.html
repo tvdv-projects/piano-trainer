@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -31,6 +31,10 @@
 
 <!-- Start: menu en dashboard -->
 <section class="view" id="vHome">
+  <div class="update" id="updBanner" hidden>
+    <span id="updText">Nieuwe versie beschikbaar</span>
+    <button id="updNow">Bijwerken</button>
+  </div>
   <header>
     <div class="wrap">
       <div class="top">
@@ -79,7 +83,7 @@
       <div><b>Benoemen</b><span>Zie een noot, tik de naam</span></div>
       <svg class="chev"><use href="#i-chev"/></svg>
     </a>
-    <p class="foot">Je voortgang staat alleen op dit apparaat. · Versie 14</p>
+    <p class="foot">Je voortgang staat alleen op dit apparaat. · <span id="ver">Versie</span></p>
   </main>
 </section>
 
@@ -235,6 +239,13 @@
       </div>
       <p class="setmsg" id="setMsg" aria-live="polite"></p>
     </div>
+    <p class="gtitle">Versie</p>
+    <div class="group">
+      <div class="item">
+        <span class="lbl" id="verLbl">Versie<small id="updState">Controleert of er een nieuwere versie is</small></span>
+        <button class="btn" id="updCheck">Zoek naar update</button>
+      </div>
+    </div>
     <p class="gtitle" id="installTitle">Op je beginscherm</p>
     <div class="group" id="installBox">
       <div class="item col">
@@ -244,6 +255,6 @@
   </main>
 </section>
 
-<script type="module" src="js/app.js?v=14"></script>
+<script type="module" src="js/app.js?v=15"></script>
 </body>
 </html>

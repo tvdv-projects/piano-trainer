@@ -12,7 +12,7 @@ Live: https://tvdv-projects.github.io/piano-trainer/
 - `site/js/app.js`: navigatie (#training, #spelen, #benoemen, #instellingen), timer, spelen, benoemen, dashboard.
 - `site/js/pitch.js`: toonhoogteherkenning via de microfoon (autocorrelatie) en aanslagdetectie: een noot telt alleen bij een nieuwe aanslag (snelle volumestijging), of bij legato als de toon duidelijk verandert.
 - `site/js/clefs.js`: omtrekken van de viool- en bassleutel (uit GNU FreeSerif).
-- Bij een wijziging aan CSS of JS: verhoog `?v=` in `index.html` en in de imports, zodat browsers de nieuwe versie laden.
+- Nieuwe versie uitbrengen: verhoog op dezelfde waarde `APP_VERSION` (`site/js/app.js`), `site/version.json` en `?v=` in `index.html` en de imports. De app vergelijkt `version.json` met `APP_VERSION` en toont dan ‘Bijwerken’.
 
 ## Offline en beginscherm
 

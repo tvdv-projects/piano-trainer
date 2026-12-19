@@ -1,7 +1,7 @@
 // Service worker: de app werkt ook offline.
 // - Pagina (HTML): eerst het netwerk, zodat updates meteen zichtbaar zijn; offline uit de cache.
 // - Overige bestanden (JS, CSS, iconen, lettertypes): uit de cache, op de achtergrond ververst.
-const CACHE = 'piano-v1';
+const CACHE = 'piano-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -18,6 +18,7 @@ self.addEventListener('fetch', e => {
   const sameOrigin = url.origin === location.origin;
   const isFont = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
   if (!sameOrigin && !isFont) return;
+  if (sameOrigin && url.pathname.endsWith('/version.json')) return; // altijd vers van het netwerk
 
   if (req.mode === 'navigate') {
     e.respondWith(
