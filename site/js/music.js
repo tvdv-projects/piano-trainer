@@ -1,4 +1,4 @@
-import { CLEFS } from './clefs.js?v=13';
+import { CLEFS } from './clefs.js?v=14';
 
 // Noten als diatonische index: C4 (middelste C) = 28, D4 = 29, ... B4 = 34, C5 = 35.
 // index % 7 geeft de notennaam: 0 = C, 1 = D, ... 6 = B.

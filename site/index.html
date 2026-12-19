@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -79,7 +79,7 @@
       <div><b>Benoemen</b><span>Zie een noot, tik de naam</span></div>
       <svg class="chev"><use href="#i-chev"/></svg>
     </a>
-    <p class="foot">Je voortgang staat alleen op dit apparaat. · Versie 13</p>
+    <p class="foot">Je voortgang staat alleen op dit apparaat. · Versie 14</p>
   </main>
 </section>
 
@@ -198,6 +198,17 @@
         <input type="checkbox" class="switch" id="sound">
       </div>
     </div>
+    <p class="gtitle">Klank</p>
+    <div class="group">
+      <div class="item">
+        <label class="lbl" for="voice">Instrument<small>Voor afspelen, Gehoor en goede antwoorden</small></label>
+        <select id="voice"></select>
+      </div>
+      <div class="item">
+        <span class="lbl">Probeer de klank</span>
+        <button class="btn" id="voiceTry">Speel</button>
+      </div>
+    </div>
     <p class="gtitle">Microfoon</p>
     <div class="group">
       <div class="item col">
@@ -233,6 +244,6 @@
   </main>
 </section>
 
-<script type="module" src="js/app.js?v=13"></script>
+<script type="module" src="js/app.js?v=14"></script>
 </body>
 </html>

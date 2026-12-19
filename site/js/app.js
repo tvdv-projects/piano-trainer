@@ -1,7 +1,7 @@
-import { load, save, askPersist, dayKey, exportText, importText } from './store.js?v=13';
-import { NAMES, PHASES, KID_RANGE, SONGS, drawStaff, rand, randomLine } from './music.js?v=13';
-import { Listener, letterOf, NAMES12 } from './pitch.js?v=13';
-import { playRight, playWrong, playTone } from './sound.js?v=13';
+import { load, save, askPersist, dayKey, exportText, importText } from './store.js?v=14';
+import { NAMES, PHASES, KID_RANGE, SONGS, drawStaff, rand, randomLine } from './music.js?v=14';
+import { Listener, letterOf, NAMES12 } from './pitch.js?v=14';
+import { playRight, playWrong, playTone, VOICES, setVoice } from './sound.js?v=14';
 
 const $ = id => document.getElementById(id);
 const DUR = 300; // seconden per blok in de dagtraining
@@ -445,6 +445,8 @@ function applySettings() {
   $('sound').checked = data.settings.sound !== false;
   $('sub').textContent = data.settings.kid ? 'Kinderstand · noten C tot G' : 'Noten lezen, elke dag een beetje';
   listener?.setSensitivity(data.settings.sensitivity);
+  setVoice(data.settings.voice || 'piano');
+  $('voice').value = data.settings.voice || 'piano';
   buildKeys(); buildEarKeys();
   $('earRef').checked = data.settings.earRef !== false;
   nNote = null; line = []; odePos = 0; eNote = null;
@@ -490,6 +492,10 @@ $('songSel').innerHTML = [...new Set(SONGS.map(x => x.group))].map(g => `<optgro
 $('playBtn').onclick = startPlayback;
 $('earPlay').onclick = () => (eNote === null ? nextEar() : playEar());
 $('earKeys').onclick = e => { const b = e.target.closest('button'); if (b) answerEar(+b.dataset.i); };
+$('voice').innerHTML = Object.entries(VOICES).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
+const demo = () => [28, 30, 32, 35].forEach((n, i) => setTimeout(() => playTone(n, i === 3 ? 1.2 : 0.4), i * 320));
+$('voice').onchange = e => { data.settings.voice = e.target.value; setVoice(e.target.value); persist(); demo(); };
+$('voiceTry').onclick = demo;
 $('earRef').onchange = e => { data.settings.earRef = e.target.checked; persist(); };
 // Terugspoelen in de liedjesmodus.
 const goPage = p => {
