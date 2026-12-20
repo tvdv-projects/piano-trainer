@@ -1,5 +1,8 @@
 # Changelog
 
+## Versie 29 — 2026-12-20
+- Microfoon op iPhone: klankcontext sluiten vóór het starten, microfoon uit bij de achtergrond, en een melding als er alleen stilte binnenkomt.
+
 ## Versie 28 — 2026-12-20
 - Dashboard weer bovenaan (ritme, grafiek, scores, leerpad); oefeningen in een raster van twee kolommen in een logische volgorde.
 

@@ -1,6 +1,6 @@
 // Notenbalk als SVG. viewBox "0 24 300 128": balk van x 8 tot 292, noten tussen x 66 en 280.
-import { CLEFS } from '../core/clefs.js?v=28';
-import { NAMES } from '../core/note.js?v=28';
+import { CLEFS } from '../core/clefs.js?v=29';
+import { NAMES } from '../core/note.js?v=29';
 
 // Onderste lijn: E4 (30) in de vioolsleutel, G2 (18) in de bassleutel.
 const BOTTOM = { t: 30, b: 18 };

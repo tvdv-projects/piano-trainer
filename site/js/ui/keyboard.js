@@ -1,5 +1,5 @@
 // Schermklavier met witte toetsen (diatonische index lo..hi) en zwarte toetsen ter oriëntatie.
-import { NAMES } from '../core/note.js?v=28';
+import { NAMES } from '../core/note.js?v=29';
 
 /**
  * @param {HTMLElement} el

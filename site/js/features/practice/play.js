@@ -1,12 +1,12 @@
 // Spelen en Note Rush: noten op de balk, de microfoon hoort wat je speelt. Ook liedjes en afspelen.
-import { $ } from '../../ui/dom.js?v=28';
-import { drawStaff } from '../../ui/staff.js?v=28';
-import { rand, secs } from '../../core/util.js?v=28';
-import { randomLine, letterOf, NAMES12, midiName } from '../../core/note.js?v=28';
-import { SONGS } from '../../core/songs.js?v=28';
-import { runningAvg } from '../../core/stats.js?v=28';
-import { MicInput } from '../../adapters/input-mic.js?v=28';
-import { S, settings, activity, pickRange, oefenHit } from './shared.js?v=28';
+import { $ } from '../../ui/dom.js?v=29';
+import { drawStaff } from '../../ui/staff.js?v=29';
+import { rand, secs } from '../../core/util.js?v=29';
+import { randomLine, letterOf, NAMES12, midiName } from '../../core/note.js?v=29';
+import { SONGS } from '../../core/songs.js?v=29';
+import { runningAvg } from '../../core/stats.js?v=29';
+import { MicInput } from '../../adapters/input-mic.js?v=29';
+import { S, settings, activity, pickRange, oefenHit } from './shared.js?v=29';
 
 /** Toestand van Spelen. playMode: 'single' (Note Rush), 'line' (regels) of 'song' (liedje). songMode = laatste keuze binnen Spelen. */
 export const P = { playMode: 'single', songMode: 'line', line: [], odePos: 0, listener: null };
@@ -143,7 +143,10 @@ export async function toggleMic() {
     S.ctx.session.set('useMic', false);
     setMicUi(); drawPlay(); return;
   }
-  const l = new MicInput({ onNote, onHear, sensitivity: settings().sensitivity });
+  // iOS: de klankcontext houdt het audiosysteem op 'afspelen', waardoor de microfoon alleen stilte krijgt.
+  // Daarom eerst sluiten; de synth maakt later vanzelf een nieuwe.
+  S.ctx.sound.reset?.(true);
+  const l = new MicInput({ onNote, onHear, onSilent: micSilent, sensitivity: settings().sensitivity });
   try {
     if (!navigator.mediaDevices?.getUserMedia) throw new Error('geen microfoon');
     await l.start();
@@ -206,12 +209,20 @@ export function setMicUi() {
   $('scope').hidden = !on;
   if (on) startScope();
   if (on) $('playHint').textContent = 'Speel de rode noot. Bij een herhaalde noot laat je de toets eerst los.';
-  else if (!$('playHint').textContent.startsWith('De microfoon kon')) $('playHint').textContent = 'Zet de microfoon aan: de app hoort welke noot je speelt en gaat vanzelf door. Of controleer het zelf.';
+  else if (!$('playHint').textContent.startsWith('De microfoon')) $('playHint').textContent = 'Zet de microfoon aan: de app hoort welke noot je speelt en gaat vanzelf door. Of controleer het zelf.';
 }
 
 
 /** Knop 'Toon namen' / 'Verberg namen'. */
 function setReveal(on) { $('reveal').setAttribute('aria-pressed', on); $('reveal').textContent = on ? 'Verberg namen' : 'Toon namen'; }
+
+/** De microfoon geeft niets door: uitzetten en zeggen wat je kunt doen. */
+function micSilent() {
+  if (!P.listener) return;
+  P.listener.stop(); P.listener = null;
+  $('playHint').textContent = 'De microfoon geeft geen geluid door. Tik nog eens op de microfoonknop. Helpt dat niet, sluit de app dan helemaal af en open hem opnieuw.';
+  setMicUi(); if (P.line.length) drawPlay();
+}
 
 /** Microfoon uit (bij verlaten van het speelscherm). */
 export function stopMic() { if (P.listener) { P.listener.stop(); P.listener = null; setMicUi(); if (P.line.length) drawPlay(); } }

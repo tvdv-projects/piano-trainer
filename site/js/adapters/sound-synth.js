@@ -1,5 +1,5 @@
 // Synthesizer-adapter voor de SoundOut-poort: klanken met Web Audio, zonder geluidsbestanden.
-import { freqOf } from '../core/note.js?v=28';
+import { freqOf } from '../core/note.js?v=29';
 
 // Korte geluiden met de Web Audio API. Moet de eerste keer vanuit een tik starten (iOS).
 // Let op: op een iPhone met de stilteschakelaar aan kan het geluid wegvallen.
@@ -8,6 +8,14 @@ let ctx = null;
 // Als de microfoon luistert, is 'play-and-record' nodig (zet input-mic.js).
 export function setAudioSession(type) {
   try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) { /* niet ondersteund */ }
+}
+/**
+ * Vastgelopen audiocontext opruimen (iOS: na een tijd in de achtergrond staat hij op 'interrupted' en
+ * houdt hij het audiosysteem vast, waardoor de microfoon alleen stilte doorgeeft). De volgende tik maakt een nieuwe.
+ */
+/** @param {boolean} [force] ook een werkende context sluiten (vóór het starten van de microfoon). */
+export function resetAudio(force = false) {
+  if (ctx && (force || ctx.state !== 'running')) { try { ctx.close(); } catch (e) { /* al dicht */ } ctx = null; }
 }
 // Moet direct in een tik worden aangeroepen (niet via een timer), anders blokkeert iOS het geluid.
 export function unlockAudio() { ac(); }
@@ -191,6 +199,7 @@ export function createSynth() {
     right: idx => playRight(idx),
     wrong: () => playWrong(),
     unlock: () => unlockAudio(),
+    reset: force => resetAudio(force),
     setVoice: name => setVoice(name),
     voices: VOICES
   };

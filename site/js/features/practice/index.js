@@ -1,14 +1,14 @@
 // Feature: oefenen. Eén scherm (vPractice) met panelen voor Spelen/Note Rush, Benoemen en Gehoor,
 // in drie smaken: vrij oefenen (#noterush, #spelen, #benoemen, #gehoor), de dagtraining (#training)
 // en de oefening bij een les (#oefen-N, configuratie in core/practice.js).
-import { $ } from '../../ui/dom.js?v=28';
-import { PRACTICE } from '../../core/practice.js?v=28';
-import { titleOf } from '../../core/lessons.js?v=28';
-import { S, LABEL, ranges, activity, oefenHit } from './shared.js?v=28';
-import { P, setupPlay, setPlayMode, stopPlayback, stopMic, renderPlayInfo, setMicUi } from './play.js?v=28';
-import { N, setupName, buildKeys } from './name.js?v=28';
-import { E, setupEar, buildEarKeys, emptyStaff } from './ear.js?v=28';
-import { setupTraining, showBlock, setBlock, stop, st } from './training.js?v=28';
+import { $ } from '../../ui/dom.js?v=29';
+import { PRACTICE } from '../../core/practice.js?v=29';
+import { titleOf } from '../../core/lessons.js?v=29';
+import { S, LABEL, ranges, activity, oefenHit } from './shared.js?v=29';
+import { P, setupPlay, setPlayMode, stopPlayback, stopMic, renderPlayInfo, setMicUi } from './play.js?v=29';
+import { N, setupName, buildKeys } from './name.js?v=29';
+import { E, setupEar, buildEarKeys, emptyStaff } from './ear.js?v=29';
+import { setupTraining, showBlock, setBlock, stop, st } from './training.js?v=29';
 
 const FREE = { training: 'training', noterush: 'rush', spelen: 'play', benoemen: 'name', gehoor: 'ear' };
 const KEEP_MIC = ['noterush', 'spelen', 'training'];
@@ -57,6 +57,8 @@ export default {
     ctx.events.on('sensitivity', v => P.listener?.setSensitivity(v));
     applySettings();
     setMicUi();
+    // Naar de achtergrond: microfoon netjes vrijgeven (iOS laat hem anders half werkend achter).
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stopMic(); else ctx.sound.reset?.(); });
     // Vrij oefenen: we tellen seconden zolang je de afgelopen 20 s actief was. (De dagtraining telt via de timer.)
     setInterval(() => {
       if (!S.active || S.mode === 'training' || document.hidden) return;

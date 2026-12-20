@@ -17,6 +17,7 @@
  * @property {(idx: number) => void} right   Geluid bij een goed antwoord.
  * @property {() => void} wrong              Geluid bij een fout antwoord.
  * @property {() => void} unlock             Geluid vrijgeven; aanroepen vanuit een tik (iOS).
+ * @property {(force?: boolean) => void} [reset]  Audiocontext sluiten (vastgelopen, of vóór de microfoon).
  * @property {(name: string) => void} setVoice
  * @property {Record<string, {label: string}>} voices
  */
