@@ -1,9 +1,12 @@
 // Gehoor: de app speelt een noot (na de C als referentie), jij zegt welke het is.
-import { $, nameButtons, onButton } from '../../ui/dom.js?v=31';
-import { drawStaff, NOTE_COLORS } from '../../ui/staff.js?v=31';
-import { rand } from '../../core/util.js?v=31';
-import { NAMES } from '../../core/note.js?v=31';
-import { S, settings, soundOn, activity, pickRange } from './shared.js?v=31';
+import { $, nameButtons, onButton } from '../../ui/dom.js?v=32';
+import { drawStaff, NOTE_COLORS } from '../../ui/staff.js?v=32';
+import { rand } from '../../core/util.js?v=32';
+import { NAMES } from '../../core/note.js?v=32';
+import { S, settings, soundOn, activity, pickRange, track } from './shared.js?v=32';
+import { earKey } from '../../core/notestats.js?v=32';
+
+let eShownAt = 0;
 
 /** Huidige noot (null = nog niet gestart). */
 export const E = { note: null };
@@ -35,12 +38,14 @@ function nextEar(autoplay = true) {
   emptyStaff(c);
   $('earPlay').textContent = 'Nog eens horen';
   if (autoplay) playEar();
+  eShownAt = performance.now();
 }
 function answerEar(i) {
   if (eLock || E.note === null) return;
   eLock = true; activity();
   const d = S.ctx.session.day(), ok = E.note % 7 === i, name = NAMES[E.note % 7];
   d.earTotal = (d.earTotal || 0) + 1;
+  track(earKey(E.note), { ok, ms: performance.now() - eShownAt, as: ok ? null : NAMES[i] });
   if (ok) d.earCorrect = (d.earCorrect || 0) + 1;
   const btns = $('earKeys').children;
   btns[i]?.classList.add(ok ? 'right' : 'wrong');

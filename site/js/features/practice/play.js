@@ -1,27 +1,30 @@
 // Spelen en Note Rush: noten op de balk, de microfoon hoort wat je speelt. Ook liedjes en afspelen.
-import { $ } from '../../ui/dom.js?v=31';
-import { drawStaff } from '../../ui/staff.js?v=31';
-import { rand, secs } from '../../core/util.js?v=31';
-import { randomLine, letterOf, NAMES12, midiName } from '../../core/note.js?v=31';
-import { SONGS } from '../../core/songs.js?v=31';
-import { runningAvg } from '../../core/stats.js?v=31';
-import { MicInput } from '../../adapters/input-mic.js?v=31';
-import { S, settings, activity, pickRange, oefenHit } from './shared.js?v=31';
+import { $ } from '../../ui/dom.js?v=32';
+import { drawStaff } from '../../ui/staff.js?v=32';
+import { secs } from '../../core/util.js?v=32';
+import { randomLine, letterOf, NAMES12, midiName } from '../../core/note.js?v=32';
+import { SONGS } from '../../core/songs.js?v=32';
+import { runningAvg } from '../../core/stats.js?v=32';
+import { MicInput } from '../../adapters/input-mic.js?v=32';
+import { S, settings, activity, pickRange, oefenHit, track } from './shared.js?v=32';
+import { readKey, pickWeighted } from '../../core/notestats.js?v=32';
 
 /** Toestand van Spelen. playMode: 'single' (Note Rush), 'line' (regels) of 'song' (liedje). songMode = laatste keuze binnen Spelen. */
 export const P = { playMode: 'single', songMode: 'line', line: [], odePos: 0, listener: null };
 
-let lineClef = 't', pos = 0, lines = 0, noteAt = 0;
+let lineClef = 't', pos = 0, lines = 0, noteAt = 0, missed = -1; // missed = positie waar de microfoon al een fout telde
 
 export function newLine() {
-  pos = 0;
+  pos = 0; missed = -1;
   if (P.playMode === 'song') { P.line = song().notes.slice(P.odePos, P.odePos + 8); lineClef = 't'; }
   else {
     const [c, lo, hi] = pickRange();
     lineClef = c;
     if (P.playMode === 'single') {
-      let v; do { v = rand(lo, hi); } while (P.line.length === 1 && v === P.line[0] && hi > lo);
-      P.line = [v];
+      // Note Rush: lastige noten vaker (samen hooguit 40%), niet twee keer dezelfde na elkaar.
+      const cand = [];
+      for (let x = lo; x <= hi; x++) if (!(P.line.length === 1 && x === P.line[0]) || hi === lo) cand.push(x);
+      P.line = [cand[pickWeighted(cand.map(x => [readKey(c, x)]), S.ctx.session.stats)]];
     } else P.line = randomLine(lo, hi, settings().kid ? 4 : 6);
   }
   setReveal(false);
@@ -114,9 +117,14 @@ function onNote(midi) {
   if (!S.active || $('pPlay').hidden || !P.line.length) return;
   if (playback || performance.now() < micMuteUntil) return; // niet je eigen afspeelgeluid tellen
   activity();
-  const target = P.line[pos] % 7;
-  if (letterOf(midi) !== target) return; // fout: niets doen, gewoon verder zoeken
+  const target = P.line[pos] % 7, key = readKey(lineClef, P.line[pos]);
+  if (letterOf(midi) !== target) {
+    // Fout: gewoon verder zoeken. Eén keer per noot telt hij mee, half zo zwaar (kan ook aan de herkenning liggen).
+    if (missed !== pos) { missed = pos; track(key, { ok: false, w: 0.5, as: NAMES12[((midi % 12) + 12) % 12].replace('#', '♯') }); }
+    return;
+  }
   const ms = performance.now() - noteAt;
+  track(key, { ok: true, ms: missed === pos ? null : ms });
   const d = S.ctx.session.day();
   d.playNotes = (d.playNotes || 0) + 1;
   d.playAvgMs = runningAvg(d.playAvgMs, ms, d.playNotes);

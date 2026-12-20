@@ -5,7 +5,7 @@
 //   'r' erachter = rust: 'qr' = kwartrust, 'hr', 'wr', 'er'
 //   '~' erachter = overgebonden aan de volgende noot: 'h~ q'
 // Tellen gaan in kwartnoten (1 tel = 1 kwartnoot).
-import { rand } from './util.js?v=31';
+import { rand } from './util.js?v=32';
 
 const BASE = { w: 4, h: 2, q: 1, e: 0.5 };
 

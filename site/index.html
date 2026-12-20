@@ -15,16 +15,17 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/tokens.css?v=31">
-<link rel="stylesheet" href="css/base.css?v=31">
-<link rel="stylesheet" href="css/components.css?v=31">
-<link rel="stylesheet" href="css/home.css?v=31">
-<link rel="stylesheet" href="css/practice.css?v=31">
-<link rel="stylesheet" href="css/lessons.css?v=31">
-<link rel="stylesheet" href="css/settings.css?v=31">
-<link rel="stylesheet" href="css/onboarding.css?v=31">
-<link rel="stylesheet" href="css/kid.css?v=31">
-<link rel="stylesheet" href="css/layout.css?v=31">
+<link rel="stylesheet" href="css/tokens.css?v=32">
+<link rel="stylesheet" href="css/base.css?v=32">
+<link rel="stylesheet" href="css/components.css?v=32">
+<link rel="stylesheet" href="css/home.css?v=32">
+<link rel="stylesheet" href="css/practice.css?v=32">
+<link rel="stylesheet" href="css/lessons.css?v=32">
+<link rel="stylesheet" href="css/notes.css?v=32">
+<link rel="stylesheet" href="css/settings.css?v=32">
+<link rel="stylesheet" href="css/onboarding.css?v=32">
+<link rel="stylesheet" href="css/kid.css?v=32">
+<link rel="stylesheet" href="css/layout.css?v=32">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -79,6 +80,7 @@
   </header>
   <main class="wrap menu">
     <div id="today"></div>
+    <div class="weakcard" id="weakCard" hidden></div>
     <div class="tiles">
     <a class="tile wide" href="#training">
       <div class="ic"><svg><use href="#i-timer"/></svg></div>
@@ -135,6 +137,7 @@
       <a class="oles" id="oefenLes" href="#">Les nog eens bekijken</a>
       <div class="odone" id="oefenDone" hidden><b>Oefening klaar!</b> Mooi gedaan. <a href="#">Terug naar start</a></div>
     </div>
+    <p class="weaknow" id="weakNow" hidden aria-live="polite"></p>
     <div class="concept" id="concept" hidden><span id="conceptText"></span><a class="btn primary" id="conceptGo" href="#">Bekijk</a><button class="x" id="conceptX" aria-label="Sluiten">×</button></div>
     <div id="timerBox">
       <div class="steps">
@@ -186,6 +189,7 @@
       <p class="hint">Welke noot is dit? Zoek de dichtstbijzijnde ankernoot en tel.</p>
       <div class="paper"><svg class="staff" id="nameSvg" viewBox="0 24 300 128" role="img" aria-label="Notenbalk met één noot"></svg></div>
       <div class="fb" id="fb" aria-live="polite"></div>
+      <div class="fbhint" id="fbHint"></div>
       <div class="keys" id="keys"></div>
       <div class="piano" id="piano" hidden></div>
       <div class="seg small" id="nSeg">
@@ -222,6 +226,16 @@
 </section>
 
 <!-- Uitleg: overzicht -->
+<!-- Overzicht per noot: welke noten gaan goed, welke zijn lastig -->
+<section class="view" id="vNotes" hidden>
+  <nav class="bar wrap">
+    <a class="back" href="#"><svg><use href="#i-back"/></svg>Menu</a>
+    <h1 class="btitle">Mijn noten</h1>
+    <span></span>
+  </nav>
+  <main class="wrap notes" id="notesBody"></main>
+</section>
+
 <section class="view" id="vUitleg" hidden>
   <nav class="bar wrap">
     <a class="back" href="#"><svg><use href="#i-back"/></svg>Menu</a>
@@ -459,6 +473,6 @@
   </div>
 </div>
 
-<script type="module" src="js/main.js?v=31"></script>
+<script type="module" src="js/main.js?v=32"></script>
 </body>
 </html>

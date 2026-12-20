@@ -1,0 +1,27 @@
+/* Slimme herhaling: kaart ‘Lastige noten’, overzicht per noot (#noten), ‘Lastig nu’ en de ankerhint bij een fout. */
+.weakcard{margin-top:12px;background:var(--surface);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow)}
+.weakcard .tl{display:block;font-size:12px;font-weight:600;color:var(--mute);margin-bottom:6px}
+.weakcard p{margin:6px 0 0;color:var(--mute);font-size:14px}
+.weakcard .tbtns{margin-top:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;font-weight:700;font-size:15px;background:light-dark(#f1f1f4,#22242a)}
+.chip i{width:9px;height:9px;border-radius:50%;background:var(--mute)}
+.chip.lastig i,.lv.lastig{background:var(--bad)}
+.chip.wankel i,.lv.wankel{background:var(--warn)}
+.lv.sterk{background:var(--ok)}
+.lv.nieuw{background:light-dark(#c9cbd1,#4a4d55)}
+.weaknow{margin:0 0 12px;padding:8px 12px;border-radius:12px;background:light-dark(#fff3e0,#2b2214);color:var(--ink);font-size:14px}
+.weaknow[hidden],.weakcard[hidden]{display:none}
+.fbhint{min-height:20px;text-align:center;color:var(--mute);font-size:14px;margin:-4px 0 8px}
+.notes .card{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 12px 4px;margin-bottom:12px}
+.notes .card h3{margin:0 4px 4px;font-size:15px}
+.notes svg{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute);margin:4px 4px 12px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.lv{display:inline-block;width:10px;height:10px;border-radius:50%}
+.nrow{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:center;padding:10px 16px}
+.nrow+.nrow{border-top:1px solid var(--line)}
+.nrow b{font-weight:700}
+.nrow small{display:block;color:var(--mute);font-size:13px}
+.nrow .pct{font-weight:700;font-variant-numeric:tabular-nums}
+.notes .empty{color:var(--mute);padding:4px 4px 12px}

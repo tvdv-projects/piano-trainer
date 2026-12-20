@@ -1,6 +1,6 @@
 // Notenbalk als SVG. viewBox "0 24 300 128": balk van x 8 tot 292, noten tussen x 66 en 280.
-import { CLEFS } from '../core/clefs.js?v=31';
-import { tok, tokName } from '../core/note.js?v=31';
+import { CLEFS } from '../core/clefs.js?v=32';
+import { tok, tokName } from '../core/note.js?v=32';
 
 // Onderste lijn: E4 (30) in de vioolsleutel, G2 (18) in de bassleutel.
 const BOTTOM = { t: 30, b: 18 };
@@ -24,7 +24,7 @@ export function accidental(sign, x, y, col) {
   return '';
 }
 
-export function drawStaff(svg, notes, clef, { labels = false, current = -1, done = -1, noClef = false, lineHL = [], spaceHL = [], names = null, key = [], keyHL = false } = {}) {
+export function drawStaff(svg, notes, clef, { labels = false, current = -1, done = -1, noClef = false, lineHL = [], spaceHL = [], names = null, key = [], keyHL = false, colors = null } = {}) {
   const base = BOTTOM[clef], by = 100;
   const ink = 'var(--staff-ink)';
   let s = '';
@@ -55,7 +55,7 @@ export function drawStaff(svg, notes, clef, { labels = false, current = -1, done
     // Hulplijnen onder en boven de balk.
     for (let l = base - 2; l >= idx; l -= 2) { const ly = by - 5 * (l - base); s += `<line x1="${x - 12}" x2="${x + 12}" y1="${ly}" y2="${ly}" stroke="${ink}" stroke-width="1.2"/>`; }
     for (let l = base + 10; l <= idx; l += 2) { const ly = by - 5 * (l - base); s += `<line x1="${x - 12}" x2="${x + 12}" y1="${ly}" y2="${ly}" stroke="${ink}" stroke-width="1.2"/>`; }
-    const col = i === current ? 'var(--acc)' : (i <= done ? 'var(--ok)' : (colorNotes ? NOTE_COLORS[idx % 7] : ink));
+    const col = i === current ? 'var(--acc)' : (i <= done ? 'var(--ok)' : (colors && colors[i]) || (colorNotes ? NOTE_COLORS[idx % 7] : ink));
     const up = idx < middle;
     const sx = up ? x + 6.4 : x - 6.4;
     s += `<line x1="${sx}" x2="${sx}" y1="${y + (up ? -1 : 1)}" y2="${y + (up ? -34 : 34)}" stroke="${col}" stroke-width="1.4"/>`;
@@ -63,7 +63,7 @@ export function drawStaff(svg, notes, clef, { labels = false, current = -1, done
     if (sign) s += accidental(sign, x - 16, y, col);
     if (i === current) s += `<circle cx="${x}" cy="${y}" r="13" fill="none" stroke="var(--acc)" stroke-opacity=".35" stroke-width="2"/>`;
     const txt = names ? names[i] : (labels ? tokName(t) : '');
-    if (txt) s += `<text x="${x}" y="146" text-anchor="middle" font-size="15" font-weight="700" fill="var(--acc)">${txt}</text>`;
+    if (txt) s += `<text x="${x}" y="146" text-anchor="middle" font-size="15" font-weight="700" fill="${colors && colors[i] ? colors[i] : 'var(--acc)'}">${txt}</text>`;
   });
   svg.innerHTML = s;
 }

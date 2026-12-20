@@ -1,16 +1,18 @@
 // Benoemen: welke noot staat er? Antwoorden met letterknoppen of op het schermklavier.
-import { $, nameButtons, onButton } from '../../ui/dom.js?v=31';
-import { drawStaff, NOTE_COLORS } from '../../ui/staff.js?v=31';
-import { renderPiano, pianoSpan } from '../../ui/keyboard.js?v=31';
-import { rand } from '../../core/util.js?v=31';
-import { NAMES, SIGN, tok, idxToMidi } from '../../core/note.js?v=31';
-import { runningAvg } from '../../core/stats.js?v=31';
-import { S, settings, soundOn, activity, pickRange, oefenHit } from './shared.js?v=31';
+import { $, nameButtons, onButton } from '../../ui/dom.js?v=32';
+import { drawStaff, NOTE_COLORS } from '../../ui/staff.js?v=32';
+import { renderPiano, pianoSpan } from '../../ui/keyboard.js?v=32';
+import { rand } from '../../core/util.js?v=32';
+import { NAMES, NAMES12, SIGN, tok, tokMidi, tokName, idxToMidi } from '../../core/note.js?v=32';
+import { readKey, parseKey, pickWeighted, anchorHint } from '../../core/notestats.js?v=32';
+import { runningAvg } from '../../core/stats.js?v=32';
+import { S, settings, soundOn, activity, pickRange, oefenHit, track } from './shared.js?v=32';
 
 /** Huidige noot (null = nog geen). tok = noot met teken, midi = de toets die goed is, name = naam met teken. */
-export const N = { note: null, tok: null, midi: null, name: '' };
+export const N = { note: null, tok: null, midi: null, name: '', clef: 't' };
 // Oefening bij Deel 3: losse kruizen/mollen (acc) of een voortekening (keySig: lijst van mogelijke voortekeningen).
-const accMode = () => !!(S.override && (S.override.acc || S.override.keySig));
+// Oefening ‘Lastige noten’: weak = lijst met sleutels uit de statistiek.
+const accMode = () => !!(S.override && (S.override.acc || S.override.keySig || S.override.weak));
 const SHARPABLE = [0, 1, 3, 4, 5], FLATTABLE = [1, 2, 4, 5, 6];
 function dress(v) {
   const o = S.override, l = v % 7;
@@ -48,12 +50,30 @@ export function buildKeys() {
 const narrow = () => window.matchMedia('(max-width: 600px) and (orientation: portrait)').matches;
 const showPiano = (lo, hi) => renderPiano($('piano'), ...pianoSpan(lo, hi + (accMode() ? 1 : 0), settings().kid ? 1 : narrow() ? 10 / 7 : 2), settings().keyLabels || 'c', accMode());
 
-export function nextName() {
+// Vaste klavierbreedte per sleutel in de oefening ‘Lastige noten’, zodat het klavier niet verspringt.
+const WEAK_SPAN = { t: [28, 38], b: [18, 28] };
+function pick() {
+  const o = S.override, stats = S.ctx.session.stats;
+  if (o && o.weak && o.weak.length) {
+    let keys = o.weak.filter(k => k !== readKey(N.clef, N.tok));
+    if (!keys.length) keys = o.weak;
+    const { clef, t } = parseKey(keys[pickWeighted(keys.map(k => [k]), stats)]);
+    const [lo, hi] = WEAK_SPAN[clef];
+    const v = tok(t).idx;
+    return { c: clef, lo: Math.min(lo, v), hi: Math.max(hi, v), v, d: { tok: t, midi: tokMidi(t), name: tokName(t), key: [] } };
+  }
   const [c, lo, hi] = pickRange();
-  let v; do { v = rand(lo, hi); } while (v === N.note && hi > lo);
-  const d = dress(v);
-  N.note = v; N.tok = d.tok; N.midi = d.midi; N.name = d.name; lock = false; nRange = [lo, hi];
-  $('fb').textContent = '';
+  // Lastige noten vaker (samen hooguit 40%), de vorige noot niet meteen nog eens.
+  const cand = [];
+  for (let x = lo; x <= hi; x++) if (x !== N.note || hi === lo) cand.push(x);
+  const v = cand[pickWeighted(cand.map(x => [readKey(c, x), readKey(c, x + '#'), readKey(c, x + 'b')]), stats)];
+  return { c, lo, hi, v, d: dress(v) };
+}
+
+export function nextName() {
+  const { c, lo, hi, v, d } = pick();
+  N.note = v; N.tok = d.tok; N.midi = d.midi; N.name = d.name; N.clef = c; lock = false; nRange = [lo, hi];
+  $('fb').textContent = ''; $('fbHint').textContent = '';
   [...$('keys').children].forEach(b => b.classList.remove('right', 'wrong'));
   if (pianoMode()) showPiano(lo, hi);
   drawStaff($('nameSvg'), [d.staff ?? d.tok], c, { key: d.key });
@@ -67,13 +87,16 @@ function answer(i, key = null, midi = null) {
   lock = true; activity();
   const pressed = midi ?? (key === null ? null : idxToMidi(key));
   const d = S.ctx.session.day(), ok = pressed === null ? N.note % 7 === i : pressed === N.midi;
+  const ms = performance.now() - nShownAt;
   d.total = (d.total || 0) + 1;
   if (ok) {
     oefenHit();
     d.correct = (d.correct || 0) + 1;
-    const ms = performance.now() - nShownAt;
     d.avgMs = runningAvg(d.avgMs, ms, d.correct);
   }
+  // Statistiek per noot; bij een fout ook waarvoor je hem aanzag (lettername of toets).
+  const as = ok ? null : pressed === null ? NAMES[i] : NAMES12[((pressed % 12) + 12) % 12].replace('#', '♯');
+  track(readKey(N.clef, N.tok), { ok, ms, as });
   if (soundOn()) ok ? S.ctx.sound.right(N.tok) : S.ctx.sound.wrong();
   const fb = $('fb'), name = N.name;
   if (pressed === null) {
@@ -88,9 +111,11 @@ function answer(i, key = null, midi = null) {
   const wrongOctave = pressed !== null && !ok && (pressed - N.midi) % 12 === 0;
   fb.textContent = ok ? (settings().kid ? CHEERS[rand(0, CHEERS.length - 1)] + ' Het is een ' + name : 'Goed, ' + name)
     : wrongOctave ? 'Goede naam, verkeerd octaaf: zie de groene toets' : 'Dat is een ' + name;
+  // Hint vanaf de dichtstbijzijnde ankernoot (niet in de kinderstand).
+  $('fbHint').textContent = !ok && !wrongOctave && !settings().kid ? anchorHint(N.clef, N.tok) : '';
   $('nameInfo').textContent = `Vandaag ${d.correct || 0} van ${d.total} goed`;
   S.ctx.session.persist();
-  setTimeout(nextName, ok ? 600 : 1500);
+  setTimeout(nextName, ok ? 600 : $('fbHint').textContent ? 2300 : 1500);
 }
 
 

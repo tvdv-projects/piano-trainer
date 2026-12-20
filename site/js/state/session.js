@@ -1,5 +1,5 @@
 // Sessie: het actieve profiel plus kleine hulpjes om vandaag bij te houden. Wordt als ctx aan elke feature gegeven.
-import { dayKey } from '../core/util.js?v=31';
+import { dayKey } from '../core/util.js?v=32';
 
 /**
  * @param {ReturnType<import('./repository.js').createRepository>} repo
@@ -10,6 +10,8 @@ export function createSession(repo) {
     today,
     get data() { return repo.profile; },
     get settings() { return repo.profile.settings; },
+    /** Statistiek per noot van het actieve profiel (zie core/notestats.js). */
+    get stats() { return (repo.profile.noteStats ||= {}); },
     /** Gegevens van vandaag (maakt ze aan). */
     day() { return (repo.profile.days[today] ||= {}); },
     /** Teller van vandaag ophogen. */

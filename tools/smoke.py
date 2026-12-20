@@ -25,6 +25,15 @@ CLICK_MIDI = """m => { const p = document.getElementById('piano');
   const b = p.querySelector(`[data-m="${m}"]`) || [...p.querySelectorAll('[data-k]')].find(x => { const k = +x.dataset.k; return 12 * (Math.floor(k / 7) + 1) + [0, 2, 4, 5, 7, 9, 11][k % 7] == m; });
   b.click(); }"""
 
+# Startgegevens voor de slimme herhaling (vóór het laden, één keer per tabblad): noten in de vioolsleutel gaan goed,
+# A2 in de bas (b:19) gaat vaak mis en wordt aangezien voor C.
+SEED_STATS = """if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1');
+  const good = { seen: 8, correct: 8, ms: 1500, recent: [1, 1, 1, 1, 1, 1, 1, 1], conf: {} };
+  localStorage.setItem('piano:v2', JSON.stringify({ schema: 2, activeProfile: 'p1', profiles: { p1: { name: 'Ik',
+    settings: { onboarded: true }, days: {}, lessons: [0, 1, 2], practiced: [0, 1, 2],
+    noteStats: { 't:28': good, 't:29': good, 't:30': good, 't:31': good, 't:32': good,
+      'b:19': { seen: 8, correct: 3, ms: 3200, recent: [0, 1, 0, 0, 1, 0, 1, 0], conf: { C: 4 } } } } } })); }"""
+
 results = []
 
 def check(name, cond, detail=''):
@@ -238,6 +247,30 @@ def run(chrome, shots):
                 pg6.wait_for_timeout(650)
             check(f'oefening {oid}: doel gehaald met kruizen/mollen', pg6.is_visible('#oefenDone'), pg6.inner_text('#oefenTxt'))
             if shots: pg6.screenshot(path=f'{shots}/16-oefening-{oid}.png', full_page=True)
+
+        # 14. Slimme herhaling: kaart op het beginscherm, Mijn noten, oefening lastige noten, hint en ‘Lastig nu’
+        pg7 = page(); pg7.add_init_script(SEED_STATS); pg7.goto(url); pg7.wait_for_timeout(400)
+        check('beginscherm: kaart lastige noten met A (bas)', pg7.is_visible('#weakCard') and 'A (bas)' in pg7.inner_text('#weakCard'), pg7.inner_text('#weakCard')[:80])
+        check('beginscherm: verwisseling genoemd', 'vaak aan voor C' in pg7.inner_text('#weakCard'))
+        pg7.goto(url + '#noten'); pg7.wait_for_timeout(300)
+        check('mijn noten: twee balken en lijst', pg7.locator('#notesBody svg').count() == 2 and 'A (bas)' in pg7.inner_text('#notesBody'))
+        if shots: pg7.screenshot(path=f'{shots}/17-mijn-noten.png', full_page=True)
+        pg7.goto(url + '#lastig'); pg7.wait_for_timeout(400)
+        check('lastige noten: oefening start', pg7.inner_text('#pTitle') == 'Oefenen: lastige noten' and pg7.is_visible('#pName'))
+        check('lastige noten: alleen de lastige noot', pg7.get_attribute('#nameSvg', 'data-midi') == '45')  # A2 in de bas
+        # Twee keer fout (C in plaats van A), dan goed tot het doel. Geen tekens: dus letterknoppen.
+        for _ in range(2):
+            pg7.click('#keys button >> nth=0'); pg7.wait_for_timeout(150)
+            hint = pg7.inner_text('#fbHint'); pg7.wait_for_timeout(2300)
+        check('hint vanaf de ankernoot bij een fout', 'boven de G (onderste lijn)' in hint, hint)
+        for _ in range(22):
+            if pg7.is_visible('#oefenDone'): break
+            pg7.click('#keys button >> nth=5'); pg7.wait_for_timeout(650)
+        check('lastige noten: doel gehaald', pg7.is_visible('#oefenDone'), pg7.inner_text('#oefenTxt'))
+        check('lastig nu: regel na een paar antwoorden', pg7.is_visible('#weakNow') and 'A (bas)' in pg7.inner_text('#weakNow'))
+        if shots: pg7.screenshot(path=f'{shots}/18-lastige-noten.png', full_page=True)
+        st = pg7.evaluate("() => { const d = JSON.parse(localStorage.getItem('piano:v2')); return d.profiles[d.activeProfile].noteStats['b:19']; }")
+        check('statistiek per noot bijgewerkt', st and st['seen'] >= 30, str(st)[:80])
 
         check('geen JavaScript-fouten', not errors, '; '.join(errors[:3]))
         b.close()

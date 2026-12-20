@@ -1,7 +1,7 @@
 // Notenmodel. Een witte toets is een diatonische index: C4 (middelste C) = 28, D4 = 29 … B4 = 34, C5 = 35.
 // index % 7 is de notennaam (0 = C … 6 = B), Math.floor(index / 7) het octaaf.
 // Later uit te breiden met verhoging (kruis/mol) en duur; zie docs/data-model.md.
-import { rand } from './util.js?v=31';
+import { rand } from './util.js?v=32';
 
 export const NAMES = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 export const NAMES12 = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];

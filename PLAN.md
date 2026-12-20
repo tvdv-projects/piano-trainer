@@ -66,7 +66,7 @@ De app bepaalt wat je volgende stap is, zodat je zonder docent toch in een logis
 - [x] Nieuw-concept-melding (nu: bassleutel): komt in een oefening voor het eerst iets nieuws voor (bassleutel, hulplijn, kruis), dan eerst een korte melding ‘Nieuw: … — bekijk de uitleg (1 min)’
 - [ ] Koppeling met fases: een nieuwe fase begint met de bijbehorende les; bij beheersing stelt de app de volgende fase voor (samen met fase 8)
 - [x] Oefening per les: na elke les een eigen oefening met doel (bijv. 20 noten goed); pas daarna gaat het leerpad verder
-- [ ] Herhaling: lessen met lage scores in de oefeningen komen na een tijdje terug als ‘opfrisser’
+- [x] Herhaling: zwak onderwerp (hulplijnen, bas, kruizen, vioolsleutel) → de les als opfrisser op de kaart Lastige noten (versie 32)
 - Startvolgorde: Techniek → Het klavier → De notenbalk → De vioolsleutel → (fase 1–2) Slim lezen → Hulplijnen → (fase 3) De bassleutel → (later) Ritme, zwarte toetsen, harmonie, twee handen
 
 ## Eerstvolgende stappen (tablet bij de piano)
@@ -85,7 +85,8 @@ Doel: een Android-tablet (bijv. Lenovo Tab M11 of Samsung Galaxy Tab A9+) als va
 Volgorde gekozen op wat het snelst richting Bach en Chopin helpt. Na elke fase test Thomas voordat we verdergaan.
 
 - [x] Fase 3 — Praktisch: export/import van voortgang, app op beginscherm (icoon, manifest, offline via service worker)
-- [ ] Fase 4 — Slimme herhaling: statistiek per noot, lastige noten vaker, overzicht per noot op het dashboard
+- [x] Fase 4 — Slimme herhaling (versie 32): statistiek per noot (Benoemen, Note Rush, Spelen, Gehoor), lastige noten vaker (samen ≤ 40%), kaart Lastige noten + Mijn noten, oefening Lastige noten (#lastig), ankerhint bij een fout, ‘Lastig nu’ tijdens het oefenen
+  - [ ] Later: ritme meenemen (welke notenwaardes/patronen gaan mis)
 - [ ] Fase 5 — Kruizen en mollen (deels: notenmodel, notenbalk en Benoemen kunnen het al, zie Deel 3): zwarte toetsen in alle oefeningen (lezen, spelen, schermklavier, gehoor), Menuet in G (Petzold) als liedje
 - [ ] Fase 6 — Ritme: notenwaardes op de notenbalk (hele, halve, kwart, achtste, rusten), metronoom, ritme meetikken
 - [ ] Fase 7 — Verder lezen: intervallen (lezen + gehoor), akkoorden (C, F, G, Am), twee notenbalken tegelijk met meer hulplijnen

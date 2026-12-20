@@ -27,6 +27,7 @@ site/
       practice.js         Oefening per les (configuratie)
       progress.js         Voortgang in het leerpad, berekend uit een profiel
       stats.js            Minuten, dagen op rij, weekoverzicht, lopend gemiddelde
+      notestats.js        Statistiek per noot: oordeel, lastigste noten, gewogen kiezen, opfrisser, ankerhint
       backup.js           Export en samenvoegende import (schema 1 en 2)
       pitch-detect.js     Toonhoogte (autocorrelatie) en aanslagdetectie
       util.js, clefs.js   Hulpjes; sleutels als SVG-pad
@@ -53,6 +54,7 @@ site/
       practice/           Oefenscherm: index (routes), shared, play (Spelen/Note Rush/mic),
                           name (Benoemen), ear (Gehoor), training (dagtraining)
       lessons.js          Lessenlijst en uitleg-speler
+      notes.js            Mijn noten (#noten) en de kaart Lastige noten op het beginscherm
       settings.js         Instellingen en back-up
       onboarding.js       Welkomstgids
       update.js           Versie en updates

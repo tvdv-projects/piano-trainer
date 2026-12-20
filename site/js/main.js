@@ -1,19 +1,20 @@
 // Startpunt (composition root): adapters kiezen, de sessie maken, features aanmelden en de router starten.
 // Hier en alleen hier worden concrete adapters aan de rest gekoppeld. Zie ARCHITECTURE.md.
-import { createLocalStorage } from './adapters/storage-local.js?v=31';
-import { createSynth } from './adapters/sound-synth.js?v=31';
-import { createRepository } from './state/repository.js?v=31';
-import { createSession } from './state/session.js?v=31';
-import { createEvents } from './app/events.js?v=31';
-import { createRouter } from './app/router.js?v=31';
-import { isStandalone } from './ui/dom.js?v=31';
-import home from './features/home.js?v=31';
-import settings from './features/settings.js?v=31';
-import practice from './features/practice/index.js?v=31';
-import lessons from './features/lessons.js?v=31';
-import onboarding from './features/onboarding.js?v=31';
-import update from './features/update.js?v=31';
-import install from './features/install.js?v=31';
+import { createLocalStorage } from './adapters/storage-local.js?v=32';
+import { createSynth } from './adapters/sound-synth.js?v=32';
+import { createRepository } from './state/repository.js?v=32';
+import { createSession } from './state/session.js?v=32';
+import { createEvents } from './app/events.js?v=32';
+import { createRouter } from './app/router.js?v=32';
+import { isStandalone } from './ui/dom.js?v=32';
+import home from './features/home.js?v=32';
+import settings from './features/settings.js?v=32';
+import practice from './features/practice/index.js?v=32';
+import lessons from './features/lessons.js?v=32';
+import notes from './features/notes.js?v=32';
+import onboarding from './features/onboarding.js?v=32';
+import update from './features/update.js?v=32';
+import install from './features/install.js?v=32';
 
 // Altijd bovenaan beginnen: iOS zet na een herlaadactie anders de oude scrollpositie terug.
 try { history.scrollRestoration = 'manual'; } catch (e) {}
@@ -25,7 +26,7 @@ const repo = createRepository(storage);
 const ctx = { session: createSession(repo), sound: createSynth(), storage, events: createEvents(), nav: { prev: '' } };
 
 // Volgorde telt: instellingen eerst (thema, kleuren, klank), dan de schermen.
-const features = [settings, practice, lessons, home, onboarding, update, install];
+const features = [settings, practice, lessons, notes, home, onboarding, update, install];
 features.forEach(f => f.setup?.(ctx));
 
 const persist = () => repo.save();
@@ -44,6 +45,6 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
 }
 
-createRouter([settings, practice, lessons], home, ctx.nav).start();
+createRouter([settings, practice, lessons, notes], home, ctx.nav).start();
 window.addEventListener('pageshow', () => window.scrollTo(0, 0));
 setTimeout(() => window.scrollTo(0, 0), 50);

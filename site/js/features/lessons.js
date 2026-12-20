@@ -1,13 +1,13 @@
 // Feature: lessen. Lijst met het leerpad (#uitleg) en de uitleg-speler (#les-N) die een les afspeelt als filmpje
 // (scènes met tekst, notenbalk, klavier en geluid). De lesinhoud staat in core/lessons.js.
-import { $ } from '../ui/dom.js?v=31';
-import { drawStaff, drawRhythm } from '../ui/staff.js?v=31';
-import { parseRhythm, layout, totalBeats } from '../core/rhythm.js?v=31';
-import { NAMES, keyOf, tok } from '../core/note.js?v=31';
-import { LESSONS, PARTS, titleOf } from '../core/lessons.js?v=31';
-import { PATH, status } from '../core/path.js?v=31';
-import { pathContext, markLesson } from '../core/progress.js?v=31';
-import { keepAwake } from '../adapters/wake-lock.js?v=31';
+import { $ } from '../ui/dom.js?v=32';
+import { drawStaff, drawRhythm } from '../ui/staff.js?v=32';
+import { parseRhythm, layout, totalBeats } from '../core/rhythm.js?v=32';
+import { NAMES, keyOf, tok } from '../core/note.js?v=32';
+import { LESSONS, PARTS, titleOf } from '../core/lessons.js?v=32';
+import { PATH, status } from '../core/path.js?v=32';
+import { pathContext, markLesson } from '../core/progress.js?v=32';
+import { keepAwake } from '../adapters/wake-lock.js?v=32';
 
 let session, sound;
 const STEP = 560;      // ms tussen noten in een reeks

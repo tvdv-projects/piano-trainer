@@ -1,5 +1,8 @@
 # Changelog
 
+## Versie 32 — 2026-12-20
+- Slimme herhaling: de app houdt per noot bij hoe het gaat (Benoemen, Note Rush, Spelen, Gehoor). Lastige noten komen vaker terug (samen hooguit 40%). Nieuw: kaart Lastige noten op het beginscherm, overzicht Mijn noten, oefening Lastige noten, hint vanaf de ankernoot bij een fout, ‘Lastig nu’ tijdens het oefenen en een opfrisser-les als een onderwerp wankel is. De back-up neemt de statistiek mee.
+
 ## Versie 31 — 2026-12-20
 - Deel 3 · Zwarte toetsen en toonsoorten: drie lessen (kruizen, mollen en herstellingstekens; voortekening en toonsoort; toonladders C-, G- en F-groot) met elk een oefening op het klavier mét zwarte toetsen. Notenbalk tekent kruizen, mollen, herstellingstekens en voortekeningen.
 

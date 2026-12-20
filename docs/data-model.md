@@ -35,7 +35,20 @@
 }
 ```
 
-Later (fase 4, slim herhalen) komt er per profiel `noteStats` bij, bijv. `{ "t:30": { "seen": 40, "correct": 36, "avgMs": 1600 } }`.
+Vanaf versie 32 (fase 4, slim herhalen) heeft elk profiel `noteStats` (geen schemawijziging: ontbreekt het, dan wordt het `{}`):
+
+```json
+"noteStats": {
+  "t:30":  { "seen": 40, "correct": 36, "ms": 1600, "recent": [1, 1, 0, 1, 0.5, 1, 1, 1, 1, 1], "conf": { "32": 2 } },
+  "t:31#": { "...": "noot met teken" },
+  "g:5":   { "...": "gehoor, letter 0–6 (A)" }
+}
+```
+
+- Sleutel: `<sleutel>:<noot>` voor lezen (`t` of `b`, noot als in `core/note.js`), `g:<letter>` voor gehoor.
+- `recent`: laatste 10 uitslagen; 1 = goed, 0 = fout, 0,5 = fout via de microfoon (kan aan de herkenning liggen).
+- `ms`: lopend gemiddelde reactietijd bij goede antwoorden. `conf`: waarvoor je de noot aanzag (letter of MIDI-noot).
+- Logica in `core/notestats.js`: oordeel (nieuw/sterk/wankel/lastig), gewogen kiezen (lastig samen ≤ 40%), opfrisser per onderwerp, ankerhint.
 
 ## Migratie 1 → 2 (`site/js/state/migrations.js`)
 

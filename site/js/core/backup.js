@@ -2,8 +2,8 @@
 
 /** Back-up van een profiel. Schema 2; oudere back-ups (schema 1) worden bij import herkend. */
 export function exportText(profile) {
-  const { name, settings, days, lessons, practiced } = profile;
-  return JSON.stringify({ app: 'piano-trainer', schema: 2, exported: new Date().toISOString(), profile: { name, settings, days, lessons: lessons || [], practiced: practiced || [] } });
+  const { name, settings, days, lessons, practiced, noteStats } = profile;
+  return JSON.stringify({ app: 'piano-trainer', schema: 2, exported: new Date().toISOString(), profile: { name, settings, days, lessons: lessons || [], practiced: practiced || [], noteStats: noteStats || {} } });
 }
 
 const PAIRS = { avgMs: 'correct', playAvgMs: 'playNotes' };
@@ -40,5 +40,13 @@ export function importText(profile, text) {
   profile.lessons ||= []; profile.practiced ||= [];
   mergeList(profile.lessons, src.lessons);
   mergeList(profile.practiced, src.practiced);
+  // Statistiek per noot: per noot wint de versie die de noot vaker zag.
+  if (src.noteStats && typeof src.noteStats === 'object') {
+    profile.noteStats ||= {};
+    for (const [k, e] of Object.entries(src.noteStats)) {
+      if (!e || typeof e.seen !== 'number' || !Array.isArray(e.recent)) continue;
+      if (!profile.noteStats[k] || profile.noteStats[k].seen < e.seen) profile.noteStats[k] = e;
+    }
+  }
   return n;
 }

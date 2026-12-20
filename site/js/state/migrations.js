@@ -11,7 +11,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
 
 /** Een leeg profiel. */
 export const emptyProfile = (name = 'Ik') => ({
-  name, color: '#ef4a35', settings: { ...DEFAULT_SETTINGS }, days: {}, lessons: [], practiced: []
+  name, color: '#ef4a35', settings: { ...DEFAULT_SETTINGS }, days: {}, lessons: [], practiced: [], noteStats: {}
 });
 
 /** Een leeg document met één profiel. */
@@ -28,7 +28,8 @@ export function normalizeProfile(p) {
     settings: { ...base.settings, ...(p?.settings || {}) },
     days: p?.days && typeof p.days === 'object' ? p.days : {},
     lessons: ids(p?.lessons),
-    practiced: ids(p?.practiced)
+    practiced: ids(p?.practiced),
+    noteStats: p?.noteStats && typeof p.noteStats === 'object' && !Array.isArray(p.noteStats) ? p.noteStats : {}
   };
 }
 

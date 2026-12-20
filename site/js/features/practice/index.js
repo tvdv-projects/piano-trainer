@@ -1,16 +1,17 @@
 // Feature: oefenen. Eén scherm (vPractice) met panelen voor Spelen/Note Rush, Benoemen en Gehoor,
 // in drie smaken: vrij oefenen (#noterush, #spelen, #benoemen, #gehoor), de dagtraining (#training)
 // en de oefening bij een les (#oefen-N, configuratie in core/practice.js).
-import { $ } from '../../ui/dom.js?v=31';
-import { PRACTICE } from '../../core/practice.js?v=31';
-import { titleOf } from '../../core/lessons.js?v=31';
-import { S, LABEL, ranges, activity, oefenHit } from './shared.js?v=31';
-import { P, setupPlay, setPlayMode, stopPlayback, stopMic, renderPlayInfo, setMicUi } from './play.js?v=31';
-import { N, setupName, buildKeys } from './name.js?v=31';
-import { E, setupEar, buildEarKeys, emptyStaff } from './ear.js?v=31';
-import { setupTraining, showBlock, setBlock, stop, st } from './training.js?v=31';
-import { setupRhythm, stopRhythm } from './rhythm.js?v=31';
-import { keepAwake } from '../../adapters/wake-lock.js?v=31';
+import { $ } from '../../ui/dom.js?v=32';
+import { PRACTICE } from '../../core/practice.js?v=32';
+import { titleOf } from '../../core/lessons.js?v=32';
+import { weakest, keyLabel } from '../../core/notestats.js?v=32';
+import { S, LABEL, ranges, activity, oefenHit } from './shared.js?v=32';
+import { P, setupPlay, setPlayMode, stopPlayback, stopMic, renderPlayInfo, setMicUi } from './play.js?v=32';
+import { N, setupName, buildKeys } from './name.js?v=32';
+import { E, setupEar, buildEarKeys, emptyStaff } from './ear.js?v=32';
+import { setupTraining, showBlock, setBlock, stop, st } from './training.js?v=32';
+import { setupRhythm, stopRhythm } from './rhythm.js?v=32';
+import { keepAwake } from '../../adapters/wake-lock.js?v=32';
 
 const FREE = { training: 'training', noterush: 'rush', spelen: 'play', benoemen: 'name', gehoor: 'ear' };
 const KEEP_MIC = ['noterush', 'spelen', 'training'];
@@ -28,11 +29,12 @@ function checkConcept() {
 
 /** Alles stilzetten bij wisselen van scherm. */
 function halt(next) {
+  S.tally = {}; $('weakNow').hidden = true;
   stop();
   stopRhythm();
   stopPlayback(false);
   if (!KEEP_MIC.includes(next)) stopMic();
-  if (S.override && lessonId(next) === null) { S.override = null; N.note = null; P.line = []; buildKeys(); }
+  if (S.override && lessonId(next) === null && next !== 'lastig') { S.override = null; N.note = null; P.line = []; buildKeys(); }
   $('oefenBox').hidden = true;
 }
 
@@ -45,6 +47,29 @@ function applySettings() {
   emptyStaff();
 }
 
+/** Oefening ‘Lastige noten’: Benoemen met alleen je lastigste noten (lezen), 20 goed. */
+function enterWeak() {
+  const weak = weakest(S.ctx.session.stats, { n: 6 }).map(w => w.key);
+  $('pTitle').textContent = 'Oefenen: lastige noten';
+  $('timerBox').hidden = true;
+  $('oefenBox').hidden = false; $('oefenDone').hidden = true; $('oefenLes').hidden = true;
+  if (!weak.length) {
+    S.override = null; S.mode = 'name';
+    $('oefenHint').textContent = 'Er springen nog geen noten uit. Oefen eerst wat in Benoemen, Note Rush of de dagtraining; daarna weet de app wat lastig is.';
+    $('oefenFill').style.width = '0%'; $('oefenTxt').textContent = '';
+  } else {
+    const signs = weak.some(k => /[#b]$/.test(k));
+    S.override = { id: 'lastig', mode: 'name', weak, goal: 20, piano: signs || S.ctx.session.settings.nameInput === 'piano', ranges: [['t', 28, 38]], done: false,
+      hint: 'Je lastigste noten: ' + weak.map(keyLabel).join(', ') + '. Bij een fout zie je een hint vanaf de ankernoot.' };
+    S.count = 0; S.mode = 'name';
+    $('oefenHint').textContent = S.override.hint;
+    oefenHit(0);
+  }
+  N.note = null; P.line = []; buildKeys();
+  showBlock('name'); tip('name');
+  activity();
+}
+
 /** De tip over ankernoten alleen waar je noten leest (niet bij Gehoor, niet in de kinderstand). */
 const tip = block => { $('anchorTip').hidden = block === 'ear' || block === 'rhythm' || !!S.ctx.session.settings.kid; };
 
@@ -52,7 +77,7 @@ const tip = block => { $('anchorTip').hidden = block === 'ear' || block === 'rhy
 export default {
   id: 'practice',
   views: ['vPractice'],
-  match: h => h in FREE || lessonId(h) !== null,
+  match: h => h in FREE || h === 'lastig' || lessonId(h) !== null,
   setup(ctx) {
     S.ctx = ctx;
     setupPlay(); setupName(); setupEar(); setupTraining(); setupRhythm();
@@ -82,13 +107,14 @@ export default {
       $('pTitle').textContent = 'Oefenen: ' + titleOf(id);
       $('timerBox').hidden = true;
       $('oefenBox').hidden = false; $('oefenDone').hidden = true; $('oefenHint').textContent = p.hint;
-      $('oefenLes').href = '#les-' + id;
+      $('oefenLes').href = '#les-' + id; $('oefenLes').hidden = false;
       N.note = null; P.line = []; buildKeys();
       showBlock(p.mode); tip(p.mode);
       if (p.mode === 'play') setPlayMode('line');
       oefenHit(0); activity();
       return;
     }
+    if (h === 'lastig') return enterWeak();
     S.mode = FREE[h];
     $('pTitle').textContent = S.mode === 'training' ? 'Dagtraining' : LABEL[S.mode];
     $('timerBox').hidden = S.mode !== 'training';
