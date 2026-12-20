@@ -1,7 +1,7 @@
 // Statistiek per noot (fase 4: slimme herhaling). Puur: geen DOM, geen opslag.
 // Sleutels: '<sleutel>:<noot>' voor lezen ('t:30' = E4 in de vioolsleutel, 'b:24', 't:31#'), 'g:<letter 0–6>' voor gehoor.
 // Per sleutel: { seen, correct, ms (gemiddelde reactietijd bij goed), recent: [laatste 10 uitslagen 0–1], conf: { verwisseld met: aantal } }.
-import { tok, tokName, NAMES } from './note.js?v=33';
+import { tok, tokName, NAMES } from './note.js?v=34';
 
 export const MIN_SEEN = 5;   // pas na zoveel keer telt een noot mee
 const RECENT = 10;

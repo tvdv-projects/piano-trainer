@@ -1,17 +1,17 @@
 // Feature: oefenen. Eén scherm (vPractice) met panelen voor Spelen/Note Rush, Benoemen en Gehoor,
 // in drie smaken: vrij oefenen (#noterush, #spelen, #benoemen, #gehoor), de dagtraining (#training)
 // en de oefening bij een les (#oefen-N, configuratie in core/practice.js).
-import { $ } from '../../ui/dom.js?v=33';
-import { PRACTICE } from '../../core/practice.js?v=33';
-import { titleOf } from '../../core/lessons.js?v=33';
-import { weakest, keyLabel } from '../../core/notestats.js?v=33';
-import { S, LABEL, ranges, activity, oefenHit } from './shared.js?v=33';
-import { P, setupPlay, setPlayMode, stopPlayback, stopMic, renderPlayInfo, setMicUi } from './play.js?v=33';
-import { N, setupName, buildKeys } from './name.js?v=33';
-import { E, setupEar, buildEarKeys, emptyStaff } from './ear.js?v=33';
-import { setupTraining, showBlock, setBlock, stop, st } from './training.js?v=33';
-import { setupRhythm, stopRhythm } from './rhythm.js?v=33';
-import { keepAwake } from '../../adapters/wake-lock.js?v=33';
+import { $ } from '../../ui/dom.js?v=34';
+import { PRACTICE } from '../../core/practice.js?v=34';
+import { titleOf } from '../../core/lessons.js?v=34';
+import { weakest, keyLabel } from '../../core/notestats.js?v=34';
+import { S, LABEL, ranges, activity, oefenHit } from './shared.js?v=34';
+import { P, setupPlay, setPlayMode, stopPlayback, stopMic, renderPlayInfo, setMicUi } from './play.js?v=34';
+import { N, setupName, buildKeys } from './name.js?v=34';
+import { E, setupEar, buildEarKeys, emptyStaff } from './ear.js?v=34';
+import { setupTraining, showBlock, setBlock, stop, st, restoreTraining } from './training.js?v=34';
+import { setupRhythm, stopRhythm } from './rhythm.js?v=34';
+import { keepAwake } from '../../adapters/wake-lock.js?v=34';
 
 const FREE = { training: 'training', noterush: 'rush', spelen: 'play', benoemen: 'name', gehoor: 'ear' };
 const KEEP_MIC = ['noterush', 'spelen', 'training'];
@@ -118,7 +118,7 @@ export default {
     S.mode = FREE[h];
     $('pTitle').textContent = S.mode === 'training' ? 'Dagtraining' : LABEL[S.mode];
     $('timerBox').hidden = S.mode !== 'training';
-    if (S.mode === 'training') setBlock(st.block); else showBlock(S.mode);
+    if (S.mode === 'training') { restoreTraining(); setBlock(st.block); } else showBlock(S.mode);
     tip(S.mode);
     checkConcept();
     renderPlayInfo();

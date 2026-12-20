@@ -1,9 +1,9 @@
 // Gedeelde toestand van de oefenschermen (Note Rush, Spelen, Benoemen, Gehoor, Dagtraining, oefening bij een les).
-import { $ } from '../../ui/dom.js?v=33';
-import { rand } from '../../core/util.js?v=33';
-import { rangesFor } from '../../core/ranges.js?v=33';
-import { markPracticed } from '../../core/progress.js?v=33';
-import { record, keyLabel } from '../../core/notestats.js?v=33';
+import { $ } from '../../ui/dom.js?v=34';
+import { rand } from '../../core/util.js?v=34';
+import { rangesFor } from '../../core/ranges.js?v=34';
+import { markPracticed } from '../../core/progress.js?v=34';
+import { record, keyLabel } from '../../core/notestats.js?v=34';
 
 export const LABEL = { rush: 'Note Rush', play: 'Spelen', name: 'Benoemen', ear: 'Gehoor', rhythm: 'Ritme' };
 

@@ -1,5 +1,5 @@
 // Statistieken over de opgeslagen oefendagen (puur, testbaar).
-import { dayKey, lastDays } from './util.js?v=33';
+import { dayKey, lastDays } from './util.js?v=34';
 
 const ACTIVITIES = ['rush', 'play', 'name', 'ear'];
 

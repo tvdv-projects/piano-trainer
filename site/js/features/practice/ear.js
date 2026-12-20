@@ -1,10 +1,10 @@
 // Gehoor: de app speelt een noot (na de C als referentie), jij zegt welke het is.
-import { $, nameButtons, onButton } from '../../ui/dom.js?v=33';
-import { drawStaff, NOTE_COLORS } from '../../ui/staff.js?v=33';
-import { rand } from '../../core/util.js?v=33';
-import { NAMES } from '../../core/note.js?v=33';
-import { S, settings, soundOn, activity, pickRange, track } from './shared.js?v=33';
-import { earKey } from '../../core/notestats.js?v=33';
+import { $, nameButtons, onButton } from '../../ui/dom.js?v=34';
+import { drawStaff, NOTE_COLORS } from '../../ui/staff.js?v=34';
+import { rand } from '../../core/util.js?v=34';
+import { NAMES } from '../../core/note.js?v=34';
+import { S, settings, soundOn, activity, pickRange, track } from './shared.js?v=34';
+import { earKey } from '../../core/notestats.js?v=34';
 
 let eShownAt = 0;
 

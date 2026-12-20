@@ -1,12 +1,12 @@
 // Feature: beginscherm met dashboard (reeks, minuten, nauwkeurigheid, leerpad, 14-dagengrafiek) en de
 // kaart "Volgende stap" die de juiste les of oefening voorstelt.
-import { $ } from '../ui/dom.js?v=33';
-import { secs, lastDays } from '../core/util.js?v=33';
-import { minutes, streak, weekSummary } from '../core/stats.js?v=33';
-import { PRACTICE } from '../core/practice.js?v=33';
-import { titleOf } from '../core/lessons.js?v=33';
-import { nextLesson, lessonToPractice, pathProgress } from '../core/progress.js?v=33';
-import { renderWeakCard } from './notes.js?v=33';
+import { $ } from '../ui/dom.js?v=34';
+import { secs, lastDays } from '../core/util.js?v=34';
+import { minutes, streak, weekSummary } from '../core/stats.js?v=34';
+import { PRACTICE } from '../core/practice.js?v=34';
+import { titleOf } from '../core/lessons.js?v=34';
+import { nextLesson, lessonToPractice, pathProgress } from '../core/progress.js?v=34';
+import { renderWeakCard } from './notes.js?v=34';
 
 let session;
 

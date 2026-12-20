@@ -162,6 +162,9 @@ def run(chrome, shots):
         pgt.click('#mic'); pgt.wait_for_timeout(200)
         pgt.clock.run_for(301000); pgt.wait_for_timeout(200)
         check('dagtraining: door naar blok 2', 'door naar' in pgt.inner_text('#msg') and pgt.inner_text('#go') == 'Pauze')
+        pgt.click('#go'); pgt.wait_for_timeout(100)
+        pgt.reload(); pgt.wait_for_timeout(500)
+        check('dagtraining: voortgang blijft na herladen (update)', pgt.inner_text('#st-rush small') == 'Klaar' and pgt.inner_text('#clock') != '5:00', pgt.inner_text('#clock'))
 
         # 9. Instellingen, back-up, updates
         pg2 = page(); pg2.goto(url); pg2.wait_for_timeout(400)

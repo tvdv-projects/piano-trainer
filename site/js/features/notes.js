@@ -1,11 +1,11 @@
 // Feature: slimme herhaling zichtbaar maken. Het overzicht ‘Mijn noten’ (#noten) en de kaart ‘Lastige noten’
 // op het beginscherm. De logica (oordeel, lastigste noten, opfrisser) staat in core/notestats.js.
-import { $ } from '../ui/dom.js?v=33';
-import { drawStaff } from '../ui/staff.js?v=33';
-import { secs } from '../core/util.js?v=33';
-import { tok } from '../core/note.js?v=33';
-import { titleOf } from '../core/lessons.js?v=33';
-import { judge, typicalMs, weakest, weakGroup, keyLabel, parseKey, accuracy, topConfusion, MIN_SEEN } from '../core/notestats.js?v=33';
+import { $ } from '../ui/dom.js?v=34';
+import { drawStaff } from '../ui/staff.js?v=34';
+import { secs } from '../core/util.js?v=34';
+import { tok } from '../core/note.js?v=34';
+import { titleOf } from '../core/lessons.js?v=34';
+import { judge, typicalMs, weakest, weakGroup, keyLabel, parseKey, accuracy, topConfusion, MIN_SEEN } from '../core/notestats.js?v=34';
 
 const COLOR = { lastig: 'var(--bad)', wankel: 'var(--warn)', sterk: 'var(--ok)', nieuw: 'var(--mute)' };
 const LEVEL = { lastig: 'lastig', wankel: 'wankel', sterk: 'gaat goed', nieuw: 'nog te weinig gezien' };

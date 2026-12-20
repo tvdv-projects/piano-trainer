@@ -1,5 +1,8 @@
 # Changelog
 
+## Versie 34 — 2026-12-20
+- Dagtraining: de voortgang per blok wordt per dag bewaard, zodat een update, herladen of afsluiten van de app je niet terugzet naar het begin.
+
 ## Versie 33 — 2026-12-20
 - Kaart Lastige noten staat altijd op het beginscherm, ook als er nog niets gemeten is, met een knop naar Mijn noten.
 
