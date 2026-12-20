@@ -142,11 +142,17 @@ def run(chrome, shots):
         check('gehoor: antwoord en noot zichtbaar', 'Vandaag' in pg.inner_text('#earInfo') and pg.locator('#earSvg ellipse').count() == 1)
 
         # 8. Dagtraining: start, gaat vanzelf door
-        pg.clock.install()
-        pg.goto(url + '#training'); pg.wait_for_timeout(300)
-        pg.click('#go'); pg.wait_for_timeout(300)
-        pg.clock.run_for(301000); pg.wait_for_timeout(200)
-        check('dagtraining: door naar blok 2', 'door naar' in pg.inner_text('#msg') and pg.inner_text('#go') == 'Pauze')
+        # Eigen pagina, en de microfoon na het starten weer uit: anders draait de spectrumtekening (requestAnimationFrame) 5 minuten
+        # nagebootste tijd lang mee, en dat kostte ruim 2,5 minuut echte tijd. De microfoon zelf is al getest bij Note Rush.
+        pgt = page(); pgt.goto(url); pgt.wait_for_timeout(300)
+        if pgt.is_visible('#wSkip'): pgt.click('#wSkip')
+        pgt.clock.install()
+        pgt.goto(url + '#training'); pgt.wait_for_timeout(300)
+        pgt.click('#go'); pgt.wait_for_timeout(300)
+        check('dagtraining: microfoon gaat vanzelf aan', pgt.inner_text('#micLbl') == 'Luistert')
+        pgt.click('#mic'); pgt.wait_for_timeout(200)
+        pgt.clock.run_for(301000); pgt.wait_for_timeout(200)
+        check('dagtraining: door naar blok 2', 'door naar' in pgt.inner_text('#msg') and pgt.inner_text('#go') == 'Pauze')
 
         # 9. Instellingen, back-up, updates
         pg2 = page(); pg2.goto(url); pg2.wait_for_timeout(400)
