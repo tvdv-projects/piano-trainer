@@ -20,6 +20,11 @@ navigator.mediaDevices.getUserMedia = async () => {
 };
 """
 
+# Tikt de toets met dit MIDI-nummer aan op het schermklavier (zwart: data-m, wit: data-k).
+CLICK_MIDI = """m => { const p = document.getElementById('piano');
+  const b = p.querySelector(`[data-m="${m}"]`) || [...p.querySelectorAll('[data-k]')].find(x => { const k = +x.dataset.k; return 12 * (Math.floor(k / 7) + 1) + [0, 2, 4, 5, 7, 9, 11][k % 7] == m; });
+  b.click(); }"""
+
 results = []
 
 def check(name, cond, detail=''):
@@ -79,7 +84,7 @@ def run(chrome, shots):
 
         # 2. Uitleg: lijst, les afspelen, einde, oefening
         pg.goto(url + '#uitleg'); pg.wait_for_timeout(300)
-        check('uitleg: 12 lessen in leerpad (Deel 1 en 2)', pg.locator('#lessonList a.lrow').count() == 12)
+        check('uitleg: 15 lessen in leerpad (Deel 1 t/m 3)', pg.locator('#lessonList a.lrow').count() == 15)
         pg.goto(url + '#les-0'); pg.wait_for_timeout(300)
         check('les toont tekst', len(pg.inner_text('#lsText')) > 20)
         for _ in range(7): pg.click('#lsNext'); pg.wait_for_timeout(50)
@@ -207,6 +212,26 @@ def run(chrome, shots):
         if shots: pg5.screenshot(path=f'{shots}/13-ritme-oefening.png', full_page=True)
         pg5.goto(url + '#instellingen'); pg5.wait_for_timeout(200)
         check('instelling scherm aan laten: standaard aan', pg5.is_checked('#awake'))
+
+        # 13. Deel 3: kruizen en mollen in de les en in de oefening
+        pg6 = page(); pg6.goto(url + '#les-12'); pg6.wait_for_timeout(400)
+        if pg6.is_visible('#wSkip'): pg6.click('#wSkip'); pg6.wait_for_timeout(200)
+        pg6.click('#lsNext'); pg6.wait_for_timeout(150); pg6.click('#lsNext'); pg6.wait_for_timeout(300)
+        check('les kruizen: kruis getekend en zwarte toets licht op', 'stroke-width="3"' in pg6.inner_html('#lsStaff') and pg6.locator('#lsKeys .b.hl').count() == 1)
+        if shots: pg6.screenshot(path=f'{shots}/14-les-kruis.png', full_page=True)
+        pg6.goto(url + '#les-13'); pg6.wait_for_timeout(400); pg6.click('#lsNext'); pg6.wait_for_timeout(300)
+        check('les voortekening: kruis na de sleutel, F♯ licht op', 'stroke-width="3"' in pg6.inner_html('#lsStaff') and pg6.locator('#lsKeys .b.hl').count() == 2)
+        if shots: pg6.screenshot(path=f'{shots}/15-les-voortekening.png', full_page=True)
+        for oid, goal in ((12, 15), (14, 20)):
+            pg6.goto(url + f'#oefen-{oid}'); pg6.wait_for_timeout(400)
+            check(f'oefening {oid}: zwarte toetsen zijn knoppen', pg6.locator('#piano button.bk').count() >= 5)
+            for _ in range(goal + 2):
+                if pg6.is_visible('#oefenDone'): break
+                m = pg6.get_attribute('#nameSvg', 'data-midi')
+                pg6.evaluate(CLICK_MIDI, m)
+                pg6.wait_for_timeout(650)
+            check(f'oefening {oid}: doel gehaald met kruizen/mollen', pg6.is_visible('#oefenDone'), pg6.inner_text('#oefenTxt'))
+            if shots: pg6.screenshot(path=f'{shots}/16-oefening-{oid}.png', full_page=True)
 
         check('geen JavaScript-fouten', not errors, '; '.join(errors[:3]))
         b.close()

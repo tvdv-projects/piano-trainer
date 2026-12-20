@@ -3,6 +3,8 @@
 // keys = { lo, hi, hl: [witte toetsen], hlBlack: [witte toets waarna de zwarte oplicht], labels };
 // seq = noten die na elkaar oplichten en klinken (op balk en klavier); play = noten die samen klinken.
 // Diatonische index: C4 (middelste C) = 28, D4 = 29 … B4 = 34, C5 = 35. Bas: G2 = 18 … C4 = 28.
+// Deel 3: een noot met teken is een tekst: '31#' = F♯4, '34b' = B♭4, '31n' = F met herstellingsteken (zie core/note.js).
+// staff.key = voortekening (bijv. ['38#'] voor G-groot), staff.keyHL = voortekening oplichten.
 
 const KB = { lo: 21, hi: 42 };             // C3 tot C6
 const KBT = { lo: 28, hi: 42 };            // C4 tot C6
@@ -11,7 +13,7 @@ const KBB = { lo: 14, hi: 28 };            // C2 tot C4
 export const PARTS = [
   { title: 'Deel 1 · De basis (met techniek)', ready: true, ids: [0, 1, 2, 3, 4, 5, 6] },
   { title: 'Deel 2 · Ritme', ready: true, ids: [7, 8, 9, 10, 11] },
-  { title: 'Deel 3 · Zwarte toetsen en toonsoorten', ready: false, items: ['Kruizen, mollen en herstellingstekens', 'Voortekening en toonsoort', 'Toonladders'] },
+  { title: 'Deel 3 · Zwarte toetsen en toonsoorten', ready: true, ids: [12, 13, 14] },
   { title: 'Deel 4 · Harmonie', ready: false, items: ['Intervallen', 'Akkoorden'] },
   { title: 'Deel 5 · Echt spelen', ready: false, items: ['Vingerzetting', 'Twee handen', 'Dynamiek', 'Articulatie', 'Herhalingstekens en tempo', 'Het pedaal', 'Versieringen'] }
 ];
@@ -117,6 +119,37 @@ export const LESSONS = [
     { t: 'Tel hardop: "1 en 2 en 3 en 4 en". De "en" helpt je om achtsten precies in het midden te spelen.', rhythm: { r: 'e e q e e q', counts: true, tempo: 60 } },
     { t: 'Gouden regel: oefen een stuk eerst zo langzaam dat je geen fouten maakt. Pas als het drie keer goed gaat, zet je de metronoom iets sneller.', rhythm: { r: 'q q q q | h h', counts: true, tempo: 60 } },
     { t: 'In de oefening hierna tik je zelf het ritme mee. De metronoom telt een maat voor, daarna tik je op elke noot.', rhythm: { r: 'q q h', counts: true, tempo: 72, countIn: true } }
+  ] },
+
+  // ---------- Deel 3 · Zwarte toetsen en toonsoorten ----------
+  { id: 12, title: 'Kruizen, mollen en herstellingstekens', sub: 'Zwarte toetsen op de notenbalk', scenes: [
+    { t: 'Tot nu toe speelde je alleen witte toetsen. De zwarte toetsen hebben geen eigen plek op de balk: ze lenen de plek van een witte buurtoets.', keys: { ...KBT, hlBlack: [28, 29, 31, 32, 33, 35, 36, 38, 39, 40] } },
+    { t: 'Van een toets naar de allerdichtstbijzijnde toets, wit of zwart, is een halve toon. Dat is de kleinste stap op de piano.', staff: { clef: 't', notes: [28, '28#'], names: ['C', 'C♯'] }, keys: { ...KBT }, seq: [28, '28#'] },
+    { t: 'Een kruis (♯) maakt een noot een halve toon hoger. F met een kruis heet F♯ (fis): de zwarte toets rechts van de F.', staff: { clef: 't', notes: [31, '31#'], names: ['F', 'F♯'] }, keys: { ...KBT, hl: [31, '31#'] }, seq: [31, '31#'] },
+    { t: 'Een mol (♭) maakt een noot een halve toon lager. B met een mol heet B♭ (bes): de zwarte toets links van de B.', staff: { clef: 't', notes: [34, '34b'], names: ['B', 'B♭'] }, keys: { ...KBT, hl: [34, '34b'] }, seq: [34, '34b'] },
+    { t: 'Elke zwarte toets heeft dus twee namen. F♯ en G♭ zijn dezelfde toets. Welke naam er staat, hangt af van het stuk.', staff: { clef: 't', notes: ['31#', '32b'], names: ['F♯', 'G♭'] }, keys: { ...KBT, hl: ['31#'] }, seq: ['31#', '32b'] },
+    { t: 'Let op: tussen E en F en tussen B en C zit geen zwarte toets. Daar is de stap van wit naar wit al een halve toon.', staff: { clef: 't', notes: [30, 31, 34, 35], labels: true }, keys: { ...KBT, hl: [30, 31, 34, 35] }, seq: [30, 31, 34, 35] },
+    { t: 'Een kruis of mol geldt tot het einde van de maat. Wil je in dezelfde maat weer de gewone F, dan staat er een herstellingsteken (♮) voor.', staff: { clef: 't', notes: ['31#', 32, '31n'], names: ['F♯', 'G', 'F'] }, keys: { ...KBT }, seq: ['31#', 32, '31n'] }
+  ] },
+
+  { id: 13, title: 'Voortekening en toonsoort', sub: 'Tekens die voor het hele stuk gelden', scenes: [
+    { t: 'Staan er kruizen of mollen direct na de sleutel, dan heet dat de voortekening. Die geldt voor het hele stuk, in elk octaaf.', staff: { clef: 't', notes: [], key: ['38#'], keyHL: true } },
+    { t: 'Dit kruis staat op de bovenste lijn: de F. Dus elke F wordt F♯, ook de F onderin de balk, zonder dat er nog een kruis voor staat.', staff: { clef: 't', notes: [31, 38], names: ['F♯', 'F♯'], key: ['38#'] }, keys: { ...KB, hl: ['31#', '38#'] }, seq: ['31#', '38#'] },
+    { t: 'De voortekening vertelt in welke toonsoort de muziek staat. Eén kruis (F♯) is G-groot: daar voelt de G als ‘thuis’. Het Menuet in G staat hierin.', staff: { clef: 't', notes: [32], names: ['G'], key: ['38#'] }, keys: { ...KBT, hl: [32, 34, 36] }, play: [32, 34, 36] },
+    { t: 'Twee kruizen, F♯ en C♯, is D-groot.', staff: { clef: 't', notes: [29], names: ['D'], key: ['38#', '35#'] }, keys: { ...KBT, hl: [29, '31#', 33] }, play: [29, '31#', 33] },
+    { t: 'Eén mol, op de middelste lijn, is B♭: dat is F-groot.', staff: { clef: 't', notes: [31], names: ['F'], key: ['34b'] }, keys: { ...KBT, hl: [31, 33, 35] }, play: [31, 33, 35] },
+    { t: 'Geen kruizen en geen mollen: dat is C-groot. Alleen witte toetsen, zoals je tot nu toe speelde.', staff: { clef: 't', notes: [28], names: ['C'] }, keys: { ...KBT, hl: [28, 30, 32] }, play: [28, 30, 32] },
+    { t: 'Tip: kijk vóór je begint eerst naar de voortekening en zeg hardop wat anders is: ‘alle F’s worden F♯’. Dan vergeet je het niet tijdens het spelen.', staff: { clef: 't', notes: [], key: ['38#'], keyHL: true } }
+  ] },
+
+  { id: 14, title: 'Toonladders', sub: 'Hele en halve stappen, C-, G- en F-groot', scenes: [
+    { t: 'Een toonladder is een rij van acht noten, stap voor stap omhoog, van de grondtoon tot dezelfde noot een octaaf hoger. Dit is C-groot.', staff: { clef: 't', notes: [28, 29, 30, 31, 32, 33, 34, 35] }, keys: { ...KBT }, seq: [28, 29, 30, 31, 32, 33, 34, 35] },
+    { t: 'Een hele toon is twee halve tonen: je slaat precies één toets over, wit of zwart. Van C naar D sla je de C♯ over.', staff: { clef: 't', notes: [28, 29], names: ['C', 'D'] }, keys: { ...KBT, hl: [28, 29], hlBlack: [28] }, seq: [28, 29] },
+    { t: 'Elke grote toonladder heeft hetzelfde patroon: heel, heel, half, heel, heel, heel, half.', staff: { clef: 't', notes: [28, 29, 30, 31, 32, 33, 34, 35], labels: true }, keys: { ...KBT }, seq: [28, 29, 30, 31, 32, 33, 34, 35] },
+    { t: 'In C-groot vallen de halve stappen precies op E–F en B–C, waar geen zwarte toets tussen zit. Daarom heeft C-groot alleen witte toetsen.', staff: { clef: 't', notes: [30, 31, 34, 35], labels: true }, keys: { ...KBT, hl: [30, 31, 34, 35] }, seq: [30, 31, 34, 35] },
+    { t: 'Begin je hetzelfde patroon op de G, dan moet de zevende noot F♯ zijn. Daarom heeft G-groot één kruis.', staff: { clef: 't', notes: [32, 33, 34, 35, 36, 37, '38#', 39], labels: true }, keys: { lo: 28, hi: 42, hl: ['38#'] }, seq: [32, 33, 34, 35, 36, 37, '38#', 39] },
+    { t: 'Begin je op de F, dan moet de vierde noot B♭ zijn, anders klopt de halve stap niet. Daarom heeft F-groot één mol.', staff: { clef: 't', notes: [31, 32, 33, '34b', 35, 36, 37, 38], labels: true }, keys: { lo: 28, hi: 42, hl: ['34b'] }, seq: [31, 32, 33, '34b', 35, 36, 37, 38] },
+    { t: 'Vingers bij C-groot, rechterhand: 1 2 3 op C D E, dan de duim onderdoor naar de F, en verder 1 2 3 4 5. Speel langzaam en gelijk; elke dag even is de beste vingeroefening.', staff: { clef: 't', notes: [28, 29, 30, 31, 32, 33, 34, 35] }, keys: { ...KBT, fingers: { 28: 1, 29: 2, 30: 3, 31: 1, 32: 2, 33: 3, 34: 4, 35: 5 } }, seq: [28, 29, 30, 31, 32, 33, 34, 35] }
   ] }
 
 ];

@@ -14,5 +14,10 @@ export const PRACTICE = {
   8: { mode: 'rhythm', level: 'values', ranges: [['t', 28, 35]], goal: 6, hint: 'Een halve noot is één tik en dan een tel wachten. Een hele noot: één tik en drie tellen wachten.' },
   9: { mode: 'rhythm', level: 'rests', ranges: [['t', 28, 35]], goal: 6, hint: 'Bij een rust tik je niet, maar je blijft wel tellen.' },
   10: { mode: 'rhythm', level: 'dots', ranges: [['t', 28, 35]], goal: 6, hint: 'Een puntje maakt de noot de helft langer: wacht iets langer voor je verder tikt.' },
-  11: { mode: 'rhythm', level: 'eighths', ranges: [['t', 28, 35]], goal: 6, hint: 'Tel "1 en 2 en": twee achtsten tik je op de tel en op de "en".' }
+  11: { mode: 'rhythm', level: 'eighths', ranges: [['t', 28, 35]], goal: 6, hint: 'Tel "1 en 2 en": twee achtsten tik je op de tel en op de "en".' },
+  // Deel 3 · Zwarte toetsen: benoemen op het klavier mét zwarte toetsen.
+  // acc = losse kruizen en mollen; keySig = lijst met voortekeningen waarvan er per noot één wordt gekozen.
+  12: { mode: 'name', acc: true, ranges: [['t', 28, 35]], goal: 15, piano: true, hint: 'Kruis: de zwarte toets rechts ervan. Mol: de zwarte toets links ervan. Zonder teken: de witte toets.' },
+  13: { mode: 'name', keySig: [['38#']], ranges: [['t', 28, 38]], goal: 15, piano: true, hint: 'Eerst naar de voortekening kijken: elke F is nu F♯, ook zonder kruis ervoor.' },
+  14: { mode: 'name', keySig: [['38#'], ['34b']], ranges: [['t', 28, 38]], goal: 20, piano: true, hint: 'G-groot (één kruis): F wordt F♯. F-groot (één mol): B wordt B♭. Kijk bij elke noot naar de voortekening.' }
 };

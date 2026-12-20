@@ -86,7 +86,7 @@ Volgorde gekozen op wat het snelst richting Bach en Chopin helpt. Na elke fase t
 
 - [x] Fase 3 — Praktisch: export/import van voortgang, app op beginscherm (icoon, manifest, offline via service worker)
 - [ ] Fase 4 — Slimme herhaling: statistiek per noot, lastige noten vaker, overzicht per noot op het dashboard
-- [ ] Fase 5 — Kruizen en mollen: zwarte toetsen in alle oefeningen (lezen, spelen, schermklavier, gehoor), Menuet in G (Petzold) als liedje
+- [ ] Fase 5 — Kruizen en mollen (deels: notenmodel, notenbalk en Benoemen kunnen het al, zie Deel 3): zwarte toetsen in alle oefeningen (lezen, spelen, schermklavier, gehoor), Menuet in G (Petzold) als liedje
 - [ ] Fase 6 — Ritme: notenwaardes op de notenbalk (hele, halve, kwart, achtste, rusten), metronoom, ritme meetikken
 - [ ] Fase 7 — Verder lezen: intervallen (lezen + gehoor), akkoorden (C, F, G, Am), twee notenbalken tegelijk met meer hulplijnen
 - [ ] Fase 8 — Motivatie: weekdoel met voortgangsring, mijlpalen; automatisch naar de volgende fase bij beheersing
@@ -98,7 +98,7 @@ Korte geanimeerde lessen met notenbalk, meebewegend klavier en geluid (`site/js/
 
 - [x] Deel 1 · De basis: het klavier, de notenbalk, de vioolsleutel, de bassleutel, hulplijnen, slim lezen
 - [x] Deel 2 · Ritme: maat en maatsoort, notenwaardes, rusten, puntjes en overbindingen, tellen en de metronoom, met een tik-oefening per les
-- [ ] Deel 3 · Zwarte toetsen en toonsoorten (bij fase 5): kruizen/mollen/herstellingstekens, voortekening en toonsoort, toonladders
+- [x] Deel 3 · Zwarte toetsen en toonsoorten: kruizen/mollen/herstellingstekens, voortekening en toonsoort, toonladders, met een oefening per les (benoemen op het klavier mét zwarte toetsen)
 - [ ] Deel 4 · Harmonie (bij fase 7): intervallen, akkoorden
 - [ ] Deel 5 · Echt spelen: vingerzetting, twee handen, dynamiek, articulatie, herhalingstekens en tempo, het pedaal, versieringen
 

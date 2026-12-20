@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { dayKey, lastDays, fmt, secs } from '../site/js/core/util.js';
-import { idxToMidi, freqOf, letterOf, midiName, randomLine } from '../site/js/core/note.js';
+import { idxToMidi, freqOf, letterOf, midiName, randomLine, tok, tokMidi, tokName, keyOf } from '../site/js/core/note.js';
 import { minutes, streak, weekSummary, runningAvg, practicedDays } from '../site/js/core/stats.js';
 import { exportText, importText } from '../site/js/core/backup.js';
 import { pathContext, lessonToPractice, pathProgress, markLesson, markPracticed } from '../site/js/core/progress.js';
@@ -19,6 +19,26 @@ test('notenmodel: middelste C', () => {
   assert.equal(letterOf(60), 0);
   assert.equal(letterOf(61), null);
   assert.equal(midiName(69), 'A4');
+});
+
+test('notenmodel: kruizen, mollen en herstellingstekens', () => {
+  assert.deepEqual(tok(31), { idx: 31, alt: 0, sign: '' });
+  assert.equal(tokMidi('31#'), 66);           // F♯4
+  assert.equal(tokMidi('32b'), 66);           // G♭4 = dezelfde toets
+  assert.equal(tokMidi('31n'), 65);
+  assert.equal(tokName('34b'), 'B♭');
+  assert.equal(tokName('31n'), 'F');
+  assert.equal(Math.round(freqOf('33#')), 466);
+  assert.deepEqual(keyOf('31#'), { b: 31 });  // zwarte toets na de F
+  assert.deepEqual(keyOf('34b'), { b: 33 });  // zwarte toets na de A
+  assert.deepEqual(keyOf('30#'), { w: 31 });  // E♯ = F
+  assert.deepEqual(keyOf('35b'), { w: 34 });  // C♭ = B
+  assert.throws(() => tok('31x'));
+});
+
+test('lessen: alle noten zijn geldig', () => {
+  const all = sc => [sc.staff?.notes, sc.staff?.key, sc.staff2?.notes, sc.keys?.hl, sc.seq, sc.play].flat().filter(x => x !== undefined);
+  LESSONS.forEach(l => l.scenes.forEach(sc => all(sc).forEach(t => assert.doesNotThrow(() => tok(t), `les ${l.id}: ${t}`))));
 });
 
 test('willekeurige regel blijft binnen bereik', () => {

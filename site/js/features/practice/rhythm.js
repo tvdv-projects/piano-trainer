@@ -1,8 +1,8 @@
 // Ritme tikken: de metronoom telt een maat voor, daarna tik je op elke noot. De app vergelijkt je tikken met het ritme.
-import { $ } from '../../ui/dom.js?v=30';
-import { drawRhythm } from '../../ui/staff.js?v=30';
-import { parseRhythm, layout, onsets, judge, randomBar } from '../../core/rhythm.js?v=30';
-import { S, activity, oefenHit, soundOn } from './shared.js?v=30';
+import { $ } from '../../ui/dom.js?v=31';
+import { drawRhythm } from '../../ui/staff.js?v=31';
+import { parseRhythm, layout, onsets, judge, randomBar } from '../../core/rhythm.js?v=31';
+import { S, activity, oefenHit, soundOn } from './shared.js?v=31';
 
 const TEMPO = { values: 72, rests: 72, dots: 66, eighths: 60 };
 const OK = '#1f8a4c', MISS = '#c8331f';

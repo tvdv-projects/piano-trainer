@@ -1,5 +1,5 @@
 // Feature: welkomstgids bij het eerste bezoek. Opnieuw te openen via Instellingen (event 'onboarding').
-import { $, isStandalone } from '../ui/dom.js?v=30';
+import { $, isStandalone } from '../ui/dom.js?v=31';
 
 let ctx, idx = 0;
 // Vanaf het beginscherm is de installatiestap niet nodig.

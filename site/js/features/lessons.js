@@ -1,24 +1,30 @@
 // Feature: lessen. Lijst met het leerpad (#uitleg) en de uitleg-speler (#les-N) die een les afspeelt als filmpje
 // (scènes met tekst, notenbalk, klavier en geluid). De lesinhoud staat in core/lessons.js.
-import { $ } from '../ui/dom.js?v=30';
-import { drawStaff, drawRhythm } from '../ui/staff.js?v=30';
-import { parseRhythm, layout, totalBeats } from '../core/rhythm.js?v=30';
-import { NAMES } from '../core/note.js?v=30';
-import { LESSONS, PARTS, titleOf } from '../core/lessons.js?v=30';
-import { PATH, status } from '../core/path.js?v=30';
-import { pathContext, markLesson } from '../core/progress.js?v=30';
-import { keepAwake } from '../adapters/wake-lock.js?v=30';
+import { $ } from '../ui/dom.js?v=31';
+import { drawStaff, drawRhythm } from '../ui/staff.js?v=31';
+import { parseRhythm, layout, totalBeats } from '../core/rhythm.js?v=31';
+import { NAMES, keyOf, tok } from '../core/note.js?v=31';
+import { LESSONS, PARTS, titleOf } from '../core/lessons.js?v=31';
+import { PATH, status } from '../core/path.js?v=31';
+import { pathContext, markLesson } from '../core/progress.js?v=31';
+import { keepAwake } from '../adapters/wake-lock.js?v=31';
 
 let session, sound;
 const STEP = 560;      // ms tussen noten in een reeks
 let lesson = null, idx = 0, playing = false, timers = [];
 
+// Plek van noot nt op een balk, vanaf positie from. Dezelfde plek telt, ook als het teken uit de voortekening komt.
+const findFrom = (notes, nt, from) => { const i = notes.slice(from).findIndex(x => tok(x).idx === tok(nt).idx); return i < 0 ? -1 : i + from; };
 const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 
 // Klavier tekenen: witte toetsen lo..hi, zwarte toetsen ter oriëntatie.
-function drawKeys(el, { lo, hi, hl = [], hlBlack = [], labels = false, cur = null, fingers = null }) {
+// hl en cur mogen noten met een teken zijn ('31#'): dan licht de zwarte toets op.
+function drawKeys(el, { lo, hi, hl: hlIn = [], hlBlack: hlB = [], labels = false, cur: curIn = null, fingers = null }) {
   const n = hi - lo + 1;
+  const hl = [], hlBlack = [...hlB];
+  hlIn.forEach(t => { const k = keyOf(t); k.b !== undefined ? hlBlack.push(k.b) : hl.push(k.w); });
+  const ck = curIn === null ? {} : keyOf(curIn), cur = ck.w ?? null, curB = ck.b ?? null;
   let w = '', b = '';
   for (let k = lo; k <= hi; k++) {
     const l = k % 7, i = k - lo;
@@ -27,7 +33,7 @@ function drawKeys(el, { lo, hi, hl = [], hlBlack = [], labels = false, cur = nul
     const f = fingers && fingers[k] ? `<b class="fing">${fingers[k]}</b>` : '';
     w += `<i class="w ${cls}">${f}${labels || l === 0 ? lbl : ''}</i>`;
     if ([0, 1, 3, 4, 5].includes(l) && k < hi) {
-      b += `<i class="b ${hlBlack.includes(k) ? 'hl' : ''}" style="left:calc(${(i + 1) / n * 100}% - ${0.3 / n * 100}%);width:${0.6 / n * 100}%"></i>`;
+      b += `<i class="b ${hlBlack.includes(k) ? 'hl' : ''} ${curB === k ? 'cur' : ''}" style="left:calc(${(i + 1) / n * 100}% - ${0.3 / n * 100}%);width:${0.6 / n * 100}%"></i>`;
     }
   }
   el.innerHTML = `<div class="ws">${w}</div>${b}`;
@@ -67,8 +73,8 @@ function showScene(i, autoplay) {
     const p = { p1: 0, p2: 0, cur1: -1, cur2: -1 };
     sc.seq.forEach(nt => {
       later(() => {
-        const n1 = sc.staff ? sc.staff.notes.indexOf(nt, p.p1) : -1;
-        const n2 = sc.staff2 ? sc.staff2.notes.indexOf(nt, p.p2) : -1;
+        const n1 = sc.staff ? findFrom(sc.staff.notes, nt, p.p1) : -1;
+        const n2 = sc.staff2 ? findFrom(sc.staff2.notes, nt, p.p2) : -1;
         // Bij twee balken: eerst de bas afwerken, dan de vioolsleutel.
         if (sc.staff2 && n2 >= 0 && (p.p2 < sc.staff2.notes.length)) { p.cur2 = n2; p.p2 = n2 + 1; p.cur1 = -1; if (nt === 28 && n1 === 0) { p.cur1 = 0; p.p1 = 1; } }
         else if (n1 >= 0) { p.cur1 = n1; p.p1 = n1 + 1; p.cur2 = -1; }

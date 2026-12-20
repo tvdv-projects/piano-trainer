@@ -38,6 +38,9 @@ svg.staff{width:100%;height:auto;display:block}
 .piano .white button:active{transform:none;box-shadow:inset 0 -1px 0 #e6e7eb;background:#f1f1f4}
 .piano .white button.right{background:var(--ok);color:#fff;border-color:var(--ok);box-shadow:none}
 .piano .white button.wrong{background:var(--bad);color:#fff;border-color:var(--bad);box-shadow:none}
+.piano .bk{position:absolute;top:0;height:60%;padding:0;border:0;background:#17181c;border-radius:0 0 5px 5px;box-shadow:inset 0 -4px 0 #000;z-index:1}
+.piano .bk.right{background:var(--ok);box-shadow:none}
+.piano .bk.wrong{background:var(--bad);box-shadow:none}
 .piano i{position:absolute;top:0;height:60%;background:#17181c;border-radius:0 0 5px 5px;pointer-events:none;box-shadow:inset 0 -4px 0 #000}
 .group[hidden],.gtitle[hidden]{display:none}
 .row.end{justify-content:flex-end}

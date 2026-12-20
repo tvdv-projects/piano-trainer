@@ -14,7 +14,11 @@ export const PATH = [
   { id: 8, after: 7 },
   { id: 9, after: 8 },
   { id: 10, after: 9 },
-  { id: 11, after: 10 }
+  { id: 11, after: 10 },
+  // Deel 3 · Zwarte toetsen en toonsoorten: na de bassleutel (Deel 1), los van het ritmedeel.
+  { id: 12, after: 4, days: 7 },
+  { id: 13, after: 12 },
+  { id: 14, after: 13 }
 ];
 
 const phaseNames = { 2: 'week 3–4', 3: 'week 5–6 (bassleutel)', 4: 'week 7–8' };

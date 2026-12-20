@@ -1,5 +1,8 @@
 # Changelog
 
+## Versie 31 — 2026-12-20
+- Deel 3 · Zwarte toetsen en toonsoorten: drie lessen (kruizen, mollen en herstellingstekens; voortekening en toonsoort; toonladders C-, G- en F-groot) met elk een oefening op het klavier mét zwarte toetsen. Notenbalk tekent kruizen, mollen, herstellingstekens en voortekeningen.
+
 ## Versie 30 — 2026-12-20
 - Deel 2 · Ritme: vijf lessen (maat, notenwaardes, rusten, puntjes en overbindingen, metronoom) en een oefening om het ritme mee te tikken. Nieuw: scherm aan laten tijdens oefeningen en lessen (Instellingen).
 

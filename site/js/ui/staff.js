@@ -1,6 +1,6 @@
 // Notenbalk als SVG. viewBox "0 24 300 128": balk van x 8 tot 292, noten tussen x 66 en 280.
-import { CLEFS } from '../core/clefs.js?v=30';
-import { NAMES } from '../core/note.js?v=30';
+import { CLEFS } from '../core/clefs.js?v=31';
+import { tok, tokName } from '../core/note.js?v=31';
 
 // Onderste lijn: E4 (30) in de vioolsleutel, G2 (18) in de bassleutel.
 const BOTTOM = { t: 30, b: 18 };
@@ -13,7 +13,18 @@ export function setNoteColors(on) { colorNotes = !!on; }
 // Tekent een notenbalk met sleutel en noten (kwartnoten met stok).
 // current = index van de noot die nu aan de beurt is, done = laatste goed gespeelde noot.
 // Extra (voor de uitleg): noClef, lineHL (lijnen 0–4 van onder), spaceHL (ruimtes 0–3), names (tekst per noot).
-export function drawStaff(svg, notes, clef, { labels = false, current = -1, done = -1, noClef = false, lineHL = [], spaceHL = [], names = null } = {}) {
+// Noten mogen een teken hebben ('31#', '34b', '31n'; zie core/note.js). key = voortekening, bijv. ['38#'] voor G-groot.
+// keyHL = voortekening oplichten.
+
+// Kruis, mol of herstellingsteken als SVG-pad, gecentreerd op (x, y).
+export function accidental(sign, x, y, col) {
+  if (sign === '#') return `<g stroke="${col}" fill="none"><line x1="${x - 2.2}" x2="${x - 2.2}" y1="${y - 10}" y2="${y + 11}" stroke-width="1.3"/><line x1="${x + 2.2}" x2="${x + 2.2}" y1="${y - 11}" y2="${y + 10}" stroke-width="1.3"/><line x1="${x - 5}" x2="${x + 5}" y1="${y - 2}" y2="${y - 5}" stroke-width="3"/><line x1="${x - 5}" x2="${x + 5}" y1="${y + 5}" y2="${y + 2}" stroke-width="3"/></g>`;
+  if (sign === 'b') return `<path d="M${x - 3} ${y - 15} L${x - 3} ${y + 5} C${x + 2} ${y + 1} ${x + 6} ${y - 2} ${x + 4} ${y - 5} C${x + 2} ${y - 8} ${x - 1} ${y - 4} ${x - 3} ${y - 2}" stroke="${col}" stroke-width="1.6" fill="none"/>`;
+  if (sign === 'n') return `<g stroke="${col}" fill="none"><line x1="${x - 3}" x2="${x - 3}" y1="${y - 11}" y2="${y + 4}" stroke-width="1.3"/><line x1="${x + 3}" x2="${x + 3}" y1="${y - 4}" y2="${y + 11}" stroke-width="1.3"/><line x1="${x - 3}" x2="${x + 3}" y1="${y - 2}" y2="${y - 4}" stroke-width="2.6"/><line x1="${x - 3}" x2="${x + 3}" y1="${y + 4}" y2="${y + 2}" stroke-width="2.6"/></g>`;
+  return '';
+}
+
+export function drawStaff(svg, notes, clef, { labels = false, current = -1, done = -1, noClef = false, lineHL = [], spaceHL = [], names = null, key = [], keyHL = false } = {}) {
   const base = BOTTOM[clef], by = 100;
   const ink = 'var(--staff-ink)';
   let s = '';
@@ -28,13 +39,19 @@ export function drawStaff(svg, notes, clef, { labels = false, current = -1, done
     const ch = clef === 't' ? 74 : 34, ct = clef === 't' ? 38 : 59;
     s += `<path d="${c.d}" fill="${ink}" transform="translate(14 ${ct}) scale(${ch / 1000})"/>`;
   }
-  const n = notes.length;
-  const left = noClef ? 40 : 66, right = 280;
+  // Voortekening direct na de sleutel.
+  let left = noClef ? 40 : 66;
+  if (key.length) {
+    key.forEach((t, i) => { const k = tok(t); s += accidental(k.sign, (noClef ? 22 : 50) + i * 10, by - 5 * (k.idx - base), keyHL ? 'var(--acc)' : ink); });
+    left += key.length * 10 + 4;
+  }
+  const n = notes.length, right = 280;
   const sp = n > 1 ? Math.min(40, (right - left) / (n - 1)) : 0;
   const x0 = n > 1 ? (left + right) / 2 - sp * (n - 1) / 2 : (left + right) / 2;
   const middle = base + 4; // middelste lijn
-  notes.forEach((idx, i) => {
-    const x = x0 + i * sp, y = by - 5 * (idx - base);
+  notes.forEach((t, i) => {
+    const { idx, sign } = tok(t);
+    const x = x0 + i * sp + (sign ? 4 : 0), y = by - 5 * (idx - base);
     // Hulplijnen onder en boven de balk.
     for (let l = base - 2; l >= idx; l -= 2) { const ly = by - 5 * (l - base); s += `<line x1="${x - 12}" x2="${x + 12}" y1="${ly}" y2="${ly}" stroke="${ink}" stroke-width="1.2"/>`; }
     for (let l = base + 10; l <= idx; l += 2) { const ly = by - 5 * (l - base); s += `<line x1="${x - 12}" x2="${x + 12}" y1="${ly}" y2="${ly}" stroke="${ink}" stroke-width="1.2"/>`; }
@@ -43,8 +60,9 @@ export function drawStaff(svg, notes, clef, { labels = false, current = -1, done
     const sx = up ? x + 6.4 : x - 6.4;
     s += `<line x1="${sx}" x2="${sx}" y1="${y + (up ? -1 : 1)}" y2="${y + (up ? -34 : 34)}" stroke="${col}" stroke-width="1.4"/>`;
     s += `<ellipse cx="${x}" cy="${y}" rx="7.2" ry="5.2" fill="${col}" transform="rotate(-20 ${x} ${y})"/>`;
+    if (sign) s += accidental(sign, x - 16, y, col);
     if (i === current) s += `<circle cx="${x}" cy="${y}" r="13" fill="none" stroke="var(--acc)" stroke-opacity=".35" stroke-width="2"/>`;
-    const txt = names ? names[i] : (labels ? NAMES[idx % 7] : '');
+    const txt = names ? names[i] : (labels ? tokName(t) : '');
     if (txt) s += `<text x="${x}" y="146" text-anchor="middle" font-size="15" font-weight="700" fill="var(--acc)">${txt}</text>`;
   });
   svg.innerHTML = s;
