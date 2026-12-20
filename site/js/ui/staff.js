@@ -1,6 +1,6 @@
 // Notenbalk als SVG. viewBox "0 24 300 128": balk van x 8 tot 292, noten tussen x 66 en 280.
-import { CLEFS } from '../core/clefs.js?v=29';
-import { NAMES } from '../core/note.js?v=29';
+import { CLEFS } from '../core/clefs.js?v=30';
+import { NAMES } from '../core/note.js?v=30';
 
 // Onderste lijn: E4 (30) in de vioolsleutel, G2 (18) in de bassleutel.
 const BOTTOM = { t: 30, b: 18 };
@@ -47,5 +47,84 @@ export function drawStaff(svg, notes, clef, { labels = false, current = -1, done
     const txt = names ? names[i] : (labels ? NAMES[idx % 7] : '');
     if (txt) s += `<text x="${x}" y="146" text-anchor="middle" font-size="15" font-weight="700" fill="var(--acc)">${txt}</text>`;
   });
+  svg.innerHTML = s;
+}
+
+// ---------- Ritme ----------
+// Tekent een ritme (zie core/rhythm.js) met maatsoort, maatstrepen, notenwaardes, rusten, puntjes en boogjes.
+// opts: clef, time [boven, onder], counts (tellen eronder), current (index), colors (per index een kleur of null),
+//       noClef. items komen uit layout(parseRhythm(...)).
+export function drawRhythm(svg, items, { clef = 't', time = [4, 4], counts = false, current = -1, colors = null, noClef = false, showTime = true } = {}) {
+  const base = BOTTOM[clef], by = 100, ink = 'var(--staff-ink)';
+  let s = '';
+  for (let i = 0; i < 5; i++) s += `<line x1="8" x2="292" y1="${by - i * 10}" y2="${by - i * 10}" stroke="${ink}" stroke-width="1"/>`;
+  s += `<line x1="8" x2="8" y1="60" y2="100" stroke="${ink}" stroke-width="1.2"/>`;
+  let left = 14;
+  if (!noClef) {
+    const c = CLEFS[clef], ch = clef === 't' ? 74 : 34, ct = clef === 't' ? 38 : 59;
+    s += `<path d="${c.d}" fill="${ink}" transform="translate(14 ${ct}) scale(${ch / 1000})"/>`;
+    left = 46;
+  }
+  if (showTime) {
+    s += `<text x="${left + 8}" y="79" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="23" fill="${ink}">${time[0]}</text>`;
+    s += `<text x="${left + 8}" y="99" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="23" fill="${ink}">${time[1]}</text>`;
+    left += 22;
+  }
+  const right = 284, bars = items.filter(it => it.barAfter).length;
+  // Ruimte per noot groeit met de lengte, maar niet evenredig (anders worden achtsten te krap).
+  const w = items.map(it => 0.8 + 0.5 * it.d);
+  const unit = (right - left - bars * 8) / w.reduce((a, b) => a + b, 0);
+  let x = left;
+  const barX = [];
+  const pos = items.map((it, i) => { const px = x + Math.min(14, w[i] * unit / 2); x += w[i] * unit; barX[i] = x + 2; if (it.barAfter) x += 8; return px; });
+  const middle = base + 4, yOf = idx => by - 5 * (idx - base);
+  const col = i => i === current ? 'var(--acc)' : (colors && colors[i]) || ink;
+  // Welke achtsten aan elkaar vastzitten (balk): twee achtsten binnen dezelfde tel.
+  const beamed = new Set(), pairStart = new Set();
+  items.forEach((it, i) => {
+    const nx = items[i + 1];
+    if (it.kind === 'e' && !it.rest && !it.dot && nx && nx.kind === 'e' && !nx.rest && !nx.dot && Number.isInteger(it.start) && !beamed.has(i)) { beamed.add(i); beamed.add(i + 1); pairStart.add(i); }
+  });
+  items.forEach((it, i) => {
+    const px = pos[i], c = col(i);
+    if (it.rest) {
+      const r = { w: `<rect x="${px - 6}" y="70" width="12" height="5" fill="${c}"/>`,
+        h: `<rect x="${px - 6}" y="75" width="12" height="5" fill="${c}"/>`,
+        q: `<path d="M${px - 3} 63 l6 8 l-5 6 l6 8 c-6 -3 -9 2 -4 7 c-8 -4 -7 -11 0 -9 l-6 -7 l5 -6 z" fill="${c}"/>`,
+        e: `<circle cx="${px - 3}" cy="75" r="2.6" fill="${c}"/><path d="M${px - 3} 77 q4 1 7 -3 l-6 18" stroke="${c}" stroke-width="1.6" fill="none"/>` }[it.kind];
+      s += r;
+    } else {
+      const y = yOf(it.idx), up = it.idx < middle, sx = up ? px + 6.4 : px - 6.4, tip = up ? y - 34 : y + 34;
+      for (let l = base - 2; l >= it.idx; l -= 2) s += `<line x1="${px - 12}" x2="${px + 12}" y1="${yOf(l)}" y2="${yOf(l)}" stroke="${ink}" stroke-width="1.2"/>`;
+      for (let l = base + 10; l <= it.idx; l += 2) s += `<line x1="${px - 12}" x2="${px + 12}" y1="${yOf(l)}" y2="${yOf(l)}" stroke="${ink}" stroke-width="1.2"/>`;
+      const hollow = it.kind === 'w' || it.kind === 'h';
+      s += hollow
+        ? `<ellipse cx="${px}" cy="${y}" rx="${it.kind === 'w' ? 8.2 : 7}" ry="5" fill="none" stroke="${c}" stroke-width="2" transform="rotate(-20 ${px} ${y})"/>`
+        : `<ellipse cx="${px}" cy="${y}" rx="7.2" ry="5.2" fill="${c}" transform="rotate(-20 ${px} ${y})"/>`;
+      if (it.kind !== 'w') s += `<line x1="${sx}" x2="${sx}" y1="${y + (up ? -1 : 1)}" y2="${tip}" stroke="${c}" stroke-width="1.4"/>`;
+      if (it.kind === 'e' && !beamed.has(i)) s += `<path d="M${sx} ${tip} c1 ${up ? 7 : -7} 10 ${up ? 9 : -9} 7 ${up ? 19 : -19}" stroke="${c}" stroke-width="1.8" fill="none"/>`;
+      if (pairStart.has(i)) {
+        const nx = pos[i + 1] + (up ? 6.4 : -6.4);
+        s += `<line x1="${sx}" x2="${nx}" y1="${tip + (up ? 2 : -2)}" y2="${tip + (up ? 2 : -2)}" stroke="${c}" stroke-width="5"/>`;
+      }
+      if (it.dot) s += `<circle cx="${px + 12}" cy="${(it.idx - base) % 2 === 0 ? y - 5 : y}" r="2" fill="${c}"/>`;
+      if (it.tie && items[i + 1] && !items[i + 1].rest) {
+        const x2 = pos[i + 1], ty = up ? y + 8 : y - 8, bend = up ? 8 : -8;
+        s += `<path d="M${px + 5} ${ty} Q${(px + x2) / 2} ${ty + bend} ${x2 - 5} ${ty}" stroke="${ink}" stroke-width="1.6" fill="none"/>`;
+      }
+    }
+    if (i === current) s += `<circle cx="${px}" cy="${it.rest ? 80 : yOf(it.idx)}" r="14" fill="none" stroke="var(--acc)" stroke-opacity=".35" stroke-width="2"/>`;
+    if (counts) {
+      const lbl = Number.isInteger(it.start % time[0]) ? String(it.start % time[0] + 1) : 'en';
+      s += `<text x="${px}" y="146" text-anchor="middle" font-size="15" font-weight="700" fill="${it.rest ? 'var(--staff-ink)' : 'var(--acc)'}" opacity="${it.rest ? 0.45 : 1}">${lbl}</text>`;
+    }
+    if (it.barAfter) {
+      const bx = barX[i];
+      const last = i === items.length - 1;
+      s += last ? `<line x1="287" x2="287" y1="60" y2="100" stroke="${ink}" stroke-width="1.2"/><line x1="291" x2="291" y1="60" y2="100" stroke="${ink}" stroke-width="3.5"/>`
+        : `<line x1="${bx}" x2="${bx}" y1="60" y2="100" stroke="${ink}" stroke-width="1.2"/>`;
+    }
+  });
+  if (!items.length || !items[items.length - 1].barAfter) s += `<line x1="292" x2="292" y1="60" y2="100" stroke="${ink}" stroke-width="1.2"/>`;
   svg.innerHTML = s;
 }

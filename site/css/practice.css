@@ -76,3 +76,7 @@
 #manual .btn{flex:1}
 .foot[hidden]{display:none}
 .ear-q{font-size:34px;font-weight:700;fill:#74777f}
+/* Ritme: grote tikknop, licht op bij elke tik. */
+.tapbtn{display:block;width:100%;min-height:120px;margin-top:12px;border-radius:22px;border:0;background:var(--surface-2,var(--surface));box-shadow:var(--shadow);font-size:22px;font-weight:700;color:var(--ink);touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.tapbtn.hit{background:var(--acc-fill);color:#fff}
+.tapbtn:disabled{opacity:.5}

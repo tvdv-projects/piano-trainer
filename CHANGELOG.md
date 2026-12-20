@@ -1,5 +1,8 @@
 # Changelog
 
+## Versie 30 — 2026-12-20
+- Deel 2 · Ritme: vijf lessen (maat, notenwaardes, rusten, puntjes en overbindingen, metronoom) en een oefening om het ritme mee te tikken. Nieuw: scherm aan laten tijdens oefeningen en lessen (Instellingen).
+
 ## Versie 29 — 2026-12-20
 - Microfoon op iPhone: klankcontext sluiten vóór het starten, microfoon uit bij de achtergrond, en een melding als er alleen stilte binnenkomt.
 

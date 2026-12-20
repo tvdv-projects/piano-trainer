@@ -1,5 +1,5 @@
 // Synthesizer-adapter voor de SoundOut-poort: klanken met Web Audio, zonder geluidsbestanden.
-import { freqOf } from '../core/note.js?v=29';
+import { freqOf } from '../core/note.js?v=30';
 
 // Korte geluiden met de Web Audio API. Moet de eerste keer vanuit een tik starten (iOS).
 // Let op: op een iPhone met de stilteschakelaar aan kan het geluid wegvallen.
@@ -188,6 +188,15 @@ export function playWrong() {
   });
 }
 
+// Metronoomtik: kort en hoog; de eerste tel van de maat iets hoger en harder.
+export function playClick(accent = false) {
+  const c = ac(); if (!c) return;
+  const t = c.currentTime + 0.002, g = c.createGain();
+  g.gain.setValueAtTime(accent ? 0.5 : 0.3, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+  g.connect(c.destination);
+  osc(c, 'square', accent ? 1760 : 1320, t, t + 0.06).connect(g);
+}
 
 /**
  * SoundOut-implementatie op basis van de synthesizer.
@@ -198,6 +207,7 @@ export function createSynth() {
     play: (idx, seconds) => playTone(idx, seconds),
     right: idx => playRight(idx),
     wrong: () => playWrong(),
+    click: accent => playClick(accent),
     unlock: () => unlockAudio(),
     reset: force => resetAudio(force),
     setVoice: name => setVoice(name),

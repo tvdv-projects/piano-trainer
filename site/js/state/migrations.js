@@ -6,7 +6,7 @@ export const SCHEMA = 2;
 /** Standaardinstellingen van een nieuw profiel. Nieuwe instellingen hier toevoegen (met een veilige standaard). */
 export const DEFAULT_SETTINGS = Object.freeze({
   phase: '1', kid: false, sensitivity: 0.5, useMic: true, nameInput: 'text', sound: true, song: 'ode',
-  voice: 'piano', keyLabels: 'c', colorNotes: false, theme: 'system', onboarded: false
+  voice: 'piano', keyLabels: 'c', colorNotes: false, theme: 'system', onboarded: false, awake: true
 });
 
 /** Een leeg profiel. */

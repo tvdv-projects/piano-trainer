@@ -9,8 +9,8 @@ const KBT = { lo: 28, hi: 42 };            // C4 tot C6
 const KBB = { lo: 14, hi: 28 };            // C2 tot C4
 
 export const PARTS = [
-  { title: 'Deel 1 · De basis (met techniek)', ready: true },
-  { title: 'Deel 2 · Ritme', ready: false, items: ['Maat en maatsoort', 'Notenwaardes', 'Rusten', 'Puntjes en overbindingen', 'Tellen en de metronoom'] },
+  { title: 'Deel 1 · De basis (met techniek)', ready: true, ids: [0, 1, 2, 3, 4, 5, 6] },
+  { title: 'Deel 2 · Ritme', ready: true, ids: [7, 8, 9, 10, 11] },
   { title: 'Deel 3 · Zwarte toetsen en toonsoorten', ready: false, items: ['Kruizen, mollen en herstellingstekens', 'Voortekening en toonsoort', 'Toonladders'] },
   { title: 'Deel 4 · Harmonie', ready: false, items: ['Intervallen', 'Akkoorden'] },
   { title: 'Deel 5 · Echt spelen', ready: false, items: ['Vingerzetting', 'Twee handen', 'Dynamiek', 'Articulatie', 'Herhalingstekens en tempo', 'Het pedaal', 'Versieringen'] }
@@ -72,7 +72,53 @@ export const LESSONS = [
     { t: 'Van lijn naar lijn (of ruimte naar ruimte) is een sprong: je slaat één toets over.', staff: { clef: 't', notes: [30, 32] }, keys: { ...KBT }, seq: [30, 32] },
     { t: 'Zo lees je een melodie als een vorm: gelijk, omhoog, omlaag, stap of sprong. Herken je dit begin?', staff: { clef: 't', notes: [30, 30, 31, 32, 32, 31, 30, 29] }, keys: { ...KBT }, seq: [30, 30, 31, 32, 32, 31, 30, 29] },
     { t: 'Combineer dit met je ankernoten (de G, de middelste C en de F in de bas) en je kunt elke noot vinden. Oefen het nu bij Benoemen of Note Rush.', staff: { clef: 't', notes: [28, 32], names: ['C', 'G'] }, keys: { ...KBT, hl: [28, 32] }, play: [28, 32] }
+  ] },
+  // ---------- Deel 2 · Ritme ----------
+  // rhythm = { r: ritme (zie core/rhythm.js), time, counts, tempo, click, countIn, notes, listen }.
+  { id: 7, title: 'Maat en maatsoort', sub: 'Tellen in groepjes van vier (of drie)', scenes: [
+    { t: 'Muziek heeft een vaste puls, zoals een hartslag: de tel. Luister maar naar de metronoom.', rhythm: { r: 'qr qr qr qr', tempo: 72, showTime: false } },
+    { t: 'Tellen we in groepjes, dan heten die groepjes maten. Een maatstreep scheidt de ene maat van de volgende.', rhythm: { r: 'q q q q q q q q', counts: true, tempo: 72 } },
+    { t: 'Aan het begin staat de maatsoort. 4/4: het bovenste getal zegt hoeveel tellen er in een maat zitten, het onderste dat een tel een kwartnoot is.', rhythm: { r: 'q q q q', time: [4, 4], counts: true, tempo: 72 } },
+    { t: 'De eerste tel van elke maat is de sterkste. Hoor je hem? De metronoom tikt hem hoger.', rhythm: { r: 'q q q q q q q q', counts: true, tempo: 76 } },
+    { t: 'In 3/4 tel je tot drie: 1 2 3, 1 2 3. Zo gaat een wals, en ook het Menuet in G van Bach.', rhythm: { r: 'q q q q q q', time: [3, 4], counts: true, tempo: 96 } },
+    { t: 'Tel altijd hardop of in je hoofd mee, ook als het moeilijk wordt. Tellen is het geheim van goed ritme.', rhythm: { r: 'q q q q', counts: true, tempo: 72 } }
+  ] },
+
+  { id: 8, title: 'Notenwaardes', sub: 'Hele, halve, kwart- en achtste noten', scenes: [
+    { t: 'De vorm van een noot zegt hoe lang hij duurt. Een kwartnoot is dicht met een stok: precies één tel.', rhythm: { r: 'q q q q', counts: true, tempo: 72 } },
+    { t: 'Een halve noot is open met een stok: twee tellen. Je houdt de toets vast tijdens tel 2.', rhythm: { r: 'h h', counts: true, tempo: 72 } },
+    { t: 'Een hele noot is open zonder stok: vier tellen, een hele maat in 4/4.', rhythm: { r: 'w', counts: true, tempo: 72 } },
+    { t: 'Een achtste noot heeft een vlaggetje: een halve tel. Twee achtsten krijgen samen een balk. Tel: 1 en 2 en.', rhythm: { r: 'e e e e q q', counts: true, tempo: 66 } },
+    { t: 'Elke waarde is de helft van de vorige: een hele = 2 halve = 4 kwarten = 8 achtsten.', rhythm: { r: 'w | h h | q q q q | e e e e e e e e', tempo: 72 } },
+    { t: 'Samen in een maat. Speel de noten en tel mee: kort, kort, lang.', rhythm: { r: 'q q h q q h', counts: true, tempo: 72, notes: [28, 29, 30, 30, 29, 28] } }
+  ] },
+
+  { id: 9, title: 'Rusten', sub: 'Stiltes tellen net zo goed mee', scenes: [
+    { t: 'Een rust is een stilte met een vaste lengte. Je speelt niets, maar je blijft tellen.', rhythm: { r: 'q qr q qr', counts: true, tempo: 72 } },
+    { t: 'De kwartrust is een zigzag: één tel stil.', rhythm: { r: 'qr q qr q', counts: true, tempo: 72 } },
+    { t: 'De halve rust is een blokje dat op de middelste lijn ligt: twee tellen stil.', rhythm: { r: 'h hr', counts: true, tempo: 72 } },
+    { t: 'De hele rust is een blokje dat onder de vierde lijn hangt: een hele maat stil. Ezelsbruggetje: de hele rust hangt, want hij is zwaarder.', rhythm: { r: 'w | wr', counts: true, tempo: 72 } },
+    { t: 'De achtste rust lijkt op een 7 met een bolletje: een halve tel stil.', rhythm: { r: 'q er e q q', counts: true, tempo: 66 } },
+    { t: 'Tel nu mee en voel de stiltes: speel, speel, stil, speel.', rhythm: { r: 'q q qr q q qr h', counts: true, tempo: 72 } }
+  ] },
+
+  { id: 10, title: 'Puntjes en overbindingen', sub: 'Noten langer maken', scenes: [
+    { t: 'Een puntje achter een noot maakt hem de helft langer. Een halve noot met puntje duurt 2 + 1 = 3 tellen.', rhythm: { r: 'h. q', counts: true, tempo: 72 } },
+    { t: 'In 3/4 vult een halve noot met puntje precies een hele maat.', rhythm: { r: 'h. | h.', time: [3, 4], counts: true, tempo: 90 } },
+    { t: 'Een kwartnoot met puntje duurt anderhalve tel. Daarna komt vaak een achtste: lang, kort. Tel: 1 (en) 2 en.', rhythm: { r: 'q. e h', counts: true, tempo: 66 } },
+    { t: 'Een boogje tussen twee noten van dezelfde hoogte is een overbinding: je speelt alleen de eerste en houdt vast tot het einde van de tweede.', rhythm: { r: 'h q~ q | h h', counts: true, tempo: 72 } },
+    { t: 'Zo kan een noot over de maatstreep heen klinken. Luister: de toon gaat door na de streep.', rhythm: { r: 'q q h~ | h h', counts: true, tempo: 72 } }
+  ] },
+
+  { id: 11, title: 'Tellen en de metronoom', sub: 'Gelijkmatig spelen, langzaam beginnen', scenes: [
+    { t: 'Een metronoom tikt de tellen voor je. Het tempo is het aantal tikken per minuut: 60 is één per seconde.', rhythm: { r: 'qr qr qr qr', tempo: 60, showTime: false } },
+    { t: 'Sneller tempo = meer tikken per minuut. Dit is 100.', rhythm: { r: 'qr qr qr qr qr qr qr qr', tempo: 100, showTime: false } },
+    { t: 'Een maat voortellen: de metronoom tikt eerst een maat, jij begint op de volgende 1.', rhythm: { r: 'q q h', counts: true, tempo: 72, countIn: true } },
+    { t: 'Tel hardop: "1 en 2 en 3 en 4 en". De "en" helpt je om achtsten precies in het midden te spelen.', rhythm: { r: 'e e q e e q', counts: true, tempo: 60 } },
+    { t: 'Gouden regel: oefen een stuk eerst zo langzaam dat je geen fouten maakt. Pas als het drie keer goed gaat, zet je de metronoom iets sneller.', rhythm: { r: 'q q q q | h h', counts: true, tempo: 60 } },
+    { t: 'In de oefening hierna tik je zelf het ritme mee. De metronoom telt een maat voor, daarna tik je op elke noot.', rhythm: { r: 'q q h', counts: true, tempo: 72, countIn: true } }
   ] }
+
 ];
 
 /** Titel van een les. */

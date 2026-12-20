@@ -1,11 +1,13 @@
 // Feature: lessen. Lijst met het leerpad (#uitleg) en de uitleg-speler (#les-N) die een les afspeelt als filmpje
 // (scènes met tekst, notenbalk, klavier en geluid). De lesinhoud staat in core/lessons.js.
-import { $ } from '../ui/dom.js?v=29';
-import { drawStaff } from '../ui/staff.js?v=29';
-import { NAMES } from '../core/note.js?v=29';
-import { LESSONS, PARTS, titleOf } from '../core/lessons.js?v=29';
-import { PATH, status } from '../core/path.js?v=29';
-import { pathContext, markLesson } from '../core/progress.js?v=29';
+import { $ } from '../ui/dom.js?v=30';
+import { drawStaff, drawRhythm } from '../ui/staff.js?v=30';
+import { parseRhythm, layout, totalBeats } from '../core/rhythm.js?v=30';
+import { NAMES } from '../core/note.js?v=30';
+import { LESSONS, PARTS, titleOf } from '../core/lessons.js?v=30';
+import { PATH, status } from '../core/path.js?v=30';
+import { pathContext, markLesson } from '../core/progress.js?v=30';
+import { keepAwake } from '../adapters/wake-lock.js?v=30';
 
 let session, sound;
 const STEP = 560;      // ms tussen noten in een reeks
@@ -31,10 +33,16 @@ function drawKeys(el, { lo, hi, hl = [], hlBlack = [], labels = false, cur = nul
   el.innerHTML = `<div class="ws">${w}</div>${b}`;
 }
 
+// Ritme van een scène: { r: 'q q h', time: [4, 4], counts, pitch, notes, tempo, click, countIn }.
+const rhythmOf = sc => layout(parseRhythm(sc.rhythm.r, sc.rhythm), (sc.rhythm.time || [4, 4])[0]);
+
 function render(scene, curNote = null, ptr = null) {
-  const hasStaff = !!scene.staff;
+  const hasStaff = !!scene.staff || !!scene.rhythm;
   $('lsPaper').hidden = !hasStaff;
-  if (hasStaff) {
+  if (scene.rhythm) {
+    drawRhythm($('lsStaff'), rhythmOf(scene), { ...scene.rhythm, current: ptr && ptr.r !== undefined ? ptr.r : -1 });
+    $('lsStaff2').hidden = true;
+  } else if (hasStaff) {
     const s = scene.staff;
     drawStaff($('lsStaff'), s.notes, s.clef, { ...s, current: ptr ? ptr.cur1 : -1 });
     $('lsStaff2').hidden = !scene.staff2;
@@ -73,6 +81,24 @@ function showScene(i, autoplay) {
     t += 500;
   }
   if (sc.play) later(() => sc.play.forEach(nt => sound.play(nt, 0.9)), 500);
+  // Ritme: metronoom (optioneel met een maat voortellen) en de noten op hun echte lengte.
+  if (sc.rhythm && sc.rhythm.listen !== false) {
+    const R = sc.rhythm, items = rhythmOf(sc), per = (R.time || [4, 4])[0];
+    const beat = 60000 / (R.tempo || 72), pre = R.countIn ? per : 0, beats = totalBeats(items) + pre;
+    if (R.click !== false) for (let b = 0; b < beats; b++) later(() => sound.click(b % per === 0), t + b * beat);
+    items.forEach((it, i) => {
+      later(() => {
+        render(sc, null, { r: i });
+        if (!it.rest && !(i > 0 && items[i - 1].tie)) {
+          let len = it.d; for (let j = i; items[j] && items[j].tie && items[j + 1]; j++) len += items[j + 1].d;
+          sound.play(it.idx, len * beat * 0.9 / 1000);
+        }
+      }, t + (pre + it.start) * beat);
+    });
+    t += beats * beat;
+    later(() => render(sc), t + 150);
+    t += 400;
+  }
   const dur = Math.max(t + 1200, 1600 + sc.t.length * 48);
   if (autoplay && playing) later(() => {
     if (idx < lesson.scenes.length - 1) showScene(idx + 1, true);
@@ -118,7 +144,7 @@ function renderLessonList(el) {
   const doneN = PATH.filter(p => ctx.done.has(p.id)).length;
   el.innerHTML = `<p class="pathbar"><span style="width:${doneN / PATH.length * 100}%"></span></p><h2 class="gtitle">Leerpad · ${doneN} van ${PATH.length} lessen</h2>`
     + PARTS.map(p => {
-      const items = p.ready ? PATH.map(s => row(s.id)).join('')
+      const items = p.ready ? PATH.filter(s => p.ids.includes(s.id)).map(s => row(s.id)).join('')
         : p.items.map(x => `<div class="lrow soon"><span class="lnum">·</span><span><b>${x}</b><small>Binnenkort</small></span></div>`).join('');
       return `<h2 class="gtitle">${p.title}</h2><div class="group">${items}</div>`;
     }).join('');
@@ -143,9 +169,10 @@ export default {
   },
   enter(h) {
     stopLesson();
+    keepAwake(h !== 'uitleg' && session.settings.awake !== false);
     $('vUitleg').hidden = h !== 'uitleg';
     $('vLesson').hidden = h === 'uitleg';
     if (h === 'uitleg') renderLessonList($('lessonList')); else openLesson(+h.slice(4));
   },
-  leave() { stopLesson(); }
+  leave() { stopLesson(); keepAwake(false); }
 };

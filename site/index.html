@@ -15,16 +15,16 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/tokens.css?v=29">
-<link rel="stylesheet" href="css/base.css?v=29">
-<link rel="stylesheet" href="css/components.css?v=29">
-<link rel="stylesheet" href="css/home.css?v=29">
-<link rel="stylesheet" href="css/practice.css?v=29">
-<link rel="stylesheet" href="css/lessons.css?v=29">
-<link rel="stylesheet" href="css/settings.css?v=29">
-<link rel="stylesheet" href="css/onboarding.css?v=29">
-<link rel="stylesheet" href="css/kid.css?v=29">
-<link rel="stylesheet" href="css/layout.css?v=29">
+<link rel="stylesheet" href="css/tokens.css?v=30">
+<link rel="stylesheet" href="css/base.css?v=30">
+<link rel="stylesheet" href="css/components.css?v=30">
+<link rel="stylesheet" href="css/home.css?v=30">
+<link rel="stylesheet" href="css/practice.css?v=30">
+<link rel="stylesheet" href="css/lessons.css?v=30">
+<link rel="stylesheet" href="css/settings.css?v=30">
+<link rel="stylesheet" href="css/onboarding.css?v=30">
+<link rel="stylesheet" href="css/kid.css?v=30">
+<link rel="stylesheet" href="css/layout.css?v=30">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -195,6 +195,16 @@
       <p class="hint" id="nameInfo"></p>
     </section>
 
+    <section class="panel" id="pRhythm" hidden>
+      <div class="phead">
+        <h2>Ritme</h2>
+        <button class="btn play" id="rhStart">Start</button>
+      </div>
+      <p class="hint" id="rhHint">Tik op Start. De metronoom telt eerst een maat voor. Tik daarna op de grote knop bij elke noot, niet bij de rusten.</p>
+      <div class="paper"><svg class="staff" id="rhSvg" viewBox="0 24 300 128" role="img" aria-label="Ritme om mee te tikken"></svg></div>
+      <div class="fb" id="rhFb" aria-live="polite"></div>
+      <button class="tapbtn" id="rhTap" aria-label="Tik">Tik</button>
+    </section>
     <section class="panel" id="pEar" hidden>
       <div class="phead">
         <h2>Gehoor</h2>
@@ -287,6 +297,10 @@
       <div class="item">
         <label class="lbl" for="kid">Kinderstand<small>Grote knoppen, alleen C tot G</small></label>
         <input type="checkbox" class="switch" id="kid">
+      </div>
+      <div class="item">
+        <label class="lbl" for="awake">Scherm aan laten<small>Tijdens oefeningen en lessen gaat het scherm niet uit</small></label>
+        <input type="checkbox" class="switch" id="awake">
       </div>
       <div class="item">
         <label class="lbl" for="earRef">Referentie bij Gehoor<small>Eerst een C laten horen, daarna de noot</small></label>
@@ -445,6 +459,6 @@
   </div>
 </div>
 
-<script type="module" src="js/main.js?v=29"></script>
+<script type="module" src="js/main.js?v=30"></script>
 </body>
 </html>

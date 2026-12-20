@@ -1,8 +1,8 @@
 // Feature: instellingen (#instellingen) en back-up maken/terugzetten.
 // Wijzigingen die de oefeningen raken melden we met het event 'settings'.
-import { $ } from '../ui/dom.js?v=29';
-import { setNoteColors } from '../ui/staff.js?v=29';
-import { exportText, importText } from '../core/backup.js?v=29';
+import { $ } from '../ui/dom.js?v=30';
+import { setNoteColors } from '../ui/staff.js?v=30';
+import { exportText, importText } from '../core/backup.js?v=30';
 
 let ctx;
 const S = () => ctx.session.settings;
@@ -33,6 +33,7 @@ function apply() {
   ctx.sound.setVoice(s.voice || 'piano');
   $('voice').value = s.voice || 'piano';
   $('earRef').checked = s.earRef !== false;
+  $('awake').checked = s.awake !== false;
 }
 /** Opslaan, velden bijwerken en de oefeningen laten herstarten. */
 const change = (k, v) => { ctx.session.set(k, v); apply(); ctx.events.emit('settings'); };
@@ -87,6 +88,7 @@ export default {
     $('colorNotes').onchange = e => change('colorNotes', e.target.checked);
     $('theme').onchange = e => { set('theme', e.target.value); setTheme(e.target.value); };
     $('earRef').onchange = e => set('earRef', e.target.checked);
+    $('awake').onchange = e => set('awake', e.target.checked);
     $('phase').onchange = e => {
       change('phase', e.target.value);
       $('phaseTip').hidden = !(+e.target.value >= 3 && !ctx.session.data.lessons.includes(4));

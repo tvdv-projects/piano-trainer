@@ -1,6 +1,6 @@
 // Repository: laden en bewaren van het document, via een opslag-adapter (de Storage-poort).
 // Features krijgen alleen het actieve profiel te zien; profielen wisselen kan later zonder dat zij veranderen.
-import { upgrade } from './migrations.js?v=29';
+import { upgrade } from './migrations.js?v=30';
 
 export const KEYS = { v2: 'piano:v2', v1: 'piano:v1', oldLessons: 'piano:lessen' };
 

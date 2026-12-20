@@ -8,7 +8,13 @@ export const PATH = [
   { id: 3, after: 2 },
   { id: 6, after: 3, days: 2 },
   { id: 5, after: 6, days: 4, orPhase: 2 },
-  { id: 4, after: 5, phase: 3 }
+  { id: 4, after: 5, phase: 3 },
+  // Deel 2 · Ritme: na Deel 1, één les tegelijk (de oefening bij elke les komt eerst).
+  { id: 7, after: 4 },
+  { id: 8, after: 7 },
+  { id: 9, after: 8 },
+  { id: 10, after: 9 },
+  { id: 11, after: 10 }
 ];
 
 const phaseNames = { 2: 'week 3–4', 3: 'week 5–6 (bassleutel)', 4: 'week 7–8' };

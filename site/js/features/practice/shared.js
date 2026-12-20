@@ -1,10 +1,10 @@
 // Gedeelde toestand van de oefenschermen (Note Rush, Spelen, Benoemen, Gehoor, Dagtraining, oefening bij een les).
-import { $ } from '../../ui/dom.js?v=29';
-import { rand } from '../../core/util.js?v=29';
-import { rangesFor } from '../../core/ranges.js?v=29';
-import { markPracticed } from '../../core/progress.js?v=29';
+import { $ } from '../../ui/dom.js?v=30';
+import { rand } from '../../core/util.js?v=30';
+import { rangesFor } from '../../core/ranges.js?v=30';
+import { markPracticed } from '../../core/progress.js?v=30';
 
-export const LABEL = { rush: 'Note Rush', play: 'Spelen', name: 'Benoemen', ear: 'Gehoor' };
+export const LABEL = { rush: 'Note Rush', play: 'Spelen', name: 'Benoemen', ear: 'Gehoor', rhythm: 'Ritme' };
 
 /** Toestand. ctx wordt bij setup gevuld. */
 export const S = {

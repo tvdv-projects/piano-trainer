@@ -1,9 +1,10 @@
 // Dagtraining: drie blokken van 5 minuten (Note Rush, Spelen, Benoemen) met een timer die vanzelf doorgaat.
-import { $ } from '../../ui/dom.js?v=29';
-import { fmt } from '../../core/util.js?v=29';
-import { S, LABEL, settings } from './shared.js?v=29';
-import { P, setPlayMode, startScope, toggleMic } from './play.js?v=29';
-import { N, nextName } from './name.js?v=29';
+import { $ } from '../../ui/dom.js?v=30';
+import { fmt } from '../../core/util.js?v=30';
+import { S, LABEL, settings } from './shared.js?v=30';
+import { P, setPlayMode, startScope, toggleMic } from './play.js?v=30';
+import { N, nextName } from './name.js?v=30';
+import { newBar } from './rhythm.js?v=30';
 
 export const DUR = 300; // seconden per blok
 const ORDER = ['rush', 'play', 'name'];
@@ -15,6 +16,8 @@ export function showBlock(b) {
   $('pPlay').hidden = !isPlay;
   $('pName').hidden = b !== 'name';
   $('pEar').hidden = b !== 'ear';
+  $('pRhythm').hidden = b !== 'rhythm';
+  if (b === 'rhythm') newBar();
   if (b === 'name' && N.note === null) nextName();
   if (isPlay) {
     startScope();

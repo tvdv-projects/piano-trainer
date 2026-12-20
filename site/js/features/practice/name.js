@@ -1,11 +1,11 @@
 // Benoemen: welke noot staat er? Antwoorden met letterknoppen of op het schermklavier.
-import { $, nameButtons, onButton } from '../../ui/dom.js?v=29';
-import { drawStaff, NOTE_COLORS } from '../../ui/staff.js?v=29';
-import { renderPiano, pianoSpan } from '../../ui/keyboard.js?v=29';
-import { rand } from '../../core/util.js?v=29';
-import { NAMES } from '../../core/note.js?v=29';
-import { runningAvg } from '../../core/stats.js?v=29';
-import { S, settings, soundOn, activity, pickRange, oefenHit } from './shared.js?v=29';
+import { $, nameButtons, onButton } from '../../ui/dom.js?v=30';
+import { drawStaff, NOTE_COLORS } from '../../ui/staff.js?v=30';
+import { renderPiano, pianoSpan } from '../../ui/keyboard.js?v=30';
+import { rand } from '../../core/util.js?v=30';
+import { NAMES } from '../../core/note.js?v=30';
+import { runningAvg } from '../../core/stats.js?v=30';
+import { S, settings, soundOn, activity, pickRange, oefenHit } from './shared.js?v=30';
 
 /** Huidige noot (null = nog geen). */
 export const N = { note: null };

@@ -1,14 +1,16 @@
 // Feature: oefenen. Eén scherm (vPractice) met panelen voor Spelen/Note Rush, Benoemen en Gehoor,
 // in drie smaken: vrij oefenen (#noterush, #spelen, #benoemen, #gehoor), de dagtraining (#training)
 // en de oefening bij een les (#oefen-N, configuratie in core/practice.js).
-import { $ } from '../../ui/dom.js?v=29';
-import { PRACTICE } from '../../core/practice.js?v=29';
-import { titleOf } from '../../core/lessons.js?v=29';
-import { S, LABEL, ranges, activity, oefenHit } from './shared.js?v=29';
-import { P, setupPlay, setPlayMode, stopPlayback, stopMic, renderPlayInfo, setMicUi } from './play.js?v=29';
-import { N, setupName, buildKeys } from './name.js?v=29';
-import { E, setupEar, buildEarKeys, emptyStaff } from './ear.js?v=29';
-import { setupTraining, showBlock, setBlock, stop, st } from './training.js?v=29';
+import { $ } from '../../ui/dom.js?v=30';
+import { PRACTICE } from '../../core/practice.js?v=30';
+import { titleOf } from '../../core/lessons.js?v=30';
+import { S, LABEL, ranges, activity, oefenHit } from './shared.js?v=30';
+import { P, setupPlay, setPlayMode, stopPlayback, stopMic, renderPlayInfo, setMicUi } from './play.js?v=30';
+import { N, setupName, buildKeys } from './name.js?v=30';
+import { E, setupEar, buildEarKeys, emptyStaff } from './ear.js?v=30';
+import { setupTraining, showBlock, setBlock, stop, st } from './training.js?v=30';
+import { setupRhythm, stopRhythm } from './rhythm.js?v=30';
+import { keepAwake } from '../../adapters/wake-lock.js?v=30';
 
 const FREE = { training: 'training', noterush: 'rush', spelen: 'play', benoemen: 'name', gehoor: 'ear' };
 const KEEP_MIC = ['noterush', 'spelen', 'training'];
@@ -27,6 +29,7 @@ function checkConcept() {
 /** Alles stilzetten bij wisselen van scherm. */
 function halt(next) {
   stop();
+  stopRhythm();
   stopPlayback(false);
   if (!KEEP_MIC.includes(next)) stopMic();
   if (S.override && lessonId(next) === null) { S.override = null; N.note = null; P.line = []; buildKeys(); }
@@ -43,7 +46,7 @@ function applySettings() {
 }
 
 /** De tip over ankernoten alleen waar je noten leest (niet bij Gehoor, niet in de kinderstand). */
-const tip = block => { $('anchorTip').hidden = block === 'ear' || !!S.ctx.session.settings.kid; };
+const tip = block => { $('anchorTip').hidden = block === 'ear' || block === 'rhythm' || !!S.ctx.session.settings.kid; };
 
 /** @type {import('../../app/feature.js').Feature} */
 export default {
@@ -52,7 +55,7 @@ export default {
   match: h => h in FREE || lessonId(h) !== null,
   setup(ctx) {
     S.ctx = ctx;
-    setupPlay(); setupName(); setupEar(); setupTraining();
+    setupPlay(); setupName(); setupEar(); setupTraining(); setupRhythm();
     ctx.events.on('settings', applySettings);
     ctx.events.on('sensitivity', v => P.listener?.setSensitivity(v));
     applySettings();
@@ -70,6 +73,7 @@ export default {
   enter(h) {
     halt(h);
     S.active = true;
+    keepAwake(S.ctx.session.settings.awake !== false);
     const id = lessonId(h);
     if (id !== null) {
       const p = PRACTICE[id];
@@ -94,5 +98,5 @@ export default {
     renderPlayInfo();
     activity();
   },
-  leave(next) { halt(next); S.active = false; }
+  leave(next) { halt(next); S.active = false; keepAwake(false); }
 };

@@ -8,5 +8,11 @@ export const PRACTICE = {
   3: { mode: 'name', ranges: [['t', 28, 38]], goal: 25, hint: 'Gebruik je ankernoten: de middelste C en de G.' },
   6: { mode: 'play', ranges: [['t', 28, 33]], goal: 24, hint: 'Lees de vorm: stap of sprong, omhoog of omlaag.' },
   5: { mode: 'name', ranges: [['t', 25, 28], ['t', 38, 42]], goal: 20, hint: 'Tel vanaf een noot die je kent: de middelste C of de bovenste lijn (F).' },
-  4: { mode: 'name', ranges: [['b', 18, 28]], goal: 25, hint: 'Ankernoten in de bas: de F tussen de puntjes en de middelste C erboven.' }
+  4: { mode: 'name', ranges: [['b', 18, 28]], goal: 25, hint: 'Ankernoten in de bas: de F tussen de puntjes en de middelste C erboven.' },
+  // Deel 2 · Ritme: tik het ritme mee (level = welke bouwstenen; zie core/rhythm.js).
+  7: { mode: 'rhythm', level: 'values', ranges: [['t', 28, 35]], goal: 5, hint: 'Tik 5 maten goed: hele, halve en kwartnoten. Tel in je hoofd mee met de metronoom.' },
+  8: { mode: 'rhythm', level: 'values', ranges: [['t', 28, 35]], goal: 6, hint: 'Een halve noot is één tik en dan een tel wachten. Een hele noot: één tik en drie tellen wachten.' },
+  9: { mode: 'rhythm', level: 'rests', ranges: [['t', 28, 35]], goal: 6, hint: 'Bij een rust tik je niet, maar je blijft wel tellen.' },
+  10: { mode: 'rhythm', level: 'dots', ranges: [['t', 28, 35]], goal: 6, hint: 'Een puntje maakt de noot de helft langer: wacht iets langer voor je verder tikt.' },
+  11: { mode: 'rhythm', level: 'eighths', ranges: [['t', 28, 35]], goal: 6, hint: 'Tel "1 en 2 en": twee achtsten tik je op de tel en op de "en".' }
 };

@@ -79,7 +79,7 @@ def run(chrome, shots):
 
         # 2. Uitleg: lijst, les afspelen, einde, oefening
         pg.goto(url + '#uitleg'); pg.wait_for_timeout(300)
-        check('uitleg: 7 lessen in leerpad', pg.locator('#lessonList a.lrow').count() == 7)
+        check('uitleg: 12 lessen in leerpad (Deel 1 en 2)', pg.locator('#lessonList a.lrow').count() == 12)
         pg.goto(url + '#les-0'); pg.wait_for_timeout(300)
         check('les toont tekst', len(pg.inner_text('#lsText')) > 20)
         for _ in range(7): pg.click('#lsNext'); pg.wait_for_timeout(50)
@@ -188,6 +188,25 @@ def run(chrome, shots):
         p1 = (st['v2'] or {}).get('profiles', {}).get('p1', {})
         check('migratie: piano:v2 geschreven', st['v2'] and st['v2'].get('schema') == 2 and sorted(p1.get('lessons', [])) == [0, 1, 2])
         check('migratie: piano:v1 blijft als vangnet', json.loads(st['v1']) == v1)
+
+        # 12. Ritme: les met maatsoort en noten, en de tik-oefening
+        pg5 = page(); pg5.goto(url + '#les-10'); pg5.wait_for_timeout(400)
+        if pg5.is_visible('#wSkip'): pg5.click('#wSkip'); pg5.wait_for_timeout(200)
+        svg = pg5.inner_html('#lsStaff')
+        check('ritmeles: maatsoort en noten getekend', '>4</text>' in svg and svg.count('<ellipse') >= 2)
+        pg5.click('#lsNext'); pg5.wait_for_timeout(200); pg5.click('#lsNext'); pg5.wait_for_timeout(300)
+        check('ritmeles: puntje getekend', 'r="2"' in pg5.inner_html('#lsStaff'))
+        if shots: pg5.screenshot(path=f'{shots}/12-ritmeles.png', full_page=True)
+        pg5.goto(url + '#oefen-9'); pg5.wait_for_timeout(400)
+        check('ritme-oefening: paneel zichtbaar, rest verborgen', pg5.is_visible('#pRhythm') and pg5.is_hidden('#pPlay') and pg5.is_hidden('#pName'))
+        check('ritme-oefening: maat getekend', pg5.inner_html('#rhSvg').count('<line') >= 6)
+        pg5.click('#rhStart'); pg5.wait_for_timeout(400)
+        check('ritme-oefening: tikknop actief na Start', pg5.is_enabled('#rhTap'))
+        pg5.wait_for_timeout(int(8 * 60000 / 72) + 300)
+        check('ritme-oefening: oordeel na zonder tikken', 'van' in pg5.inner_text('#rhFb') and pg5.inner_text('#rhStart') == 'Nog eens', pg5.inner_text('#rhFb'))
+        if shots: pg5.screenshot(path=f'{shots}/13-ritme-oefening.png', full_page=True)
+        pg5.goto(url + '#instellingen'); pg5.wait_for_timeout(200)
+        check('instelling scherm aan laten: standaard aan', pg5.is_checked('#awake'))
 
         check('geen JavaScript-fouten', not errors, '; '.join(errors[:3]))
         b.close()

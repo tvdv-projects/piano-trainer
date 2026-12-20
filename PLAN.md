@@ -97,7 +97,7 @@ Volgorde gekozen op wat het snelst richting Bach en Chopin helpt. Na elke fase t
 Korte geanimeerde lessen met notenbalk, meebewegend klavier en geluid (`site/js/core/lessons.js`, speler in `site/js/features/lessons.js`). Delen groeien mee met de fases.
 
 - [x] Deel 1 · De basis: het klavier, de notenbalk, de vioolsleutel, de bassleutel, hulplijnen, slim lezen
-- [ ] Deel 2 · Ritme (bij fase 6): maat en maatsoort, notenwaardes, rusten, puntjes en overbindingen, tellen en de metronoom
+- [x] Deel 2 · Ritme: maat en maatsoort, notenwaardes, rusten, puntjes en overbindingen, tellen en de metronoom, met een tik-oefening per les
 - [ ] Deel 3 · Zwarte toetsen en toonsoorten (bij fase 5): kruizen/mollen/herstellingstekens, voortekening en toonsoort, toonladders
 - [ ] Deel 4 · Harmonie (bij fase 7): intervallen, akkoorden
 - [ ] Deel 5 · Echt spelen: vingerzetting, twee handen, dynamiek, articulatie, herhalingstekens en tempo, het pedaal, versieringen
