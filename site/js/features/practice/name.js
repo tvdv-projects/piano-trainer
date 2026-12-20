@@ -1,12 +1,12 @@
 // Benoemen: welke noot staat er? Antwoorden met letterknoppen of op het schermklavier.
-import { $, nameButtons, onButton } from '../../ui/dom.js?v=32';
-import { drawStaff, NOTE_COLORS } from '../../ui/staff.js?v=32';
-import { renderPiano, pianoSpan } from '../../ui/keyboard.js?v=32';
-import { rand } from '../../core/util.js?v=32';
-import { NAMES, NAMES12, SIGN, tok, tokMidi, tokName, idxToMidi } from '../../core/note.js?v=32';
-import { readKey, parseKey, pickWeighted, anchorHint } from '../../core/notestats.js?v=32';
-import { runningAvg } from '../../core/stats.js?v=32';
-import { S, settings, soundOn, activity, pickRange, oefenHit, track } from './shared.js?v=32';
+import { $, nameButtons, onButton } from '../../ui/dom.js?v=33';
+import { drawStaff, NOTE_COLORS } from '../../ui/staff.js?v=33';
+import { renderPiano, pianoSpan } from '../../ui/keyboard.js?v=33';
+import { rand } from '../../core/util.js?v=33';
+import { NAMES, NAMES12, SIGN, tok, tokMidi, tokName, idxToMidi } from '../../core/note.js?v=33';
+import { readKey, parseKey, pickWeighted, anchorHint } from '../../core/notestats.js?v=33';
+import { runningAvg } from '../../core/stats.js?v=33';
+import { S, settings, soundOn, activity, pickRange, oefenHit, track } from './shared.js?v=33';
 
 /** Huidige noot (null = nog geen). tok = noot met teken, midi = de toets die goed is, name = naam met teken. */
 export const N = { note: null, tok: null, midi: null, name: '', clef: 't' };

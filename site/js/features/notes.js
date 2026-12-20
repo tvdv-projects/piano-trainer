@@ -1,11 +1,11 @@
 // Feature: slimme herhaling zichtbaar maken. Het overzicht ‘Mijn noten’ (#noten) en de kaart ‘Lastige noten’
 // op het beginscherm. De logica (oordeel, lastigste noten, opfrisser) staat in core/notestats.js.
-import { $ } from '../ui/dom.js?v=32';
-import { drawStaff } from '../ui/staff.js?v=32';
-import { secs } from '../core/util.js?v=32';
-import { tok } from '../core/note.js?v=32';
-import { titleOf } from '../core/lessons.js?v=32';
-import { judge, typicalMs, weakest, weakGroup, keyLabel, parseKey, accuracy, topConfusion, MIN_SEEN } from '../core/notestats.js?v=32';
+import { $ } from '../ui/dom.js?v=33';
+import { drawStaff } from '../ui/staff.js?v=33';
+import { secs } from '../core/util.js?v=33';
+import { tok } from '../core/note.js?v=33';
+import { titleOf } from '../core/lessons.js?v=33';
+import { judge, typicalMs, weakest, weakGroup, keyLabel, parseKey, accuracy, topConfusion, MIN_SEEN } from '../core/notestats.js?v=33';
 
 const COLOR = { lastig: 'var(--bad)', wankel: 'var(--warn)', sterk: 'var(--ok)', nieuw: 'var(--mute)' };
 const LEVEL = { lastig: 'lastig', wankel: 'wankel', sterk: 'gaat goed', nieuw: 'nog te weinig gezien' };
@@ -15,10 +15,9 @@ let session;
 export function renderWeakCard(el, stats) {
   const seen = Object.entries(stats).filter(([k, e]) => !k.startsWith('g:') && e.seen >= MIN_SEEN).length;
   const weak = weakest(stats), group = weakGroup(stats);
-  el.hidden = !Object.keys(stats).length;
-  if (el.hidden) return;
+  el.hidden = false;
   if (seen < 4) {
-    el.innerHTML = `<span class="tl">Lastige noten</span><b>Nog even oefenen</b><p>Na een paar oefeningen zie je hier welke noten nog lastig zijn. Elke noot telt mee vanaf ${MIN_SEEN} keer.</p><div class="tbtns"><a class="btn" href="#noten">Mijn noten</a></div>`;
+    el.innerHTML = `<span class="tl">Lastige noten</span><b>${Object.keys(stats).length ? 'Nog even oefenen' : 'Nog niets gemeten'}</b><p>Oefen in Benoemen, Note Rush, Spelen of de dagtraining. Elke noot telt mee vanaf ${MIN_SEEN} keer; daarna zie je hier welke noten nog lastig zijn.</p><div class="tbtns"><a class="btn" href="#noten">Mijn noten</a></div>`;
     return;
   }
   if (!weak.length) {

@@ -1,5 +1,5 @@
 // Sessie: het actieve profiel plus kleine hulpjes om vandaag bij te houden. Wordt als ctx aan elke feature gegeven.
-import { dayKey } from '../core/util.js?v=32';
+import { dayKey } from '../core/util.js?v=33';
 
 /**
  * @param {ReturnType<import('./repository.js').createRepository>} repo

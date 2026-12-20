@@ -1,5 +1,8 @@
 # Changelog
 
+## Versie 33 — 2026-12-20
+- Kaart Lastige noten staat altijd op het beginscherm, ook als er nog niets gemeten is, met een knop naar Mijn noten.
+
 ## Versie 32 — 2026-12-20
 - Slimme herhaling: de app houdt per noot bij hoe het gaat (Benoemen, Note Rush, Spelen, Gehoor). Lastige noten komen vaker terug (samen hooguit 40%). Nieuw: kaart Lastige noten op het beginscherm, overzicht Mijn noten, oefening Lastige noten, hint vanaf de ankernoot bij een fout, ‘Lastig nu’ tijdens het oefenen en een opfrisser-les als een onderwerp wankel is. De back-up neemt de statistiek mee.
 

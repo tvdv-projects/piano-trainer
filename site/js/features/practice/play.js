@@ -1,13 +1,13 @@
 // Spelen en Note Rush: noten op de balk, de microfoon hoort wat je speelt. Ook liedjes en afspelen.
-import { $ } from '../../ui/dom.js?v=32';
-import { drawStaff } from '../../ui/staff.js?v=32';
-import { secs } from '../../core/util.js?v=32';
-import { randomLine, letterOf, NAMES12, midiName } from '../../core/note.js?v=32';
-import { SONGS } from '../../core/songs.js?v=32';
-import { runningAvg } from '../../core/stats.js?v=32';
-import { MicInput } from '../../adapters/input-mic.js?v=32';
-import { S, settings, activity, pickRange, oefenHit, track } from './shared.js?v=32';
-import { readKey, pickWeighted } from '../../core/notestats.js?v=32';
+import { $ } from '../../ui/dom.js?v=33';
+import { drawStaff } from '../../ui/staff.js?v=33';
+import { secs } from '../../core/util.js?v=33';
+import { randomLine, letterOf, NAMES12, midiName } from '../../core/note.js?v=33';
+import { SONGS } from '../../core/songs.js?v=33';
+import { runningAvg } from '../../core/stats.js?v=33';
+import { MicInput } from '../../adapters/input-mic.js?v=33';
+import { S, settings, activity, pickRange, oefenHit, track } from './shared.js?v=33';
+import { readKey, pickWeighted } from '../../core/notestats.js?v=33';
 
 /** Toestand van Spelen. playMode: 'single' (Note Rush), 'line' (regels) of 'song' (liedje). songMode = laatste keuze binnen Spelen. */
 export const P = { playMode: 'single', songMode: 'line', line: [], odePos: 0, listener: null };
