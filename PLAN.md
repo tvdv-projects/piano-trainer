@@ -111,3 +111,6 @@ Elke dag een paar onderdelen uit het plan toevoegen; na elke stap testen op de i
 
 
 - Synchroniseren tussen apparaten via een privé-gist of een inlog.
+
+## Talen
+- [x] Engels naast Nederlands (versie 35): alle schermen, meldingen, lessen en hints. Automatisch volgens het apparaat, per profiel te kiezen in Instellingen › Weergave.

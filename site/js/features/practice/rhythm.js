@@ -1,8 +1,9 @@
 // Ritme tikken: de metronoom telt een maat voor, daarna tik je op elke noot. De app vergelijkt je tikken met het ritme.
-import { $ } from '../../ui/dom.js?v=34';
-import { drawRhythm } from '../../ui/staff.js?v=34';
-import { parseRhythm, layout, onsets, judge, randomBar } from '../../core/rhythm.js?v=34';
-import { S, activity, oefenHit, soundOn } from './shared.js?v=34';
+import { $ } from '../../ui/dom.js?v=35';
+import { drawRhythm } from '../../ui/staff.js?v=35';
+import { parseRhythm, layout, onsets, judge, randomBar } from '../../core/rhythm.js?v=35';
+import { S, activity, oefenHit, soundOn } from './shared.js?v=35';
+import { t } from '../../core/i18n.js?v=35';
 
 const TEMPO = { values: 72, rests: 72, dots: 66, eighths: 60 };
 const OK = '#1f8a4c', MISS = '#c8331f';
@@ -23,7 +24,7 @@ export function newBar() {
   R.items = layout(parseRhythm(R.bar));
   draw();
   $('rhFb').textContent = ''; $('rhFb').style.color = '';
-  $('rhStart').textContent = 'Start';
+  $('rhStart').textContent = t('Start');
 }
 
 function start() {
@@ -33,10 +34,10 @@ function start() {
   const beat = beatMs(), now = performance.now();
   R.running = true; R.taps = []; R.t0 = now + 4 * beat;
   $('rhStart').disabled = true; $('rhTap').disabled = false;
-  $('rhFb').textContent = 'Tel mee: 1 2 3 4…'; $('rhFb').style.color = '';
+  $('rhFb').textContent = t('Tel mee: 1 2 3 4…'); $('rhFb').style.color = '';
   draw();
   for (let b = 0; b < 8; b++) later(() => S.ctx.sound.click(b % 4 === 0), b * beat);
-  later(() => { $('rhFb').textContent = 'Nu!'; }, 4 * beat - 150);
+  later(() => { $('rhFb').textContent = t('Nu!'); }, 4 * beat - 150);
   R.items.forEach((it, i) => later(() => draw({ current: i }), (4 + it.start) * beat));
   later(finish, 8 * beat + 250);
 }
@@ -63,15 +64,15 @@ function finish() {
   d.rhythmTotal = (d.rhythmTotal || 0) + 1;
   if (res.ok) {
     d.rhythmCorrect = (d.rhythmCorrect || 0) + 1;
-    $('rhFb').textContent = 'Precies op tijd!'; $('rhFb').style.color = 'var(--ok)';
+    $('rhFb').textContent = t('Precies op tijd!'); $('rhFb').style.color = 'var(--ok)';
     if (soundOn()) S.ctx.sound.right(35);
     oefenHit(1);
     later(newBar, 1400);
   } else {
     const n = res.hit.filter(Boolean).length;
-    $('rhFb').textContent = `${n} van ${starts.length} op tijd` + (res.extra ? `, ${res.extra} tik${res.extra > 1 ? 'ken' : ''} te veel` : '') + '. Tel mee en probeer nog eens.';
+    $('rhFb').textContent = t('{n} van {m} op tijd', { n, m: starts.length }) + (res.extra ? ', ' + t(res.extra > 1 ? '{n} tikken te veel' : '{n} tik te veel', { n: res.extra }) : '') + '. ' + t('Tel mee en probeer nog eens.');
     $('rhFb').style.color = 'var(--bad)';
-    $('rhStart').textContent = 'Nog eens';
+    $('rhStart').textContent = t('Nog eens');
   }
   S.ctx.session.persist();
 }

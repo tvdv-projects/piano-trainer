@@ -1,11 +1,12 @@
 // Ritme: notenwaardes, rusten, puntjes en overbindingen (puur, testbaar).
+import { getLang } from './i18n.js?v=35';
 // Een ritme wordt kort geschreven als tekst, gescheiden door spaties:
 //   w = hele noot (4 tellen), h = halve (2), q = kwart (1), e = achtste (½)
 //   een punt erachter = puntje (×1,5): 'h.' = 3 tellen, 'q.' = 1½
 //   'r' erachter = rust: 'qr' = kwartrust, 'hr', 'wr', 'er'
 //   '~' erachter = overgebonden aan de volgende noot: 'h~ q'
 // Tellen gaan in kwartnoten (1 tel = 1 kwartnoot).
-import { rand } from './util.js?v=34';
+import { rand } from './util.js?v=35';
 
 const BASE = { w: 4, h: 2, q: 1, e: 0.5 };
 
@@ -42,7 +43,7 @@ export const totalBeats = items => items.reduce((s, it) => s + it.d, 0);
 /** Wat je zegt bij het begin van een noot: '1', '2', … of 'en' voor de tweede helft van een tel. */
 export function countLabel(start, beatsPerBar = 4) {
   const inBar = start % beatsPerBar;
-  return Number.isInteger(inBar) ? String(inBar + 1) : 'en';
+  return Number.isInteger(inBar) ? String(inBar + 1) : (getLang() === 'en' ? '&' : 'en'); // tel ‘en’ / ‘and’
 }
 
 /** Momenten (in tellen) waarop je moet aanslaan: begin van elke noot die geen rust is en niet aan de vorige vastzit. */

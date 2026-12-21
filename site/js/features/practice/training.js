@@ -1,10 +1,11 @@
 // Dagtraining: drie blokken van 5 minuten (Note Rush, Spelen, Benoemen) met een timer die vanzelf doorgaat.
-import { $ } from '../../ui/dom.js?v=34';
-import { fmt } from '../../core/util.js?v=34';
-import { S, LABEL, settings } from './shared.js?v=34';
-import { P, setPlayMode, startScope, toggleMic } from './play.js?v=34';
-import { N, nextName } from './name.js?v=34';
-import { newBar } from './rhythm.js?v=34';
+import { $ } from '../../ui/dom.js?v=35';
+import { fmt } from '../../core/util.js?v=35';
+import { S, LABEL, settings } from './shared.js?v=35';
+import { P, setPlayMode, startScope, toggleMic } from './play.js?v=35';
+import { N, nextName } from './name.js?v=35';
+import { newBar } from './rhythm.js?v=35';
+import { t } from '../../core/i18n.js?v=35';
 
 export const DUR = 300; // seconden per blok
 const ORDER = ['rush', 'play', 'name'];
@@ -42,11 +43,11 @@ function renderTimer() {
   $('prog').style.width = (100 - l / DUR * 100) + '%';
   ORDER.forEach(b => {
     const el = $('st-' + b);
-    el.querySelector('small').textContent = st.left[b] ? fmt(st.left[b]) : 'Klaar';
+    el.querySelector('small').textContent = st.left[b] ? fmt(st.left[b]) : t('Klaar');
     el.classList.toggle('on', st.block === b);
     el.classList.toggle('done', !st.left[b]);
   });
-  $('go').textContent = timer ? 'Pauze' : (st.left[st.block] ? 'Start' : 'Klaar');
+  $('go').textContent = t(timer ? 'Pauze' : (st.left[st.block] ? 'Start' : 'Klaar'));
 }
 export function setBlock(b) { st.block = b; showBlock(b); renderTimer(); }
 function tick() {
@@ -60,8 +61,8 @@ function tick() {
     if (next) {
       setBlock(next);
       start(); // gaat vanzelf door naar het volgende blok
-      $('msg').textContent = `${LABEL[b]} klaar, door naar ${LABEL[next]}.`;
-    } else $('msg').textContent = 'Klaar voor vandaag. Goed gedaan!';
+      $('msg').textContent = t('{a} klaar, door naar {b}.', { a: t(LABEL[b]), b: t(LABEL[next]) });
+    } else $('msg').textContent = t('Klaar voor vandaag. Goed gedaan!');
   }
   renderTimer();
 }

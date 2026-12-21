@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Pianotraining: noten leren lezen. Statische PWA zonder build. Zie README.md.",
   "scripts": {
-    "test": "node --test",
+    "test": "node --test && node tools/i18n-check.mjs",
     "smoke": "python3 tools/smoke.py",
     "release": "node tools/release.mjs"
   }

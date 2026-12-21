@@ -1,17 +1,19 @@
 // Spelen en Note Rush: noten op de balk, de microfoon hoort wat je speelt. Ook liedjes en afspelen.
-import { $ } from '../../ui/dom.js?v=34';
-import { drawStaff } from '../../ui/staff.js?v=34';
-import { secs } from '../../core/util.js?v=34';
-import { randomLine, letterOf, NAMES12, midiName } from '../../core/note.js?v=34';
-import { SONGS } from '../../core/songs.js?v=34';
-import { runningAvg } from '../../core/stats.js?v=34';
-import { MicInput } from '../../adapters/input-mic.js?v=34';
-import { S, settings, activity, pickRange, oefenHit, track } from './shared.js?v=34';
-import { readKey, pickWeighted } from '../../core/notestats.js?v=34';
+import { $ } from '../../ui/dom.js?v=35';
+import { drawStaff } from '../../ui/staff.js?v=35';
+import { secs } from '../../core/util.js?v=35';
+import { randomLine, letterOf, NAMES12, midiName } from '../../core/note.js?v=35';
+import { SONGS } from '../../core/songs.js?v=35';
+import { runningAvg } from '../../core/stats.js?v=35';
+import { MicInput } from '../../adapters/input-mic.js?v=35';
+import { S, settings, activity, pickRange, oefenHit, track } from './shared.js?v=35';
+import { readKey, pickWeighted } from '../../core/notestats.js?v=35';
+import { t } from '../../core/i18n.js?v=35';
 
 /** Toestand van Spelen. playMode: 'single' (Note Rush), 'line' (regels) of 'song' (liedje). songMode = laatste keuze binnen Spelen. */
 export const P = { playMode: 'single', songMode: 'line', line: [], odePos: 0, listener: null };
 
+let micError = false; // er staat een microfoonfout in de hint
 let lineClef = 't', pos = 0, lines = 0, noteAt = 0, missed = -1; // missed = positie waar de microfoon al een fout telde
 
 export function newLine() {
@@ -46,7 +48,7 @@ export function setPlayMode(m) {
   $('songSel').hidden = m !== 'song';
   $('songNav').hidden = m !== 'song';
   $('seg').hidden = m === 'single';
-  $('playTitle').textContent = m === 'single' ? 'Note Rush' : 'Spelen';
+  $('playTitle').textContent = t(m === 'single' ? 'Note Rush' : 'Spelen');
   $('stars').textContent = '';
   newLine();
 }
@@ -56,7 +58,7 @@ export function lineDone() {
   if (S.override && !P.listener) oefenHit(P.line.length); // zelf gecontroleerd: hele regel telt
   if (P.playMode === 'song') {
     P.odePos += 8;
-    if (P.odePos >= song().notes.length) { P.odePos = 0; $('stars').textContent = 'Liedje af!'; }
+    if (P.odePos >= song().notes.length) { P.odePos = 0; $('stars').textContent = t('Liedje af!'); }
   }
   renderPlayInfo();
   newLine();
@@ -78,7 +80,7 @@ export function stopPlayback(reset = true) {
   clearTimeout(playback.timer);
   playback = null;
   micMuteUntil = performance.now() + 400;
-  $('playBtn').textContent = 'Afspelen';
+  $('playBtn').textContent = t('Afspelen');
   $('playBtn').classList.remove('on');
   if (reset) {
     if (P.playMode === 'song') { P.odePos = 0; P.line = song().notes.slice(0, 8); }
@@ -91,7 +93,7 @@ export function startPlayback() {
   const notes = isSong ? song().notes : P.line.slice();
   const dur = isSong ? song().dur : P.line.map(() => 1);
   playback = { i: 0, timer: null };
-  $('playBtn').textContent = 'Stop';
+  $('playBtn').textContent = t('Stop');
   $('playBtn').classList.add('on');
   const step = () => {
     if (!playback) return;
@@ -143,7 +145,7 @@ function onNote(midi) {
   } else drawPlay();
 }
 function onHear(midi) {
-  $('heard').textContent = 'Ik hoor: ' + (midi === null ? '–' : NAMES12[((midi % 12) + 12) % 12]);
+  $('heard').textContent = t('Ik hoor:') + ' ' + (midi === null ? '–' : NAMES12[((midi % 12) + 12) % 12]);
 }
 export async function toggleMic() {
   if (P.listener) {
@@ -162,7 +164,7 @@ export async function toggleMic() {
     S.ctx.session.set('useMic', true);
     S.ctx.storage.persist();
   } catch (e) {
-    $('playHint').textContent = 'De microfoon kon niet starten. Geef de site toegang tot de microfoon (Safari: aA › Website-instellingen) of controleer het zelf met de knoppen.';
+    $('playHint').textContent = t('De microfoon kon niet starten. Geef de site toegang tot de microfoon (Safari: aA › Website-instellingen) of controleer het zelf met de knoppen.'); micError = true;
   }
   setMicUi(); drawPlay(); noteAt = performance.now(); // zelfde noot houden, niets laten verspringen
 }
@@ -211,24 +213,24 @@ export function setMicUi() {
   const on = !!P.listener;
   $('mic').classList.toggle('on', on);
   $('mic').setAttribute('aria-pressed', on);
-  $('micLbl').textContent = on ? 'Luistert' : 'Zet microfoon aan';
+  $('micLbl').textContent = t(on ? 'Luistert' : 'Zet microfoon aan');
   $('manual').hidden = on;
   $('heard').style.visibility = on ? 'visible' : 'hidden';
   $('scope').hidden = !on;
   if (on) startScope();
-  if (on) $('playHint').textContent = 'Speel de rode noot. Bij een herhaalde noot laat je de toets eerst los.';
-  else if (!$('playHint').textContent.startsWith('De microfoon')) $('playHint').textContent = 'Zet de microfoon aan: de app hoort welke noot je speelt en gaat vanzelf door. Of controleer het zelf.';
+  if (on) { micError = false; $('playHint').textContent = t('Speel de rode noot. Bij een herhaalde noot laat je de toets eerst los.'); }
+  else if (!micError) $('playHint').textContent = t('Zet de microfoon aan: de app hoort welke noot je speelt en gaat vanzelf door. Of controleer het zelf.');
 }
 
 
 /** Knop 'Toon namen' / 'Verberg namen'. */
-function setReveal(on) { $('reveal').setAttribute('aria-pressed', on); $('reveal').textContent = on ? 'Verberg namen' : 'Toon namen'; }
+function setReveal(on) { $('reveal').setAttribute('aria-pressed', on); $('reveal').textContent = t(on ? 'Verberg namen' : 'Toon namen'); }
 
 /** De microfoon geeft niets door: uitzetten en zeggen wat je kunt doen. */
 function micSilent() {
   if (!P.listener) return;
   P.listener.stop(); P.listener = null;
-  $('playHint').textContent = 'De microfoon geeft geen geluid door. Tik nog eens op de microfoonknop. Helpt dat niet, sluit de app dan helemaal af en open hem opnieuw.';
+  $('playHint').textContent = t('De microfoon geeft geen geluid door. Tik nog eens op de microfoonknop. Helpt dat niet, sluit de app dan helemaal af en open hem opnieuw.'); micError = true;
   setMicUi(); if (P.line.length) drawPlay();
 }
 

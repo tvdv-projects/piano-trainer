@@ -5,7 +5,7 @@ Gebruik:  python3 tools/smoke.py [--chrome /pad/naar/chrome] [--shots map]
 Vereist:  pip install playwright  (en een Chromium/Chrome)
 Start zelf een lokale server op een vrije poort. Exitcode 0 = alles goed.
 """
-import argparse, functools, http.server, json, os, socketserver, sys, threading
+import argparse, functools, http.server, json, os, socketserver, sys, threading, re
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -33,6 +33,9 @@ SEED_STATS = """if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem(
     settings: { onboarded: true }, days: {}, lessons: [0, 1, 2], practiced: [0, 1, 2],
     noteStats: { 't:28': good, 't:29': good, 't:30': good, 't:31': good, 't:32': good,
       'b:19': { seen: 8, correct: 3, ms: 3200, recent: [0, 1, 0, 0, 1, 0, 1, 0], conf: { C: 4 } } } } } })); }"""
+
+# Woorden die in de Engelse versie niet meer mogen voorkomen (zichtbare tekst).
+DUTCH_WORDS = ['Instellingen', 'Oefenen', 'Volgende', 'Leerpad', 'noten', 'Vandaag', 'Terug', 'Klaar', 'Benoemen', 'Gehoor', 'Spelen', 'lessen', 'tik', 'de', 'het', 'een', 'van', 'naar']
 
 results = []
 
@@ -69,6 +72,7 @@ def run(chrome, shots):
         errors = []
 
         def page(**kw):
+            kw.setdefault('locale', 'nl-NL')  # Nederlands apparaat; deel 15 test Engels
             ctx = b.new_context(viewport={'width': 390, 'height': 844}, permissions=['clipboard-read', 'clipboard-write'], **kw)
             pg = ctx.new_page()
             pg.on('pageerror', lambda e: errors.append(str(e)))
@@ -274,6 +278,28 @@ def run(chrome, shots):
         if shots: pg7.screenshot(path=f'{shots}/18-lastige-noten.png', full_page=True)
         st = pg7.evaluate("() => { const d = JSON.parse(localStorage.getItem('piano:v2')); return d.profiles[d.activeProfile].noteStats['b:19']; }")
         check('statistiek per noot bijgewerkt', st and st['seen'] >= 30, str(st)[:80])
+
+        # 15. Engels: automatisch op een Engelstalig apparaat, en terug naar Nederlands via Instellingen
+        pge = page(locale='en-US'); pge.goto(url); pge.wait_for_timeout(400)
+        check('Engels: welkomstgids', 'Welcome to Piano Trainer' in pge.inner_text('#welcome'), pge.inner_text('#welcome')[:60])
+        if pge.is_visible('#wSkip'): pge.click('#wSkip'); pge.wait_for_timeout(200)
+        home = pge.inner_text('#vHome')
+        check('Engels: beginscherm', 'Daily training' in home and 'Learning path' in home and 'Tricky notes' in home, home[:80])
+        if shots: pge.screenshot(path=f'{shots}/19-engels-home.png', full_page=True)
+        for h in ('', '#instellingen', '#benoemen', '#uitleg', '#noten', '#training'):
+            pge.goto(url + h); pge.wait_for_timeout(300)
+            txt = pge.inner_text('body')
+            dutch = [w for w in DUTCH_WORDS if re.search(r'\b' + w + r'\b', txt)]
+            check(f'Engels: geen Nederlands op {h or "#"}', not dutch, ', '.join(dutch))
+        pge.goto(url + '#les-3'); pge.wait_for_timeout(300)
+        check('Engels: les in het Engels', 'treble clef' in pge.inner_text('#lsText'), pge.inner_text('#lsText')[:60])
+        pge.goto(url + '#benoemen'); pge.wait_for_timeout(300)
+        pge.click('#keys button >> nth=0'); pge.wait_for_timeout(150)
+        check('Engels: terugkoppeling bij benoemen', re.match(r"^(Correct|That’s a)", pge.inner_text('#fb')) is not None, pge.inner_text('#fb'))
+        pge.goto(url + '#instellingen'); pge.wait_for_timeout(300)
+        pge.select_option('#lang', 'nl'); pge.wait_for_timeout(800)
+        pge.goto(url + '#'); pge.wait_for_timeout(300)
+        check('taal wisselen naar Nederlands', 'Dagtraining' in pge.inner_text('#vHome'))
 
         check('geen JavaScript-fouten', not errors, '; '.join(errors[:3]))
         b.close()

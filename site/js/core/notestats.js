@@ -1,7 +1,8 @@
 // Statistiek per noot (fase 4: slimme herhaling). Puur: geen DOM, geen opslag.
 // Sleutels: '<sleutel>:<noot>' voor lezen ('t:30' = E4 in de vioolsleutel, 'b:24', 't:31#'), 'g:<letter 0–6>' voor gehoor.
 // Per sleutel: { seen, correct, ms (gemiddelde reactietijd bij goed), recent: [laatste 10 uitslagen 0–1], conf: { verwisseld met: aantal } }.
-import { tok, tokName, NAMES } from './note.js?v=34';
+import { tok, tokName, NAMES } from './note.js?v=35';
+import { t as tr } from './i18n.js?v=35';
 
 export const MIN_SEEN = 5;   // pas na zoveel keer telt een noot mee
 const RECENT = 10;
@@ -66,7 +67,7 @@ export function weakest(stats, { ear = false, n = 3, levels = ['lastig', 'wankel
 export function keyLabel(key) {
   if (isEar(key)) return NAMES[+key.slice(2)];
   const { clef, t } = parseKey(key);
-  return tokName(t) + (clef === 'b' ? ' (bas)' : '');
+  return tokName(t) + (clef === 'b' ? tr(' (bas)') : '');
 }
 
 /** Meest gemaakte verwisseling voor een sleutel, of null. */
@@ -123,14 +124,15 @@ const ANCHORS = {
   t: [[28, 'middelste C'], [32, 'G (tweede lijn)'], [35, 'C (derde ruimte)'], [38, 'F (bovenste lijn)'], [42, 'hoge C']],
   b: [[14, 'lage C'], [18, 'G (onderste lijn)'], [21, 'C (tweede ruimte)'], [24, 'F (tussen de puntjes)'], [28, 'middelste C']]
 };
-const WORDS = ['', 'één stap', 'twee stappen', 'drie stappen', 'vier stappen'];
+const WORDS = ['', 'één stap', 'twee stappen', 'drie stappen', 'vier stappen']; // vertaald bij gebruik
 
 /** 'Twee stappen boven de G (tweede lijn)'. Voor een noot mét teken: de plek op de balk telt. */
 export function anchorHint(clef, t) {
   const i = tok(t).idx;
   const [a, name] = ANCHORS[clef].reduce((best, x) => (Math.abs(x[0] - i) < Math.abs(best[0] - i) ? x : best));
   const d = i - a;
-  if (d === 0) return 'Dit is een ankernoot: de ' + name;
-  const s = WORDS[Math.abs(d)] || Math.abs(d) + ' stappen';
-  return s[0].toUpperCase() + s.slice(1) + (d > 0 ? ' boven' : ' onder') + ' de ' + name;
+  if (d === 0) return tr('Dit is een ankernoot: de {x}', { x: tr(name) });
+  const s = tr(WORDS[Math.abs(d)] || '{n} stappen', { n: Math.abs(d) });
+  const out = tr(d > 0 ? '{s} boven de {x}' : '{s} onder de {x}', { s, x: tr(name) });
+  return out[0].toUpperCase() + out.slice(1);
 }

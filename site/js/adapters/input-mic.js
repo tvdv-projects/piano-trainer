@@ -1,4 +1,4 @@
-import { NoteDetector } from '../core/pitch-detect.js?v=34';
+import { NoteDetector } from '../core/pitch-detect.js?v=35';
 
 // Microfoon-adapter voor de NoteInput-poort: luistert via Web Audio en meldt noten via de NoteDetector.
 // Werkt alleen via https of localhost, en start() moet vanuit een tik worden aangeroepen (iOS).

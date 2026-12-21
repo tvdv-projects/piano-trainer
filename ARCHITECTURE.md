@@ -27,6 +27,7 @@ site/
       practice.js         Oefening per les (configuratie)
       progress.js         Voortgang in het leerpad, berekend uit een profiel
       stats.js            Minuten, dagen op rij, weekoverzicht, lopend gemiddelde
+      i18n.js             Taal: t('Nederlandse tekst') → tekst in de gekozen taal
       notestats.js        Statistiek per noot: oordeel, lastigste noten, gewogen kiezen, opfrisser, ankerhint
       backup.js           Export en samenvoegende import (schema 1 en 2)
       pitch-detect.js     Toonhoogte (autocorrelatie) en aanslagdetectie
@@ -49,6 +50,7 @@ site/
       staff.js            Notenbalk tekenen
       keyboard.js         Schermklavier
       dom.js              $, knoppenrijen, standalone-detectie
+    i18n/                 Vertalingen: en.js (woordenboek), lessons.en.js (lessen, hints, liedjes), apply.js
     features/
       home.js             Dashboard en "Volgende stap"
       practice/           Oefenscherm: index (routes), shared, play (Spelen/Note Rush/mic),

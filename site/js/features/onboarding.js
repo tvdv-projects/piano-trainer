@@ -1,5 +1,6 @@
 // Feature: welkomstgids bij het eerste bezoek. Opnieuw te openen via Instellingen (event 'onboarding').
-import { $, isStandalone } from '../ui/dom.js?v=34';
+import { $, isStandalone } from '../ui/dom.js?v=35';
+import { t } from '../core/i18n.js?v=35';
 
 let ctx, idx = 0;
 // Vanaf het beginscherm is de installatiestap niet nodig.
@@ -8,7 +9,7 @@ function show(i) {
   const sl = slides(); idx = Math.max(0, Math.min(sl.length - 1, i));
   [...$('wSlides').children].forEach(x => { x.hidden = x !== sl[idx]; });
   $('wDots').innerHTML = sl.map((_, k) => `<i class="${k === idx ? 'on' : ''}"></i>`).join('');
-  $('wNext').textContent = idx === sl.length - 1 ? 'Beginnen' : 'Volgende';
+  $('wNext').textContent = t(idx === sl.length - 1 ? 'Beginnen' : 'Volgende');
   $('wSkip').hidden = idx === sl.length - 1;
 }
 function open() { $('welcome').hidden = false; show(0); }

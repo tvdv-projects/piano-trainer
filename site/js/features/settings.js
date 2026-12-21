@@ -1,8 +1,9 @@
 // Feature: instellingen (#instellingen) en back-up maken/terugzetten.
 // Wijzigingen die de oefeningen raken melden we met het event 'settings'.
-import { $ } from '../ui/dom.js?v=34';
-import { setNoteColors } from '../ui/staff.js?v=34';
-import { exportText, importText } from '../core/backup.js?v=34';
+import { $ } from '../ui/dom.js?v=35';
+import { setNoteColors } from '../ui/staff.js?v=35';
+import { exportText, importText } from '../core/backup.js?v=35';
+import { t } from '../core/i18n.js?v=35';
 
 let ctx;
 const S = () => ctx.session.settings;
@@ -24,11 +25,12 @@ function apply() {
   $('kid').checked = s.kid;
   $('sens').value = s.sensitivity;
   $('sound').checked = s.sound !== false;
-  $('sub').textContent = s.kid ? 'Kinderstand · noten C tot G' : 'Noten lezen, elke dag een beetje';
+  $('sub').textContent = t(s.kid ? 'Kinderstand · noten C tot G' : 'Noten lezen, elke dag een beetje');
   setNoteColors(s.colorNotes);
   $('colorNotes').checked = !!s.colorNotes;
   $('keyLabels').value = s.keyLabels || 'c';
   $('theme').value = s.theme || 'system';
+  $('lang').value = s.lang || 'auto';
   setTheme(s.theme || 'system');
   ctx.sound.setVoice(s.voice || 'piano');
   $('voice').value = s.voice || 'piano';
@@ -47,7 +49,7 @@ const demo = () => {
 
 function setupBackup() {
   const profile = () => ctx.session.data;
-  const setMsg = (t, err = false) => { $('setMsg').textContent = t; $('setMsg').classList.toggle('err', err); };
+  const setMsg = (m, err = false) => { $('setMsg').textContent = t(m); $('setMsg').classList.toggle('err', err); };
   $('expCopy').onclick = async () => {
     try { await navigator.clipboard.writeText(exportText(profile())); setMsg('Gekopieerd. Plak het ergens om te bewaren, of in de app op een ander apparaat.'); }
     catch (e) { $('impText').value = exportText(profile()); $('impText').select(); setMsg('Kopiëren lukte niet. De back-up staat in het tekstvak: selecteer en kopieer hem zelf.', true); }
@@ -65,7 +67,7 @@ function setupBackup() {
     try {
       const n = importText(profile(), text);
       ctx.session.persist(); ctx.events.emit('data'); $('impText').value = '';
-      setMsg(`Teruggezet: ${n} ${n === 1 ? 'dag' : 'dagen'} samengevoegd.`);
+      setMsg(t(n === 1 ? 'Teruggezet: {n} dag samengevoegd.' : 'Teruggezet: {n} dagen samengevoegd.', { n }));
     } catch (e) { setMsg(e.message, true); }
   };
   $('impGo').onclick = () => { if (!$('impText').value.trim()) return setMsg('Plak eerst een back-up in het tekstvak.', true); doImport($('impText').value); };
@@ -81,12 +83,14 @@ export default {
   setup(c) {
     ctx = c;
     const set = (k, v) => ctx.session.set(k, v);
-    $('voice').innerHTML = Object.entries(ctx.sound.voices).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
+    $('voice').innerHTML = Object.entries(ctx.sound.voices).map(([k, v]) => `<option value="${k}">${t(v.label)}</option>`).join('');
     $('voice').onchange = e => { set('voice', e.target.value); ctx.sound.setVoice(e.target.value); demo(); };
     $('voiceTry').onclick = demo;
     $('keyLabels').onchange = e => set('keyLabels', e.target.value);
     $('colorNotes').onchange = e => change('colorNotes', e.target.checked);
     $('theme').onchange = e => { set('theme', e.target.value); setTheme(e.target.value); };
+    // Andere taal: opslaan en opnieuw laden, dan staat alles meteen in de nieuwe taal.
+    $('lang').onchange = e => { set('lang', e.target.value); ctx.session.persist(); location.reload(); };
     $('earRef').onchange = e => set('earRef', e.target.checked);
     $('awake').onchange = e => set('awake', e.target.checked);
     $('phase').onchange = e => {

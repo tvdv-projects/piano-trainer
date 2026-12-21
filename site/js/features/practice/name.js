@@ -1,12 +1,13 @@
 // Benoemen: welke noot staat er? Antwoorden met letterknoppen of op het schermklavier.
-import { $, nameButtons, onButton } from '../../ui/dom.js?v=34';
-import { drawStaff, NOTE_COLORS } from '../../ui/staff.js?v=34';
-import { renderPiano, pianoSpan } from '../../ui/keyboard.js?v=34';
-import { rand } from '../../core/util.js?v=34';
-import { NAMES, NAMES12, SIGN, tok, tokMidi, tokName, idxToMidi } from '../../core/note.js?v=34';
-import { readKey, parseKey, pickWeighted, anchorHint } from '../../core/notestats.js?v=34';
-import { runningAvg } from '../../core/stats.js?v=34';
-import { S, settings, soundOn, activity, pickRange, oefenHit, track } from './shared.js?v=34';
+import { $, nameButtons, onButton } from '../../ui/dom.js?v=35';
+import { drawStaff, NOTE_COLORS } from '../../ui/staff.js?v=35';
+import { renderPiano, pianoSpan } from '../../ui/keyboard.js?v=35';
+import { rand } from '../../core/util.js?v=35';
+import { NAMES, NAMES12, SIGN, tok, tokMidi, tokName, idxToMidi } from '../../core/note.js?v=35';
+import { readKey, parseKey, pickWeighted, anchorHint } from '../../core/notestats.js?v=35';
+import { runningAvg } from '../../core/stats.js?v=35';
+import { S, settings, soundOn, activity, pickRange, oefenHit, track } from './shared.js?v=35';
+import { t } from '../../core/i18n.js?v=35';
 
 /** Huidige noot (null = nog geen). tok = noot met teken, midi = de toets die goed is, name = naam met teken. */
 export const N = { note: null, tok: null, midi: null, name: '', clef: 't' };
@@ -109,11 +110,11 @@ function answer(i, key = null, midi = null) {
   }
   fb.style.color = ok ? 'var(--ok)' : 'var(--bad)';
   const wrongOctave = pressed !== null && !ok && (pressed - N.midi) % 12 === 0;
-  fb.textContent = ok ? (settings().kid ? CHEERS[rand(0, CHEERS.length - 1)] + ' Het is een ' + name : 'Goed, ' + name)
-    : wrongOctave ? 'Goede naam, verkeerd octaaf: zie de groene toets' : 'Dat is een ' + name;
+  fb.textContent = ok ? (settings().kid ? t(CHEERS[rand(0, CHEERS.length - 1)]) + ' ' + t('Het is een {x}', { x: name }) : t('Goed, {x}', { x: name }))
+    : wrongOctave ? t('Goede naam, verkeerd octaaf: zie de groene toets') : t('Dat is een {x}', { x: name });
   // Hint vanaf de dichtstbijzijnde ankernoot (niet in de kinderstand).
   $('fbHint').textContent = !ok && !wrongOctave && !settings().kid ? anchorHint(N.clef, N.tok) : '';
-  $('nameInfo').textContent = `Vandaag ${d.correct || 0} van ${d.total} goed`;
+  $('nameInfo').textContent = t('Vandaag {n} van {m} goed', { n: d.correct || 0, m: d.total });
   S.ctx.session.persist();
   setTimeout(nextName, ok ? 600 : $('fbHint').textContent ? 2300 : 1500);
 }

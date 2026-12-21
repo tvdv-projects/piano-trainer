@@ -1,10 +1,11 @@
 // Gehoor: de app speelt een noot (na de C als referentie), jij zegt welke het is.
-import { $, nameButtons, onButton } from '../../ui/dom.js?v=34';
-import { drawStaff, NOTE_COLORS } from '../../ui/staff.js?v=34';
-import { rand } from '../../core/util.js?v=34';
-import { NAMES } from '../../core/note.js?v=34';
-import { S, settings, soundOn, activity, pickRange, track } from './shared.js?v=34';
-import { earKey } from '../../core/notestats.js?v=34';
+import { $, nameButtons, onButton } from '../../ui/dom.js?v=35';
+import { drawStaff, NOTE_COLORS } from '../../ui/staff.js?v=35';
+import { rand } from '../../core/util.js?v=35';
+import { NAMES } from '../../core/note.js?v=35';
+import { S, settings, soundOn, activity, pickRange, track } from './shared.js?v=35';
+import { earKey } from '../../core/notestats.js?v=35';
+import { t } from '../../core/i18n.js?v=35';
 
 let eShownAt = 0;
 
@@ -36,7 +37,7 @@ function nextEar(autoplay = true) {
   $('earFb').textContent = '';
   [...$('earKeys').children].forEach(b => b.classList.remove('right', 'wrong'));
   emptyStaff(c);
-  $('earPlay').textContent = 'Nog eens horen';
+  $('earPlay').textContent = t('Nog eens horen');
   if (autoplay) playEar();
   eShownAt = performance.now();
 }
@@ -51,9 +52,9 @@ function answerEar(i) {
   btns[i]?.classList.add(ok ? 'right' : 'wrong');
   if (!ok) btns[E.note % 7]?.classList.add('right');
   $('earFb').style.color = ok ? 'var(--ok)' : 'var(--bad)';
-  $('earFb').textContent = ok ? 'Goed, het was een ' + name : 'Het was een ' + name;
+  $('earFb').textContent = t(ok ? 'Goed, het was een {x}' : 'Het was een {x}', { x: name });
   drawStaff($('earSvg'), [E.note], eClef, { labels: true, done: ok ? 0 : -1 });
-  $('earInfo').textContent = `Vandaag ${d.earCorrect || 0} van ${d.earTotal} goed`;
+  $('earInfo').textContent = t('Vandaag {n} van {m} goed', { n: d.earCorrect || 0, m: d.earTotal });
   S.ctx.session.persist();
   if (ok) setTimeout(() => nextEar(), 1400);
   else { if (soundOn()) S.ctx.sound.wrong(); setTimeout(() => S.ctx.sound.play(E.note, 0.9), 500); setTimeout(() => nextEar(), 2600); }

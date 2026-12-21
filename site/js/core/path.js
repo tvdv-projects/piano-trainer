@@ -1,6 +1,8 @@
 // Leerpad: welke les wanneer aan de beurt is. Regels per les:
 // after = eerst deze les, phase = vanaf deze fase (of eerder als je verder bent), days = aantal oefendagen.
 // Een les is ‘aanbevolen’ zodra aan alle regels is voldaan; openen kan altijd.
+import { t } from './i18n.js?v=35';
+
 export const PATH = [
   { id: 0 },
   { id: 1, after: 0 },
@@ -27,11 +29,11 @@ const phaseNames = { 2: 'week 3–4', 3: 'week 5–6 (bassleutel)', 4: 'week 7�
 export function status(step, ctx, titleOf) {
   if (ctx.done.has(step.id)) return { state: 'done' };
   const why = [];
-  if (step.after !== undefined && !ctx.done.has(step.after)) why.push('na ‘' + titleOf(step.after) + '’');
+  if (step.after !== undefined && !ctx.done.has(step.after)) why.push(t('na ‘{x}’', { x: titleOf(step.after) }));
   const phaseOk = step.phase === undefined || ctx.phase >= step.phase;
-  if (!phaseOk) why.push('vanaf fase ' + phaseNames[step.phase]);
+  if (!phaseOk) why.push(t('vanaf fase {x}', { x: t(phaseNames[step.phase]) }));
   if (step.days !== undefined && ctx.days < step.days && !(step.orPhase && ctx.phase >= step.orPhase)) {
-    why.push(`na ${step.days} dagen oefenen (nu ${ctx.days})`);
+    why.push(t('na {n} dagen oefenen (nu {m})', { n: step.days, m: ctx.days }));
   }
   return why.length ? { state: 'later', why: why.join(', ') } : { state: 'ready' };
 }

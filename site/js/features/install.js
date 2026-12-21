@@ -1,7 +1,8 @@
 // Feature: op het beginscherm zetten. Chrome/Android geeft een echte installatievraag; iPhone/iPad gaat via het
 // deelmenu (Apple staat geen knop toe). Het uitlegblok [data-install] komt in de welkomstgids en in een venster voor.
-import { $, isStandalone } from '../ui/dom.js?v=34';
-import { exportText } from '../core/backup.js?v=34';
+import { $, isStandalone } from '../ui/dom.js?v=35';
+import { exportText } from '../core/backup.js?v=35';
+import { t } from '../core/i18n.js?v=35';
 
 let ctx;
 let installPrompt = null;
@@ -43,8 +44,8 @@ export default {
     $('installModal').onclick = e => { if (e.target.id === 'installModal') closeModal(); };
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('installModal').hidden) closeModal(); });
     $('instCopy').onclick = async () => {
-      try { await navigator.clipboard.writeText(exportText(ctx.session.data)); $('instMsg').classList.remove('err'); $('instMsg').textContent = 'Back-up gekopieerd. Ga verder met stap 2.'; }
-      catch (e) { $('instMsg').classList.add('err'); $('instMsg').textContent = 'Kopiëren lukte niet. Gebruik Instellingen › Back-up maken › Download bestand.'; }
+      try { await navigator.clipboard.writeText(exportText(ctx.session.data)); $('instMsg').classList.remove('err'); $('instMsg').textContent = t('Back-up gekopieerd. Ga verder met stap 2.'); }
+      catch (e) { $('instMsg').classList.add('err'); $('instMsg').textContent = t('Kopiëren lukte niet. Gebruik Instellingen › Back-up maken › Download bestand.'); }
     };
   }
 };

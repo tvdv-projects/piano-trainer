@@ -1,9 +1,10 @@
 // Gedeelde toestand van de oefenschermen (Note Rush, Spelen, Benoemen, Gehoor, Dagtraining, oefening bij een les).
-import { $ } from '../../ui/dom.js?v=34';
-import { rand } from '../../core/util.js?v=34';
-import { rangesFor } from '../../core/ranges.js?v=34';
-import { markPracticed } from '../../core/progress.js?v=34';
-import { record, keyLabel } from '../../core/notestats.js?v=34';
+import { $ } from '../../ui/dom.js?v=35';
+import { rand } from '../../core/util.js?v=35';
+import { rangesFor } from '../../core/ranges.js?v=35';
+import { markPracticed } from '../../core/progress.js?v=35';
+import { record, keyLabel } from '../../core/notestats.js?v=35';
+import { t } from '../../core/i18n.js?v=35';
 
 export const LABEL = { rush: 'Note Rush', play: 'Spelen', name: 'Benoemen', ear: 'Gehoor', rhythm: 'Ritme' };
 
@@ -35,7 +36,7 @@ export function showWeakNow() {
   const bad = all.filter(([, t]) => t.wrong >= 2).sort((a, b) => b[1].wrong - a[1].wrong).slice(0, 3);
   const el = $('weakNow');
   el.hidden = n < 8 || !bad.length;
-  if (!el.hidden) el.innerHTML = `<b>Lastig nu:</b> ${bad.map(([k]) => keyLabel(k) + (k.startsWith('g:') ? ' (gehoor)' : '')).join(' · ')}`;
+  if (!el.hidden) el.innerHTML = `<b>${t('Lastig nu:')}</b> ${bad.map(([k]) => keyLabel(k) + (k.startsWith('g:') ? t(' (gehoor)') : '')).join(' · ')}`;
 }
 
 export const settings = () => S.ctx.session.settings;
@@ -54,7 +55,7 @@ export function oefenHit(n = 1) {
   if (!o) return;
   S.count = Math.min(o.goal, S.count + n);
   $('oefenFill').style.width = (S.count / o.goal * 100) + '%';
-  $('oefenTxt').textContent = `${S.count} van ${o.goal}`;
+  $('oefenTxt').textContent = t('{n} van {m}', { n: S.count, m: o.goal });
   if (S.count >= o.goal && !o.done) {
     o.done = true;
     if (typeof o.id === 'number') markPracticed(S.ctx.session.data, o.id);

@@ -1,6 +1,7 @@
 // Notenbalk als SVG. viewBox "0 24 300 128": balk van x 8 tot 292, noten tussen x 66 en 280.
-import { CLEFS } from '../core/clefs.js?v=34';
-import { tok, tokName } from '../core/note.js?v=34';
+import { CLEFS } from '../core/clefs.js?v=35';
+import { tok, tokName } from '../core/note.js?v=35';
+import { getLang } from '../core/i18n.js?v=35';
 
 // Onderste lijn: E4 (30) in de vioolsleutel, G2 (18) in de bassleutel.
 const BOTTOM = { t: 30, b: 18 };
@@ -133,7 +134,7 @@ export function drawRhythm(svg, items, { clef = 't', time = [4, 4], counts = fal
     }
     if (i === current) s += `<circle cx="${px}" cy="${it.rest ? 80 : yOf(it.idx)}" r="14" fill="none" stroke="var(--acc)" stroke-opacity=".35" stroke-width="2"/>`;
     if (counts) {
-      const lbl = Number.isInteger(it.start % time[0]) ? String(it.start % time[0] + 1) : 'en';
+      const lbl = Number.isInteger(it.start % time[0]) ? String(it.start % time[0] + 1) : (getLang() === 'en' ? '&' : 'en'); // tel ‘en’ / ‘and’
       s += `<text x="${px}" y="146" text-anchor="middle" font-size="15" font-weight="700" fill="${it.rest ? 'var(--staff-ink)' : 'var(--acc)'}" opacity="${it.rest ? 0.45 : 1}">${lbl}</text>`;
     }
     if (it.barAfter) {

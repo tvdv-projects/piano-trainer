@@ -1,5 +1,8 @@
 # Changelog
 
+## Versie 35 — 2026-12-21
+- Engels: de hele app (schermen, meldingen, 15 lessen, oefenhints, liedjestitels) is nu ook in het Engels. De taal volgt het apparaat en is per profiel te kiezen in Instellingen › Weergave › Taal.
+
 ## Versie 34 — 2026-12-20
 - Dagtraining: de voortgang per blok wordt per dag bewaard, zodat een update, herladen of afsluiten van de app je niet terugzet naar het begin.
 

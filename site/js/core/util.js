@@ -1,4 +1,5 @@
 // Kleine, pure hulpfuncties (geen DOM).
+import { dec } from './i18n.js?v=35';
 
 /** Willekeurig geheel getal van lo tot en met hi. */
 export const rand = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
@@ -9,8 +10,8 @@ export const pad = n => String(n).padStart(2, '0');
 /** Seconden als m:ss. */
 export const fmt = s => Math.floor(s / 60) + ':' + pad(s % 60);
 
-/** Milliseconden als "1,8 s". */
-export const secs = ms => (ms / 1000).toFixed(1).replace('.', ',') + ' s';
+/** Milliseconden als "1,8 s" (Engels: "1.8 s"). */
+export const secs = ms => dec(ms / 1000) + ' s';
 
 /** Lokale datum als YYYY-MM-DD (nooit toISOString: dat is UTC). */
 export const dayKey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
